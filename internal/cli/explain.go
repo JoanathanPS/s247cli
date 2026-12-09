@@ -1,0 +1,122 @@
+package cli
+
+import (
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/ontology"
+)
+
+func newExplainCmd(a *app) *cobra.Command {
+	var (
+		search string
+		export string
+	)
+	cmd := &cobra.Command{
+		Use:   "explain [term] [code]",
+		Short: "Explain a Site24x7 term, field, metric or code from the built-in ontology",
+		Long: `Explain what a Site24x7 term means and how s247cli reports it, offline: no
+login, no API call. Use it before interpreting a number or a code.
+
+The term can be a concept ("monitor status"), a metric ("availability_pct",
+"mttr"), a CLI output field ("summary.availability_pct"), a JSON key from the
+API ("availability_percentage") or a synonym ("uptime"). With a second
+argument it explains one coded value: "explain status 2", "explain period 50".
+
+Output (JSON): {"data":{"kind","id","name","definition","synonyms",
+"not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls",
+"values","mappings":[{"endpoint","api_version","scope","path","command",
+"cli_field"}],"relationships","notes","flags","lineage","certification"}}.
+"flags" marks facts that are undocumented, inferred, UI-only, different in the
+docs and the live API, or not in any recorded sample. "certification" is
+"draft" until a person has checked the element.
+
+With no term (or --search TEXT) it lists terms: {"data":[{"id","kind","name",
+"certification"}],"meta":{...}}. --export ossie prints the whole ontology as an
+Apache Ossie YAML document.`,
+		Example: `  s247cli explain availability_pct
+  s247cli explain "monitor status"
+  s247cli explain status 2
+  s247cli explain summary.mttr
+  s247cli explain --search outage
+  s247cli explain --export ossie > site24x7.ossie.yaml`,
+		Args: cobra.MaximumNArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			o, err := ontology.Load()
+			if err != nil {
+				return err
+			}
+			r := a.renderer(cmd)
+			if r.Format == output.Table {
+				r.Format = output.JSON
+			}
+			switch {
+			case export != "":
+				if export != "ossie" {
+					return output.Usage("--export must be ossie, got %q", export)
+				}
+				b, err := o.ExportOssie()
+				if err != nil {
+					return err
+				}
+				_, err = cmd.OutOrStdout().Write(b)
+				return err
+			case len(args) == 0 || search != "":
+				if len(args) > 0 {
+					return output.Usage("use a term or --search, not both")
+				}
+				list, meta := limitList(o.List(search), 0)
+				return r.Write(list, meta, "id", "kind", "name", "certification")
+			}
+
+			term := args[0]
+			if len(args) == 2 {
+				e, v, also := o.EnumValue(term, args[1])
+				if v == nil {
+					return notFound(o, term+" "+args[1])
+				}
+				out := map[string]any{"kind": "value", "enum": e.ID, "concept": e.Concept, "code": v.Code,
+					"hint": "s247cli explain " + e.Concept}
+				for k, val := range map[string]string{"name": v.Name, "label": v.Label, "meaning": v.Meaning} {
+					if val != "" {
+						out[k] = val
+					}
+				}
+				if len(v.Flags) > 0 {
+					out["flags"] = v.Flags
+				}
+				if len(also) > 0 {
+					out["also"] = also
+				}
+				return r.Write(out, nil)
+			}
+			ms := o.Lookup(term)
+			if len(ms) == 0 {
+				return notFound(o, term)
+			}
+			var card ontology.Card
+			if ms[0].Kind == "field" {
+				card, _ = o.FieldCard(term)
+			} else {
+				card, _ = o.Card(ms[0].ID)
+			}
+			for _, m := range ms[1:] {
+				card.Also = append(card.Also, m.ID)
+			}
+			return r.Write(card, nil)
+		},
+	}
+	cmd.Flags().StringVar(&search, "search", "", "list terms whose id, name, synonyms or definition contain this text")
+	cmd.Flags().StringVar(&export, "export", "", "print the whole ontology in another format: ossie")
+	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie: Apache Ossie YAML on stdout`)
+}
+
+func notFound(o *ontology.Ontology, term string) error {
+	hint := `run "s247cli explain" for the term list, or "s247cli explain --search <text>"`
+	if s := o.Suggest(term, 5); len(s) > 0 {
+		hint = "did you mean: " + strings.Join(s, ", ")
+	}
+	return output.Errorf(output.ExitNotFound, "unknown_term", hint, "no ontology entry for %q", term)
+}

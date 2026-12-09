@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/pflag"
 
 	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/ontology"
 )
 
 // Annotation keys read by "s247cli schema". Every runnable command sets
@@ -57,6 +58,16 @@ type schemaDoc struct {
 	Env         map[string]string `json:"env" yaml:"env"`
 	GlobalFlags []schemaFlag      `json:"global_flags" yaml:"global_flags"`
 	Commands    []schemaCmd       `json:"commands" yaml:"commands"`
+	Ontology    *schemaOntology   `json:"ontology,omitempty" yaml:"ontology,omitempty"`
+}
+
+// schemaOntology points agents at the built-in ontology (s247cli explain).
+type schemaOntology struct {
+	Version       string `json:"version" yaml:"version"`
+	Concepts      int    `json:"concepts" yaml:"concepts"`
+	Metrics       int    `json:"metrics" yaml:"metrics"`
+	Certification string `json:"certification" yaml:"certification"`
+	Hint          string `json:"hint" yaml:"hint"`
 }
 
 type schemaContract struct {
@@ -90,6 +101,8 @@ type schemaCmd struct {
 	Output   string       `json:"output" yaml:"output"`
 	Note     string       `json:"note,omitempty" yaml:"note,omitempty"`
 	Examples []string     `json:"examples,omitempty" yaml:"examples,omitempty"`
+	// Terms are the ontology ids for what this command returns: pass them to "s247cli explain".
+	Terms []string `json:"terms,omitempty" yaml:"terms,omitempty"`
 }
 
 // exitCodes mirrors the constants in internal/output (a test keeps them in step).
@@ -167,6 +180,13 @@ func buildSchema(root, start *cobra.Command) schemaDoc {
 		GlobalFlags: flagsOf(root.PersistentFlags()),
 		Commands:    []schemaCmd{},
 	}
+	if o, err := ontology.Load(); err == nil {
+		doc.Ontology = &schemaOntology{
+			Version: ontology.Version, Concepts: len(o.Concepts()), Metrics: len(o.Metrics()),
+			Certification: ontologyCertification(o),
+			Hint:          `run "s247cli explain <term>" for what a field or number means`,
+		}
+	}
 	for _, c := range allCommands(start) {
 		if !c.Runnable() || c.Hidden || c.Name() == "help" || isCompletion(c) {
 			continue
@@ -209,6 +229,7 @@ func describe(root, c *cobra.Command) schemaCmd {
 			sc.Examples = append(sc.Examples, line)
 		}
 	}
+	sc.Terms = commandTerms(path)
 	return sc
 }
 
@@ -234,4 +255,50 @@ func allCommands(c *cobra.Command) []*cobra.Command {
 		out = append(out, allCommands(sub)...)
 	}
 	return out
+}
+
+// commandTerms lists the ontology ids tied to a command through its mappings
+// and metrics, so an agent knows what to "explain" for its output.
+func commandTerms(path string) []string {
+	o, err := ontology.Load()
+	if err != nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	add := func(id string) {
+		if id != "" && !seen[id] {
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+	for _, m := range o.Mappings() {
+		if m.Command != path {
+			continue
+		}
+		add(m.Concept)
+		for _, f := range m.Fields {
+			add(f.Term)
+		}
+	}
+	for _, m := range o.Metrics() {
+		for _, c := range m.CLI {
+			if c.Command == path {
+				add(m.ID)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// ontologyCertification is "draft" while any element is still draft.
+func ontologyCertification(o *ontology.Ontology) string {
+	status := ontology.CertCertified
+	o.Each(func(_ string, b *ontology.Base, _ any) {
+		if b.Certification.Status == ontology.CertDraft {
+			status = ontology.CertDraft
+		}
+	})
+	return status
 }
