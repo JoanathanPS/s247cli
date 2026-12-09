@@ -180,7 +180,7 @@ func TestSchemaCoversEveryCommand(t *testing.T) {
 func TestSchemaSubtreeAndUnknown(t *testing.T) {
 	h := newHarness(t)
 	doc := schemaOf(t, h, "reports")
-	if len(doc.Commands) != 4 {
+	if len(doc.Commands) != 8 {
 		t.Errorf("reports subtree: %d commands", len(doc.Commands))
 	}
 	if code := h.run("schema", "nope"); code != output.ExitNotFound {

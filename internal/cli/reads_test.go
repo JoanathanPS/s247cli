@@ -198,6 +198,8 @@ func t8Runs() [][]string {
 		{"automations", "list"}, {"automations", "get", "25000001020037"}, {"automations", "logs", "--date", "2026-12-01"},
 		{"audit", "list"},
 		{"monitors", "groups", "view", "165519000011756001"},
+		{"reports", "sla", "availability"}, {"reports", "sla", "response"}, {"reports", "sla", "composite"},
+		{"reports", "sla", "summary", "165519000011756001"},
 		{"status-pages", "list"}, {"status-pages", "get", "113770000041403071"}, {"status-pages", "announcements", "113770000041403071"},
 		{"oncall", "list"}, {"oncall", "get", "113770000041197744"},
 	}

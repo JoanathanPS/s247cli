@@ -846,6 +846,36 @@ Note: Update Maintenance takes the full body: s247cli reads the window first and
 
 Certification: draft.
 
+### SLA report (`sla_report`)
+
+The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only.
+
+Also called: sla, sla reports, sla_reports, service level agreement report.
+
+Not the same as availability_report: An availability report is a monitor's measured up and down time; an SLA report compares it with a target.
+
+Not the same as slo: SLOs are a console feature with no API; SLA reports are read through /reports/sla_reports.
+
+Note: The report period is mandatory; s247cli defaults it to 30d.
+
+Note: Availability and composite rows have a result (targetname: Success, Poor...) and expected and achieved percentages; response time rows have overalltargets instead, with the share of time in each outcome.
+
+Note: totaltime and totalmaintenancetime have no documented unit and are not returned in compact output.
+
+Certification: draft.
+
+### SLA executive summary (`sla_summary`)
+
+The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes.
+
+Also called: executive summary, executive_summary, sla summary.
+
+Note: The summary's best_response_time object (a time and four colours) is not documented and s247cli does not return it.
+
+Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
 ### Status page announcement (`status_announcement`)
 
 A message shown on a status page: a heading, a description, a start time, an expiry and whether it is pinned on top.
@@ -1808,6 +1838,8 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 - `poll_at_location`: Poll to Monitoring location, many to one. s247cli logs monitor <id> --by-location names each location.
 - `poll_of_monitor`: Poll to Monitor, many to one. s247cli logs monitor <monitor_id>
 - `report_of_monitor`: Availability report to Monitor, many to one.
+- `sla_report_of_monitor`: SLA report to Monitor, many to one. s247cli reports sla availability --monitor <id>
+- `sla_summary_of_group`: SLA executive summary to Monitor group, many to one. s247cli reports sla summary <group_id>
 - `status_of_monitor`: Current status to Monitor, one to one. s247cli status <monitor_id> gives one monitor with its locations.
 - `status_page_has_announcement`: Status page to Status page announcement, one to many. s247cli status-pages announcements <id>
 - `status_page_shows_groups`: Status page to Monitor group, many to many. s247cli status-pages get <id> (monitor_group_ids, when selection is monitor_groups)
@@ -1847,6 +1879,10 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /on_call_schedules` | 2.0 | Site24x7.Admin.Read | `oncall list` | On-call schedule |
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
+| read | `GET /reports/sla_reports/availability` | 2.0 | Site24x7.Reports.Read | `reports sla availability` | SLA report |
+| read | `GET /reports/sla_reports/composite` | 2.0 | Site24x7.Reports.Read | `reports sla composite` | SLA report |
+| read | `GET /reports/sla_reports/response` | 2.0 | Site24x7.Reports.Read | `reports sla response` | SLA report |
+| read | `GET /reports/sla_reports/executive_summary/{group_id}` | 2.0 | Site24x7.Reports.Read | `reports sla summary` | SLA executive summary |
 | read | `GET /monitors/status/count` | 2.0 | Site24x7.Reports.Read | `status` | Status count |
 | read | `GET /announcement/{status_viewid}` | 2.0 | Site24x7.Operations.Read | `status-pages announcements` | Status page announcement |
 | read | `GET /status_dashboards/{id}` | 2.0 | Site24x7.Reports.Read | `status-pages get` | Status page |

@@ -227,6 +227,9 @@ type getCmd[T any] struct {
 	Conv                      func(rec map[string]any) T
 	Prepare                   func(ctx context.Context) // runs after the fetch, before Conv
 	Redact                    bool
+	Query                     func() (url.Values, error) // optional query parameters
+	Flags                     func(cmd *cobra.Command)
+	Table                     func(T) any // what -o table shows, when not the record itself
 }
 
 func (g getCmd[T]) build(a *app) *cobra.Command {
@@ -245,7 +248,14 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 			if err := checkID(g.IDName, args[0]); err != nil {
 				return err
 			}
-			raw, err := a.getV(cmd.Context(), fmt.Sprintf(g.Path, args[0]), nil, version)
+			var q url.Values
+			if g.Query != nil {
+				var err error
+				if q, err = g.Query(); err != nil {
+					return err
+				}
+			}
+			raw, err := a.getV(cmd.Context(), fmt.Sprintf(g.Path, args[0]), q, version)
 			if err != nil {
 				return err
 			}
@@ -263,10 +273,17 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 				}
 				return r.Write(rec, nil)
 			}
-			return r.Write(g.Conv(rec), nil, g.Cols...)
+			v := g.Conv(rec)
+			if g.Table != nil && r.Format == output.Table {
+				return r.Write(g.Table(v), nil, g.Cols...)
+			}
+			return r.Write(v, nil, g.Cols...)
 		},
 	}
 	cmd.Flags().BoolVar(&full, "full", false, "print the API's record unchanged")
+	if g.Flags != nil {
+		g.Flags(cmd)
+	}
 	if g.Note != "" {
 		note(cmd, g.Note)
 	}

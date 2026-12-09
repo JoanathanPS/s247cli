@@ -1,0 +1,148 @@
+domain: sla
+description: SLA reports, which compare a monitor's results with the SLA targets set in Site24x7.
+
+concepts:
+  - id: sla_report
+    name: SLA report
+    definition: >-
+      The result of one SLA for one monitor over a report window: the target
+      (expected), what was achieved, and whether the target was met. There are
+      availability, response time and composite SLAs. The SLA definitions
+      (sla_id, targets, business hours) are set in Site24x7; the API reference
+      has report endpoints only.
+    synonyms: [sla, sla reports, sla_reports, service level agreement report]
+    not_to_confuse:
+      - {term: availability_report, difference: "An availability report is a monitor's measured up and down time; an SLA report compares it with a target."}
+      - {term: slo, difference: "SLOs are a console feature with no API; SLA reports are read through /reports/sla_reports."}
+    notes:
+      - "The report period is mandatory; s247cli defaults it to 30d."
+      - "Availability and composite rows have a result (targetname: Success, Poor...) and expected and achieved percentages; response time rows have overalltargets instead, with the share of time in each outcome."
+      - "totaltime and totalmaintenancetime have no documented unit and are not returned in compact output."
+    lineage: [api.sla_availability, api.sla_response, api.sla_composite, fx.docs.sla_availability, code.t8]
+    certification: {status: draft}
+
+  - id: sla_summary
+    name: SLA executive summary
+    definition: >-
+      The SLA results of one monitor group in one report: overall availability
+      and response time SLA percentages and, per monitor, its availability and
+      response time SLA outcomes.
+    synonyms: [executive summary, executive_summary, sla summary]
+    notes:
+      - "The summary's best_response_time object (a time and four colours) is not documented and s247cli does not return it."
+    flags: [inferred]
+    lineage: [api.sla_executive_summary, fx.docs.sla_executive_summary, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.sla_availability
+    kind: read
+    concept: sla_report
+    endpoint: GET /reports/sla_reports/availability
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports sla availability
+    fixture: docs/sla_availability.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.availabilityslareport[].sla_id", term: sla_report, type: String, cli: sla_id}
+      - {path: "data.availabilityslareport[].sla_name", type: String, cli: sla}
+      - {path: "data.availabilityslareport[].monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data.availabilityslareport[].monitor_name", type: String, cli: monitor}
+      - {path: "data.availabilityslareport[].monitor_type", type: String, cli: type}
+      - {path: "data.availabilityslareport[].expected", type: Number, cli: expected_pct}
+      - {path: "data.availabilityslareport[].achieved", type: Number, cli: achieved_pct}
+      - {path: "data.availabilityslareport[].targetname", type: String, cli: result}
+      - {path: "data.availabilityslareport[].TotalDownTime", type: String, cli: downtime}
+      - {path: "data.availabilityslareport[].monitor_groups[].group_id", term: monitor_group, type: String, cli: group_ids}
+    lineage: [api.sla_availability, fx.docs.sla_availability, code.t8]
+    certification: {status: draft}
+
+  - id: map.sla_response
+    kind: read
+    concept: sla_report
+    endpoint: GET /reports/sla_reports/response
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports sla response
+    fixture: docs/sla_response.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.responsetimeslareport[].sla_id", term: sla_report, type: String, cli: sla_id}
+      - {path: "data.responsetimeslareport[].sla_name", type: String, cli: sla}
+      - {path: "data.responsetimeslareport[].monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data.responsetimeslareport[].monitor_name", type: String, cli: monitor}
+      - {path: "data.responsetimeslareport[].monitor_type", type: String, cli: type}
+      - {path: "data.responsetimeslareport[].overalltargets[].name", type: String, cli: targets.name}
+      - {path: "data.responsetimeslareport[].overalltargets[].achieved", type: Number, cli: targets.achieved_pct}
+      - {path: "data.responsetimeslareport[].monitor_groups[].group_id", term: monitor_group, type: String, cli: group_ids}
+    lineage: [api.sla_response, fx.docs.sla_response, code.t8]
+    certification: {status: draft}
+
+  - id: map.sla_composite
+    kind: read
+    concept: sla_report
+    endpoint: GET /reports/sla_reports/composite
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports sla composite
+    fixture: docs/sla_composite.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.compositeslareport[].sla_id", term: sla_report, type: String, cli: sla_id}
+      - {path: "data.compositeslareport[].sla_name", type: String, cli: sla}
+      - {path: "data.compositeslareport[].monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data.compositeslareport[].monitor_name", type: String, cli: monitor}
+      - {path: "data.compositeslareport[].monitor_type", type: String, cli: type}
+      - {path: "data.compositeslareport[].expected", type: Number, cli: expected_pct}
+      - {path: "data.compositeslareport[].achieved", type: Number, cli: achieved_pct}
+      - {path: "data.compositeslareport[].targetname", type: String, cli: result}
+      - {path: "data.compositeslareport[].TotalDownTime", type: String, cli: downtime}
+    lineage: [api.sla_composite, fx.docs.sla_composite, code.t8]
+    certification: {status: draft}
+
+  - id: map.sla_summary
+    kind: read
+    concept: sla_summary
+    endpoint: GET /reports/sla_reports/executive_summary/{group_id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports sla summary
+    fixture: docs/sla_executive_summary.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.summary.sla_availability_percentage, type: Number, cli: sla_availability_pct}
+      - {path: data.summary.sla_response_time_percentage, type: Number, cli: sla_response_time_pct}
+      - {path: "data.sla_details[].id", term: monitor_id, type: String, cli: monitors.id}
+      - {path: "data.sla_details[].name", type: String, cli: monitors.name}
+      - {path: "data.sla_details[].availability.availability", type: Number, cli: monitors.availability_pct}
+      - {path: "data.sla_details[].availability.sla_name", type: String, cli: monitors.availability_sla}
+      - {path: "data.sla_details[].availability.sla_expected", type: Number, cli: monitors.availability_expected_pct}
+      - {path: "data.sla_details[].availability.sla_targetname", type: String, cli: monitors.availability_result}
+      - {path: "data.sla_details[].response_time.response_time", type: Number, cli: monitors.response_time_ms}
+      - {path: "data.sla_details[].response_time.sla_name", type: String, cli: monitors.response_sla}
+      - {path: "data.sla_details[].response_time.overalltargets[].name", type: String, cli: monitors.response_targets.name}
+      - {path: "data.sla_details[].response_time.overalltargets[].achieved", type: Number, cli: monitors.response_targets.achieved_pct}
+    lineage: [api.sla_executive_summary, fx.docs.sla_executive_summary, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: sla_report_of_monitor
+    from: sla_report
+    to: monitor
+    cardinality: many_to_one
+    via:
+      - {mapping: map.sla_availability, path: "data.availabilityslareport[].monitor_id"}
+    traverse: "s247cli reports sla availability --monitor <id>"
+    flags: [not_recorded]
+    lineage: [api.sla_availability, fx.docs.sla_availability]
+    certification: {status: draft}
+
+  - id: sla_summary_of_group
+    from: sla_summary
+    to: monitor_group
+    cardinality: many_to_one
+    traverse: "s247cli reports sla summary <group_id>"
+    flags: [not_recorded]
+    lineage: [api.sla_executive_summary]
+    certification: {status: draft}

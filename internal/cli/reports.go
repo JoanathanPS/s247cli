@@ -79,7 +79,8 @@ func newReportsCmd(a *app) *cobra.Command {
 		Short:   "Availability, performance, outage and alarm reports",
 		Long: `Reports for one monitor over a time window.
 
-API: GET /reports/availability_summary/{id}, /reports/performance/{id}, /reports/outage/{id}, /reports/alarm[/{id}]
+API: GET /reports/availability_summary/{id}, /reports/performance/{id}, /reports/outage/{id}, /reports/alarm[/{id}],
+/reports/sla_reports/... ("reports sla" shows SLA results per monitor)
 (scope Site24x7.Reports.Read).`,
 		Example: `  s247cli reports availability 355000002275036 --period 7d
   s247cli reports performance 355000002275036 --period 24h --granularity hourly
@@ -87,7 +88,7 @@ API: GET /reports/availability_summary/{id}, /reports/performance/{id}, /reports
   s247cli reports alarms --period 24h`,
 	}
 	cmd.AddCommand(newReportsAvailabilityCmd(a), newReportsPerformanceCmd(a),
-		newReportsOutagesCmd(a), newReportsAlarmsCmd(a))
+		newReportsOutagesCmd(a), newReportsAlarmsCmd(a), newReportsSLACmd(a))
 	return cmd
 }
 

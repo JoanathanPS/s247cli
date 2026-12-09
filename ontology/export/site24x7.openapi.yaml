@@ -61,6 +61,10 @@ tags:
       description: Poll
     - name: scheduled_maintenance
       description: Scheduled maintenance
+    - name: sla_report
+      description: SLA report
+    - name: sla_summary
+      description: SLA executive summary
     - name: status_announcement
       description: Status page announcement
     - name: status_count
@@ -1788,6 +1792,185 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.performance
+            x-s247cli-certification: draft
+    /reports/sla_reports/availability:
+        get:
+            operationId: sla_availability
+            summary: SLA report (reports sla availability)
+            description: |-
+                The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only.
+
+                s247cli command: `reports sla availability`. Mapping: map.sla_availability. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - sla_report
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports sla availability
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.sla_availability
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /reports/sla_reports/composite:
+        get:
+            operationId: sla_composite
+            summary: SLA report (reports sla composite)
+            description: |-
+                The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only.
+
+                s247cli command: `reports sla composite`. Mapping: map.sla_composite. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - sla_report
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports sla composite
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.sla_composite
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /reports/sla_reports/executive_summary/{group_id}:
+        get:
+            operationId: sla_summary
+            summary: SLA executive summary (reports sla summary)
+            description: |-
+                The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes.
+
+                s247cli command: `reports sla summary`. Mapping: map.sla_summary. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - sla_summary
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: group_id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports sla summary
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.sla_summary
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /reports/sla_reports/response:
+        get:
+            operationId: sla_response
+            summary: SLA report (reports sla response)
+            description: |-
+                The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only.
+
+                s247cli command: `reports sla response`. Mapping: map.sla_response. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - sla_report
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports sla response
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.sla_response
+            x-s247cli-flags:
+                - not_recorded
             x-s247cli-certification: draft
     /status_dashboards:
         get:
