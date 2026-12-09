@@ -25,3 +25,9 @@ testdata/raw/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Crawler output and state (kept outside git; see docs/ontology/)
+crawl/
+_raw/
+_state/
+.venv/
