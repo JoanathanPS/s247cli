@@ -34,6 +34,9 @@ type harness struct {
 	// reqs records API requests (path?query and Accept header).
 	reqs []apiReq
 	mu   sync.Mutex
+	// fake, when set, answers every API request after it is recorded
+	// (the stateful Site24x7 fake used by the write tests).
+	fake http.Handler
 }
 
 func (h *harness) requests() []apiReq {
@@ -46,6 +49,7 @@ type apiReq struct {
 	Method string
 	URL    string
 	Accept string
+	Scope  string // scope granted to the token that made the request
 }
 
 func newHarness(t *testing.T) *harness {
@@ -60,8 +64,13 @@ func newHarness(t *testing.T) *harness {
 			return
 		}
 		h.mu.Lock()
-		h.reqs = append(h.reqs, apiReq{Method: r.Method, URL: r.URL.RequestURI(), Accept: r.Header.Get("Accept")})
+		h.reqs = append(h.reqs, apiReq{Method: r.Method, URL: r.URL.RequestURI(), Accept: r.Header.Get("Accept"), Scope: h.zoho.Scope(tok)})
+		fake := h.fake
 		h.mu.Unlock()
+		if fake != nil {
+			fake.ServeHTTP(w, r)
+			return
+		}
 		if body, ok := h.routes[r.URL.Path]; ok {
 			if strings.HasPrefix(body, "HTTP ") { // "HTTP 404 {json}"
 				code, _ := strconv.Atoi(body[5:8])

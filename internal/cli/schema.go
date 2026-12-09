@@ -53,6 +53,7 @@ type schemaDoc struct {
 	Name        string            `json:"name" yaml:"name"`
 	Version     string            `json:"version" yaml:"version"`
 	ReadOnly    bool              `json:"read_only" yaml:"read_only"`
+	Writes      string            `json:"writes" yaml:"writes"`
 	Output      schemaContract    `json:"output" yaml:"output"`
 	ExitCodes   map[string]string `json:"exit_codes" yaml:"exit_codes"`
 	Env         map[string]string `json:"env" yaml:"env"`
@@ -91,15 +92,29 @@ type schemaAPI struct {
 	Version   string   `json:"version" yaml:"version"`
 }
 
+// schemaWrite describes how a write command is gated.
+type schemaWrite struct {
+	Scope    string `json:"scope" yaml:"scope"`
+	Login    string `json:"login" yaml:"login"`
+	Default  string `json:"default" yaml:"default"`
+	Confirm  string `json:"confirm" yaml:"confirm"`
+	Expect   string `json:"expect" yaml:"expect"`
+	MaxRun   int    `json:"max_changes" yaml:"max_changes"`
+	Log      string `json:"log" yaml:"log"`
+	ExitCode int    `json:"dry_run_exit" yaml:"dry_run_exit"`
+}
+
 type schemaCmd struct {
-	Command  string       `json:"command" yaml:"command"`
-	Usage    string       `json:"usage" yaml:"usage"`
-	Summary  string       `json:"summary" yaml:"summary"`
-	Aliases  []string     `json:"aliases,omitempty" yaml:"aliases,omitempty"`
-	Flags    []schemaFlag `json:"flags,omitempty" yaml:"flags,omitempty"`
-	API      *schemaAPI   `json:"api,omitempty" yaml:"api,omitempty"`
-	Output   string       `json:"output" yaml:"output"`
-	Note     string       `json:"note,omitempty" yaml:"note,omitempty"`
+	Command string       `json:"command" yaml:"command"`
+	Usage   string       `json:"usage" yaml:"usage"`
+	Summary string       `json:"summary" yaml:"summary"`
+	Aliases []string     `json:"aliases,omitempty" yaml:"aliases,omitempty"`
+	Flags   []schemaFlag `json:"flags,omitempty" yaml:"flags,omitempty"`
+	API     *schemaAPI   `json:"api,omitempty" yaml:"api,omitempty"`
+	Output  string       `json:"output" yaml:"output"`
+	Note    string       `json:"note,omitempty" yaml:"note,omitempty"`
+	// Write is set for commands that change Site24x7.
+	Write    *schemaWrite `json:"write,omitempty" yaml:"write,omitempty"`
 	Examples []string     `json:"examples,omitempty" yaml:"examples,omitempty"`
 	// Terms are the ontology ids for what this command returns: pass them to "s247cli explain".
 	Terms []string `json:"terms,omitempty" yaml:"terms,omitempty"`
@@ -113,24 +128,26 @@ var exitCodes = map[string]string{
 	"3": "auth: not logged in, token expired or rejected, missing scope, or the plan has no API access",
 	"4": "not found",
 	"5": "rate limited or temporary Site24x7 failure; retry later",
+	"6": "needs_confirmation: a write command ran as a dry run, or its plan no longer matches live state; nothing was sent",
 }
 
 // envDocs holds variable names and descriptions, no values.
 var envDocs = map[string]string{ //nolint:gosec // G101: names, not credentials
-	"S247_ACCESS_TOKEN":  "use this Zoho access token as-is: no login, no refresh (CI/headless); set S247_DC to match its data center",
-	"S247_AGENT":         "1 forces agent mode (compact JSON), 0 forces human mode",
-	"S247_CACHE":         "1 turns the short-lived response cache on, 0 off. Without it the cache is off for agents and opt-in (--cache, config cache = true) for people",
-	"S247_CACHE_DIR":     "cache directory (default: the OS user cache dir)",
-	"S247_CACHE_TTL":     "cache entry lifetime, e.g. 60s (default 60s, at most 10m)",
-	"S247_CALLBACK_PORT": "loopback port for browser login (default 8765)",
-	"S247_CLIENT_ID":     "Zoho OAuth client ID",
-	"S247_CLIENT_SECRET": "OAuth client secret, only for confidential clients (device flow)",
-	"S247_CONFIG_DIR":    "config directory (default: the OS user config dir)",
-	"S247_DC":            "data center code, same as --dc",
-	"S247_NO_BROWSER":    "skip the browser and use the device flow",
-	"S247_OUTPUT":        "default output format, same as -o",
-	"S247_PROFILE":       "profile name, same as --profile",
-	"S247_TOKEN_STORE":   "file forces the credentials file instead of the OS keyring",
+	"S247_ACCESS_TOKEN":       "use this Zoho access token as-is: no login, no refresh (CI/headless); set S247_DC to match its data center",
+	"S247_AGENT":              "1 forces agent mode (compact JSON), 0 forces human mode",
+	"S247_CACHE":              "1 turns the short-lived response cache on, 0 off. Without it the cache is off for agents and opt-in (--cache, config cache = true) for people",
+	"S247_CACHE_DIR":          "cache directory (default: the OS user cache dir)",
+	"S247_CACHE_TTL":          "cache entry lifetime, e.g. 60s (default 60s, at most 10m)",
+	"S247_CALLBACK_PORT":      "loopback port for browser login (default 8765)",
+	"S247_CLIENT_ID":          "Zoho OAuth client ID",
+	"S247_CLIENT_SECRET":      "OAuth client secret, only for confidential clients (device flow)",
+	"S247_CONFIG_DIR":         "config directory (default: the OS user config dir)",
+	"S247_DC":                 "data center code, same as --dc",
+	"S247_NO_BROWSER":         "skip the browser and use the device flow",
+	"S247_OUTPUT":             "default output format, same as -o",
+	"S247_PROFILE":            "profile name, same as --profile",
+	"S247_TOKEN_STORE":        "file forces the credentials file instead of the OS keyring",
+	"S247_WRITE_ACCESS_TOKEN": "write commands only: use this access token as-is instead of the write login (CI); S247_ACCESS_TOKEN never authorizes a write",
 }
 
 func newSchemaCmd(a *app) *cobra.Command {
@@ -164,14 +181,15 @@ commands under it. Always JSON unless -o yaml is given. Needs no login.`,
 			return r.Write(doc, nil)
 		},
 	}
-	return apiDoc(cmd, "", "", `{"data":{"name","version","read_only","output","exit_codes","env","global_flags","commands":[{"command","usage","summary","aliases","flags","api":{"endpoints","scope","version"},"output","note","examples"}]}}`)
+	return apiDoc(cmd, "", "", `{"data":{"name","version","read_only","writes","output","exit_codes","env","global_flags","commands":[{"command","usage","summary","aliases","flags","api":{"endpoints","scope","version"},"output","note","write":{"scope","login","default","confirm","expect","max_changes","log","dry_run_exit"},"examples","terms"}]}}`)
 }
 
 func buildSchema(root, start *cobra.Command) schemaDoc {
 	doc := schemaDoc{
 		Name:     root.Name(),
 		Version:  version,
-		ReadOnly: true,
+		ReadOnly: false,
+		Writes:   "reads by default; write commands (those with \"write\") dry-run first and exit 6, change Site24x7 only with --yes and the separate write login (auth login --write); api and every read command are GET-only",
 		Output: schemaContract{
 			Success: `stdout: {"data":...,"meta":{"count","truncated"}} (meta only for lists)`,
 			Error:   `stderr: {"error":{"code","message","hint"}}`,
@@ -219,6 +237,11 @@ func describe(root, c *cobra.Command) schemaCmd {
 		Flags:   flagsOf(c.LocalNonPersistentFlags()),
 		Output:  c.Annotations[annOutput],
 		Note:    c.Annotations[annNote],
+	}
+	if ws := c.Annotations[annWrite]; ws != "" {
+		sc.Write = &schemaWrite{Scope: ws, Login: "s247cli auth login --write", Default: "dry run: print the plan, send nothing",
+			Confirm: "--yes", Expect: "--expect <plan_hash> (required for agents with --yes)", MaxRun: maxChangesLimit,
+			Log: "<config dir>/writes.log", ExitCode: output.ExitConfirm}
 	}
 	if eps := c.Annotations[annEndpoints]; eps != "" {
 		sc.API = &schemaAPI{

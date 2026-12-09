@@ -4,6 +4,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -36,11 +37,14 @@ type Deps struct {
 	IsTTY          func() bool
 	Store          auth.Store
 	// Provider replaces Zoho OAuth entirely when set (Store is then unused).
-	Provider    auth.Provider
-	HTTP        *http.Client
-	Now         func() time.Time
-	OpenBrowser func(string) error
-	GOOS        string
+	Provider auth.Provider
+	// WriteProvider replaces the write login (auth login --write) when set.
+	// Read commands never use it.
+	WriteProvider auth.Provider
+	HTTP          *http.Client
+	Now           func() time.Time
+	OpenBrowser   func(string) error
+	GOOS          string
 	// Overrides used by tests to point at mock servers.
 	AccountsURL string
 	APIURL      string
@@ -143,7 +147,7 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 	pf.BoolVar(&a.flags.noCache, "no-cache", false, "never use the response cache, even if the config turns it on")
 	pf.StringVar(&a.flags.dc, "dc", "", "data center: "+strings.Join(dc.Codes(), ", ")+" (env S247_DC)")
 
-	root.AddCommand(newAuthCmd(a), newCurrentStatusCmd(a), newMonitorsCmd(a), newReportsCmd(a), newLogsCmd(a), newDashboardsCmd(a), newInvestigateCmd(a), newAPICmd(a), newSchemaCmd(a), newExplainCmd(a), newVersionCmd(a), newDoctorCmd(a), newWatchCmd(a), newCompletionCmd(), newProfilesCmd(a))
+	root.AddCommand(newAuthCmd(a), newCurrentStatusCmd(a), newMonitorsCmd(a), newReportsCmd(a), newLogsCmd(a), newDashboardsCmd(a), newInvestigateCmd(a), newMaintenanceCmd(a), newAutomationsCmd(a), newApplyCmd(a), newAPICmd(a), newSchemaCmd(a), newExplainCmd(a), newVersionCmd(a), newDoctorCmd(a), newWatchCmd(a), newCompletionCmd(), newProfilesCmd(a))
 	registerFlagCompletions(root)
 	return root, a
 }
@@ -214,6 +218,45 @@ func (a *app) providerFor(profile string) auth.Provider {
 		BrowserAvailable: func() (bool, string) { return auth.BrowserAvailable(a.deps.GOOS, a.deps.Env) },
 	}
 }
+
+// writeProvider returns the provider of the separate write login. Its token
+// sits under auth.WriteKey(profile) in the same store, and its env token is
+// S247_WRITE_ACCESS_TOKEN only: S247_ACCESS_TOKEN never authorizes a write.
+// Only auth login/status/logout --write and the write commands call this.
+func (a *app) writeProvider() auth.Provider {
+	if a.deps.WriteProvider != nil {
+		return a.deps.WriteProvider
+	}
+	p := a.provider()
+	zp, ok := p.(*auth.ZohoProvider)
+	if !ok {
+		return noWriteProvider{}
+	}
+	w := *zp
+	w.Profile = auth.WriteKey(a.settings.Profile)
+	w.EnvToken = a.settings.WriteAccessToken
+	return &w
+}
+
+// noWriteProvider stands in when a custom read provider has no write login.
+type noWriteProvider struct{}
+
+func (noWriteProvider) Login(context.Context, auth.LoginRequest) (*auth.Token, error) {
+	return nil, errNoWriteProvider
+}
+func (noWriteProvider) Current() (*auth.Token, string, error) { return nil, "", auth.ErrNotLoggedIn }
+func (noWriteProvider) Token(context.Context, bool) (*auth.Token, error) {
+	return nil, auth.ErrNotLoggedIn
+}
+func (noWriteProvider) Refresh(context.Context) (*auth.Token, error) {
+	return nil, auth.ErrNotRefreshable
+}
+func (noWriteProvider) Logout(context.Context, auth.LogoutRequest) (auth.LogoutResult, error) {
+	return auth.LogoutResult{}, nil
+}
+func (noWriteProvider) StoreName() string { return "none" }
+
+var errNoWriteProvider = errors.New("this auth provider has no write login")
 
 // apiClient returns a Site24x7 client for the logged-in data center.
 func (a *app) apiClient(t *auth.Token) (*api.Client, error) {

@@ -124,7 +124,7 @@ func TestSchemaCoversEveryCommand(t *testing.T) {
 	h := newHarness(t) // no login needed
 	h.tty = true       // still JSON on a terminal
 	doc := schemaOf(t, h)
-	if !doc.ReadOnly || doc.Name != "s247cli" {
+	if doc.ReadOnly || doc.Writes == "" || doc.Name != "s247cli" {
 		t.Errorf("header %+v", doc)
 	}
 	got := map[string]schemaCmd{}
@@ -146,7 +146,10 @@ func TestSchemaCoversEveryCommand(t *testing.T) {
 		case sc.API != nil && (len(sc.API.Endpoints) == 0 || sc.API.Version == ""):
 			t.Errorf("%q has incomplete API info %+v", path, sc.API)
 		}
-		if sc.API != nil {
+		if (sc.Write != nil) != writeCommands[path] {
+			t.Errorf("%q: write annotation %v, but writeCommands says %v", path, sc.Write != nil, writeCommands[path])
+		}
+		if sc.API != nil && sc.Write == nil {
 			for _, ep := range sc.API.Endpoints {
 				if !strings.HasPrefix(ep, "GET /") {
 					t.Errorf("%q endpoint %q is not a GET", path, ep)
@@ -188,14 +191,22 @@ func TestSchemaSubtreeAndUnknown(t *testing.T) {
 }
 
 func TestSchemaExitCodesMatchConstants(t *testing.T) {
-	for _, c := range []int{output.ExitOK, output.ExitAPI, output.ExitUsage, output.ExitAuth, output.ExitNotFound, output.ExitRetry} {
+	for _, c := range []int{output.ExitOK, output.ExitAPI, output.ExitUsage, output.ExitAuth, output.ExitNotFound, output.ExitRetry, output.ExitConfirm} {
 		if exitCodes[strconv.Itoa(c)] == "" {
 			t.Errorf("exit code %d undocumented in schema", c)
 		}
 	}
-	if len(exitCodes) != 6 {
-		t.Errorf("schema lists %d exit codes, constants define 6", len(exitCodes))
+	if len(exitCodes) != 7 {
+		t.Errorf("schema lists %d exit codes, constants define 7", len(exitCodes))
 	}
+}
+
+// writeCommands are the commands that may change Site24x7. They are left out
+// of TestEveryCommandIsGETOnly on purpose and covered by write_test.go.
+var writeCommands = map[string]bool{
+	"maintenance create": true, "maintenance update": true, "maintenance delete": true,
+	"automations create": true, "automations update": true, "automations map": true,
+	"apply": true,
 }
 
 // TestEveryCommandIsGETOnly runs every API command against a server that
@@ -203,6 +214,10 @@ func TestSchemaExitCodesMatchConstants(t *testing.T) {
 // requests; this keeps it that way as commands are added.
 func TestEveryCommandIsGETOnly(t *testing.T) {
 	h := dashboardsHarness(t)
+	// A write login is present too: no read command may use it.
+	if code := h.run("auth", "login", "--write"); code != 0 {
+		t.Fatalf("write login exit %d: %s", code, h.stderr.String())
+	}
 	id := "355000002275036"
 	runs := [][]string{
 		{"status"}, {"status", "--all"}, {"status", id},
@@ -231,11 +246,14 @@ func TestEveryCommandIsGETOnly(t *testing.T) {
 		if r.Method != http.MethodGet {
 			t.Errorf("non-GET request: %s %s", r.Method, r.URL)
 		}
+		if !strings.Contains(r.Scope, ".Read") || strings.Contains(r.Scope, ".Create") || strings.Contains(r.Scope, ".Update") || strings.Contains(r.Scope, ".Delete") {
+			t.Errorf("%s %s used a token with scope %q, want the read login", r.Method, r.URL, r.Scope)
+		}
 	}
 	// Every command that declares an API in the schema must be in runs.
 	root := NewRootCmd(&Deps{Env: func(string) string { return "" }})
 	for _, c := range buildSchema(root, root).Commands {
-		if c.API == nil {
+		if c.API == nil || writeCommands[c.Command] {
 			continue
 		}
 		found := false

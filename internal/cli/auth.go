@@ -48,6 +48,7 @@ func newLoginCmd(a *app) *cobra.Command {
 		device, noBrowser bool
 		clientID, scopes  string
 		clientFile        string
+		write             bool
 		port              int
 		timeout           time.Duration
 	)
@@ -70,12 +71,18 @@ Client: --client-id and S247_CLIENT_ID win over a client file. The file is
 (next to config.toml), shaped {"client_id":"...","client_secret":"..."}. The
 secret is read from the file only when needed and is never stored.
 
+--write logs in separately for the write commands (maintenance, automations,
+apply) with only the write scopes: ` + strings.Join(auth.WriteScopes, ", ") + `.
+That token is stored apart from the read token, read commands never load it,
+and "auth logout --write" removes only it.
+
 On success prints {"data":{"logged_in":true,...}} to stdout.`,
 		Example: `  s247cli auth login
   s247cli auth login --client-file ./client.json
   s247cli auth login --dc in
   s247cli auth login --device
-  S247_CLIENT_ID=1000.ABC s247cli auth login --port 8765`,
+  S247_CLIENT_ID=1000.ABC s247cli auth login --port 8765
+  s247cli auth login --write`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			r := a.renderer(cmd)
@@ -95,7 +102,14 @@ On success prints {"data":{"logged_in":true,...}} to stdout.`,
 			if scopes != "" {
 				sc = auth.ParseScopes(scopes)
 			}
-			t, err := a.provider().Login(cmd.Context(), auth.LoginRequest{
+			prov := a.provider()
+			if write {
+				if scopes != "" {
+					return output.Usage("--write requests the write scopes; it cannot be combined with --scopes")
+				}
+				sc, prov = auth.WriteScopes, a.writeProvider()
+			}
+			t, err := prov.Login(cmd.Context(), auth.LoginRequest{
 				DC: d, ClientID: clientID, ClientFile: clientFile, Scopes: sc,
 				Port: p, ForceDevice: device, NoBrowser: noBrowser, Timeout: timeout,
 				Notify: func(e auth.Event) { r.Notice(e, humanEvent(e)) },
@@ -108,7 +122,11 @@ On success prints {"data":{"logged_in":true,...}} to stdout.`,
 				}
 				return loginError(err)
 			}
-			return r.Write(statusData(a, t, a.provider().StoreName()), nil, statusColumns...)
+			s := statusData(a, t, prov.StoreName())
+			if write {
+				s.Login = "write"
+			}
+			return r.Write(s, nil, statusColumns...)
 		},
 	}
 	f := cmd.Flags()
@@ -119,25 +137,47 @@ On success prints {"data":{"logged_in":true,...}} to stdout.`,
 	f.IntVar(&port, "port", 0, "loopback callback port (default 8765, env S247_CALLBACK_PORT)")
 	f.StringVar(&scopes, "scopes", "", "comma-separated scopes (default: read-only Site24x7 scopes)")
 	f.DurationVar(&timeout, "timeout", 5*time.Minute, "how long to wait for the browser login")
-	return apiDoc(cmd, "", "", `{"data":{"logged_in","profile","dc","api_base","flow","token_store","expires_at","expires_in_sec","expired","has_refresh_token","scopes"}}; device flow prints {"event":"device_code","url","user_code"} on stderr`)
+	f.BoolVar(&write, "write", false, "log in for the write commands: write scopes only, stored apart from the read login")
+	return apiDoc(cmd, "", "", `{"data":{"logged_in","login","profile","dc","api_base","flow","token_store","expires_at","expires_in_sec","expired","has_refresh_token","scopes"}}; device flow prints {"event":"device_code","url","user_code"} on stderr`)
 }
 
 var statusColumns = []string{"logged_in", "profile", "dc", "api_base", "flow", "token_store", "expires_at", "expires_in_sec", "expired", "has_refresh_token", "scopes"}
 
 type statusOut struct {
-	LoggedIn        bool     `json:"logged_in"`
-	Profile         string   `json:"profile"`
-	DC              string   `json:"dc"`
-	APIBase         string   `json:"api_base"`
-	AccountsServer  string   `json:"accounts_server,omitempty"`
-	Flow            string   `json:"flow,omitempty"`
-	TokenStore      string   `json:"token_store"`
-	ExpiresAt       string   `json:"expires_at,omitempty"`
-	ExpiresInSec    int64    `json:"expires_in_sec"`
-	Expired         bool     `json:"expired"`
-	HasRefreshToken bool     `json:"has_refresh_token"`
-	Scopes          []string `json:"scopes"`
-	Verified        *bool    `json:"verified,omitempty"`
+	LoggedIn        bool         `json:"logged_in"`
+	Login           string       `json:"login,omitempty"` // "write" for the write login
+	Profile         string       `json:"profile"`
+	DC              string       `json:"dc"`
+	APIBase         string       `json:"api_base"`
+	AccountsServer  string       `json:"accounts_server,omitempty"`
+	Flow            string       `json:"flow,omitempty"`
+	TokenStore      string       `json:"token_store"`
+	ExpiresAt       string       `json:"expires_at,omitempty"`
+	ExpiresInSec    int64        `json:"expires_in_sec"`
+	Expired         bool         `json:"expired"`
+	HasRefreshToken bool         `json:"has_refresh_token"`
+	Scopes          []string     `json:"scopes"`
+	Verified        *bool        `json:"verified,omitempty"`
+	Write           *writeStatus `json:"write,omitempty"`
+}
+
+// writeStatus summarizes the separate write login in "auth status". It never
+// includes the token and is never used to call the API.
+type writeStatus struct {
+	LoggedIn   bool     `json:"logged_in"`
+	TokenStore string   `json:"token_store,omitempty"`
+	ExpiresAt  string   `json:"expires_at,omitempty"`
+	Expired    bool     `json:"expired,omitempty"`
+	Scopes     []string `json:"scopes,omitempty"`
+}
+
+func writeStatusOf(a *app) *writeStatus {
+	t, store, err := a.writeProvider().Current()
+	if err != nil {
+		return &writeStatus{LoggedIn: false}
+	}
+	s := statusData(a, t, store)
+	return &writeStatus{LoggedIn: true, TokenStore: store, ExpiresAt: s.ExpiresAt, Expired: s.Expired, Scopes: s.Scopes}
 }
 
 // statusData describes a token without ever including the token itself.
@@ -171,8 +211,11 @@ func newStatusCmd(a *app) *cobra.Command {
 		Long: `Show whether you are logged in, which data center and scopes the token
 has, and when it expires. The token itself is never printed.
 
---verify also calls Site24x7 (GET /monitors/status/count) to prove the token
-works. Exit code 3 when not logged in or the token is rejected.`,
+--verify also calls Site24x7 (GET /monitors/status/count) with the read token
+to prove it works. Exit code 3 when not logged in or the token is rejected.
+
+"write" shows the separate write login (auth login --write): logged in or not,
+scopes and expiry. It is never verified or used here.`,
 		Example: `  s247cli auth status
   s247cli auth status --verify -o json`,
 		Args: cobra.NoArgs,
@@ -182,6 +225,7 @@ works. Exit code 3 when not logged in or the token is rejected.`,
 				return authError(err)
 			}
 			s := statusData(a, t, store)
+			s.Write = writeStatusOf(a)
 			if verify {
 				c, err := a.apiClient(t)
 				if err != nil {
@@ -198,12 +242,13 @@ works. Exit code 3 when not logged in or the token is rejected.`,
 			if verify {
 				cols = append(append([]string{}, cols...), "verified")
 			}
+			cols = append(append([]string{}, cols...), "write")
 			return a.renderer(cmd).Write(s, nil, cols...)
 		},
 	}
 	cmd.Flags().BoolVar(&verify, "verify", false, "call the API to check the token works")
 	note(cmd, "calls Site24x7 only with --verify")
-	return apiDoc(cmd, scopeReports, "2.0", `{"data":{"logged_in","profile","dc","api_base","flow","token_store","expires_at","expires_in_sec","expired","has_refresh_token","scopes"}}`, "GET /monitors/status/count")
+	return apiDoc(cmd, scopeReports, "2.0", `{"data":{"logged_in","profile","dc","api_base","flow","token_store","expires_at","expires_in_sec","expired","has_refresh_token","scopes","verified","write":{"logged_in","token_store","expires_at","expired","scopes"}}}`, "GET /monitors/status/count")
 }
 
 func newRefreshCmd(a *app) *cobra.Command {
@@ -228,17 +273,23 @@ func newRefreshCmd(a *app) *cobra.Command {
 }
 
 func newLogoutCmd(a *app) *cobra.Command {
-	var keepRemote bool
+	var keepRemote, write bool
 	cmd := &cobra.Command{
 		Use:   "logout",
 		Short: "Revoke the refresh token at Zoho and delete it locally",
 		Long: `Revoke the stored refresh token at Zoho (which also invalidates its access
 tokens), then delete it from this machine. If revoking fails (offline), the
-local copy is still deleted and "revoked": false is reported.`,
-		Example: "  s247cli auth logout\n  s247cli auth logout --profile work",
+local copy is still deleted and "revoked": false is reported.
+
+--write logs out only the write login; without it only the read login.`,
+		Example: "  s247cli auth logout\n  s247cli auth logout --profile work\n  s247cli auth logout --write",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			res, err := a.provider().Logout(cmd.Context(), auth.LogoutRequest{LocalOnly: keepRemote})
+			prov := a.provider()
+			if write {
+				prov = a.writeProvider()
+			}
+			res, err := prov.Logout(cmd.Context(), auth.LogoutRequest{LocalOnly: keepRemote})
 			if err != nil {
 				return fmt.Errorf("logging out: %w", err)
 			}
@@ -254,6 +305,7 @@ local copy is still deleted and "revoked": false is reported.`,
 		},
 	}
 	cmd.Flags().BoolVar(&keepRemote, "local-only", false, "only delete the local token; do not revoke at Zoho")
+	cmd.Flags().BoolVar(&write, "write", false, "log out the write login (auth login --write) only")
 	return apiDoc(cmd, "", "", `{"data":{"logged_out","was_logged_in","revoked","revoke_error"}}`)
 }
 
