@@ -1,0 +1,111 @@
+domain: status_pages
+description: Public status pages and their announcements.
+
+concepts:
+  - id: status_page
+    name: Status page
+    definition: >-
+      A public page that shows the status of selected monitors or monitor
+      groups to customers (status_viewid), with an optional custom domain and
+      announcements. It is a different object from an Operations dashboard.
+    synonyms: [status pages, status dashboard, status_viewid, status_dashboards, public status page]
+    not_to_confuse:
+      - {term: operations_dashboard, difference: "An Operations dashboard (dashboard_views) is an internal view; a status page (status_dashboards) is public and has announcements."}
+    notes:
+      - "permalink and embed_code are public share links and domain_verification.key proves domain ownership. s247cli's compact output drops them; --full keeps the links and redacts the key."
+      - "monitor_groups is the string 0 when none, or a list of group IDs, depending on the record."
+      - "Only GET /announcement/{status_viewid} (auth token) is supported; the public form GET /announcement?id= needs no login and is not used."
+    lineage: [api.status_pages_list, api.status_pages_get, fx.docs.status_dashboards, code.t8]
+    certification: {status: draft}
+
+  - id: status_announcement
+    name: Status page announcement
+    definition: >-
+      A message shown on a status page: a heading, a description, a start
+      time, an expiry and whether it is pinned on top.
+    synonyms: [announcement, announcements, status announcement]
+    notes:
+      - "expiry_time is a string in the docs example (\"5\") and its unit is not documented; s247cli passes it through."
+    flags: [inferred]
+    lineage: [api.status_pages_announcements, fx.docs.announcements, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.status_pages_list
+    kind: read
+    concept: status_page
+    endpoint: GET /status_dashboards
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: status-pages list
+    fixture: docs/status_dashboards.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].status_viewid", term: status_page, type: String, cli: id}
+      - {path: "data[].display_name", type: String, cli: name}
+      - {path: "data[].description", type: String, cli: description}
+      - {path: "data[].selection_type", term: dashboard_selection_code, type: Integer, cli: selection}
+      - {path: "data[].monitor_groups", term: monitor_group, type: String, cli: monitor_group_ids}
+      - {path: "data[].custom_domain", type: String, cli: custom_domain}
+      - {path: "data[].report_period", type: Integer, cli: report_period}
+      - {path: "data[].permalink", type: String, meaning: "public share link; not in compact output"}
+      - {path: "data[].embed_code", type: String, meaning: "public share link; not in compact output"}
+      - {path: "data[].domain_verification.key", type: String, meaning: "domain ownership key; redacted in --full"}
+    lineage: [api.status_pages_list, fx.docs.status_dashboards, code.t8]
+    certification: {status: draft}
+
+  - id: map.status_page_get
+    kind: read
+    concept: status_page
+    endpoint: GET /status_dashboards/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: status-pages get
+    fixture: docs/status_dashboard.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.status_viewid, term: status_page, type: String, cli: id}
+      - {path: data.display_name, type: String, cli: name}
+      - {path: data.selection_type, term: dashboard_selection_code, type: Integer, cli: selection}
+    lineage: [api.status_pages_get, fx.docs.status_dashboard, code.t8]
+    certification: {status: draft}
+
+  - id: map.status_page_announcements
+    kind: read
+    concept: status_announcement
+    endpoint: GET /announcement/{status_viewid}
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    command: status-pages announcements
+    fixture: docs/announcements.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.announcements[].id", type: String, cli: id}
+      - {path: "data.announcements[].heading", type: String, cli: title}
+      - {path: "data.announcements[].description", type: String, cli: description}
+      - {path: "data.announcements[].time", type: String, cli: time}
+      - {path: "data.announcements[].expiry_time", type: String, cli: expiry_time}
+      - {path: "data.announcements[].show_on_top", type: Boolean, cli: show_on_top}
+    lineage: [api.status_pages_announcements, fx.docs.announcements, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: status_page_shows_groups
+    from: status_page
+    to: monitor_group
+    cardinality: many_to_many
+    via:
+      - {mapping: map.status_pages_list, path: "data[].monitor_groups"}
+    traverse: "s247cli status-pages get <id> (monitor_group_ids, when selection is monitor_groups)"
+    flags: [not_recorded]
+    lineage: [api.status_pages_list, fx.docs.status_dashboards]
+    certification: {status: draft}
+
+  - id: status_page_has_announcement
+    from: status_page
+    to: status_announcement
+    cardinality: one_to_many
+    traverse: "s247cli status-pages announcements <id>"
+    flags: [not_recorded]
+    lineage: [api.status_pages_announcements, fx.docs.announcements]
+    certification: {status: draft}

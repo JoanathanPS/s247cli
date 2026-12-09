@@ -4096,6 +4096,302 @@ datasets:
                 - fx.rec.status_count
                 - code.models
             scope: Site24x7.Reports.Read
+    - name: status_pages_list
+      source: GET /status_dashboards
+      description: A public page that shows the status of selected monitors or monitor groups to customers (status_viewid), with an optional custom domain and announcements. It is a different object from an Operations dashboard.
+      ai_context:
+        instructions: 's247cli command: status-pages list'
+      fields:
+        - name: status_viewid
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].status_viewid
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: status_page
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: description
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].description
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: description
+        - name: selection_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].selection_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: selection
+                term: dashboard_selection_code
+        - name: monitor_groups
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitor_groups
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_group_ids
+                term: monitor_group
+        - name: custom_domain
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].custom_domain
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: custom_domain
+        - name: report_period
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].report_period
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: report_period
+        - name: permalink
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].permalink
+          dimension:
+            is_time: false
+          description: public share link; not in compact output
+          datatype: String
+        - name: embed_code
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].embed_code
+          dimension:
+            is_time: false
+          description: public share link; not in compact output
+          datatype: String
+        - name: domain_verification_key
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].domain_verification.key
+          dimension:
+            is_time: false
+          description: domain ownership key; redacted in --full
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: status-pages list
+            concept: status_page
+            fixture: docs/status_dashboards.json
+            flags:
+                - not_recorded
+            id: map.status_pages_list
+            kind: read
+            lineage:
+                - api.status_pages_list
+                - fx.docs.status_dashboards
+                - code.t8
+            scope: Site24x7.Reports.Read
+    - name: status_page_get
+      source: GET /status_dashboards/{id}
+      description: A public page that shows the status of selected monitors or monitor groups to customers (status_viewid), with an optional custom domain and announcements. It is a different object from an Operations dashboard.
+      ai_context:
+        instructions: 's247cli command: status-pages get'
+      fields:
+        - name: status_viewid
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.status_viewid
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: status_page
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: selection_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.selection_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: selection
+                term: dashboard_selection_code
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: status-pages get
+            concept: status_page
+            fixture: docs/status_dashboard.json
+            flags:
+                - not_recorded
+            id: map.status_page_get
+            kind: read
+            lineage:
+                - api.status_pages_get
+                - fx.docs.status_dashboard
+                - code.t8
+            scope: Site24x7.Reports.Read
+    - name: status_page_announcements
+      source: GET /announcement/{status_viewid}
+      description: 'A message shown on a status page: a heading, a description, a start time, an expiry and whether it is pinned on top.'
+      ai_context:
+        instructions: 's247cli command: status-pages announcements'
+      fields:
+        - name: announcements_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.announcements[].id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+        - name: announcements_heading
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.announcements[].heading
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: title
+        - name: announcements_description
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.announcements[].description
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: description
+        - name: announcements_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.announcements[].time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: time
+        - name: announcements_expiry_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.announcements[].expiry_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: expiry_time
+        - name: announcements_show_on_top
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.announcements[].show_on_top
+          dimension:
+            is_time: false
+          datatype: Boolean
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: show_on_top
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: status-pages announcements
+            concept: status_announcement
+            fixture: docs/announcements.json
+            flags:
+                - not_recorded
+            id: map.status_page_announcements
+            kind: read
+            lineage:
+                - api.status_pages_announcements
+                - fx.docs.announcements
+                - code.t8
+            scope: Site24x7.Operations.Read
     - name: tags_list
       source: GET /tags
       description: A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
@@ -6449,6 +6745,42 @@ nonportable_extensions:
                 - last poll
             - certification:
                 status: draft
+              definition: A public page that shows the status of selected monitors or monitor groups to customers (status_viewid), with an optional custom domain and announcements. It is a different object from an Operations dashboard.
+              flags: []
+              id: status_page
+              lineage:
+                - api.status_pages_list
+                - api.status_pages_get
+                - fx.docs.status_dashboards
+                - code.t8
+              name: Status page
+              not_to_confuse:
+                - term: operations_dashboard
+                  difference: An Operations dashboard (dashboard_views) is an internal view; a status page (status_dashboards) is public and has announcements.
+              synonyms:
+                - status pages
+                - status dashboard
+                - status_viewid
+                - status_dashboards
+                - public status page
+            - certification:
+                status: draft
+              definition: 'A message shown on a status page: a heading, a description, a start time, an expiry and whether it is pinned on top.'
+              flags:
+                - inferred
+              id: status_announcement
+              lineage:
+                - api.status_pages_announcements
+                - fx.docs.announcements
+                - code.t8
+              name: Status page announcement
+              not_to_confuse: []
+              synonyms:
+                - announcement
+                - announcements
+                - status announcement
+            - certification:
+                status: draft
               definition: A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
               flags: []
               id: tag
@@ -7612,6 +7944,26 @@ nonportable_extensions:
                 - fx.rec.current_status_monitor
               to: location
               traverse: ""
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: status_page
+              id: status_page_shows_groups
+              lineage:
+                - api.status_pages_list
+                - fx.docs.status_dashboards
+              to: monitor_group
+              traverse: s247cli status-pages get <id> (monitor_group_ids, when selection is monitor_groups)
+            - cardinality: one_to_many
+              certification:
+                status: draft
+              from: status_page
+              id: status_page_has_announcement
+              lineage:
+                - api.status_pages_announcements
+                - fx.docs.announcements
+              to: status_announcement
+              traverse: s247cli status-pages announcements <id>
             - cardinality: many_to_many
               certification:
                 status: draft

@@ -61,8 +61,12 @@ tags:
       description: Poll
     - name: scheduled_maintenance
       description: Scheduled maintenance
+    - name: status_announcement
+      description: Status page announcement
     - name: status_count
       description: Status count
+    - name: status_page
+      description: Status page
     - name: tag
       description: Tag
     - name: threshold_profile
@@ -72,6 +76,54 @@ tags:
     - name: user_group
       description: User group
 paths:
+    /announcement/{status_viewid}:
+        get:
+            operationId: status_page_announcements
+            summary: Status page announcement (status-pages announcements)
+            description: |-
+                A message shown on a status page: a heading, a description, a start time, an expiry and whether it is pinned on top.
+
+                s247cli command: `status-pages announcements`. Mapping: map.status_page_announcements. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - status_announcement
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: status_viewid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Read
+            x-s247cli-kind: read
+            x-s247cli-command: status-pages announcements
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.status_page_announcements
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /applog/search/{start}/{end}/1-{limit}/{order}:
         get:
             operationId: applog_search
@@ -1686,6 +1738,99 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.performance
+            x-s247cli-certification: draft
+    /status_dashboards:
+        get:
+            operationId: status_pages_list
+            summary: Status page (status-pages list)
+            description: |-
+                A public page that shows the status of selected monitors or monitor groups to customers (status_viewid), with an optional custom domain and announcements. It is a different object from an Operations dashboard.
+
+                s247cli command: `status-pages list`. Mapping: map.status_pages_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - status_page
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: status-pages list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.status_pages_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /status_dashboards/{id}:
+        get:
+            operationId: status_page_get
+            summary: Status page (status-pages get)
+            description: |-
+                A public page that shows the status of selected monitors or monitor groups to customers (status_viewid), with an optional custom domain and announcements. It is a different object from an Operations dashboard.
+
+                s247cli command: `status-pages get`. Mapping: map.status_page_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - status_page
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: status-pages get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.status_page_get
+            x-s247cli-flags:
+                - not_recorded
             x-s247cli-certification: draft
     /tags:
         get:

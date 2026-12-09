@@ -844,6 +844,18 @@ Note: Update Maintenance takes the full body: s247cli reads the window first and
 
 Certification: draft.
 
+### Status page announcement (`status_announcement`)
+
+A message shown on a status page: a heading, a description, a start time, an expiry and whether it is pinned on top.
+
+Also called: announcement, announcements, status announcement.
+
+Note: expiry_time is a string in the docs example ("5") and its unit is not documented; s247cli passes it through.
+
+Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
 ### Status count (`status_count`)
 
 Number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration_error) plus total.
@@ -859,6 +871,22 @@ How long the monitor has been in its current status, as duration text. downtime_
 Also called: duration, since, downtime_millis.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### Status page (`status_page`)
+
+A public page that shows the status of selected monitors or monitor groups to customers (status_viewid), with an optional custom domain and announcements. It is a different object from an Operations dashboard.
+
+Also called: status pages, status dashboard, status_viewid, status_dashboards, public status page.
+
+Not the same as operations_dashboard: An Operations dashboard (dashboard_views) is an internal view; a status page (status_dashboards) is public and has announcements.
+
+Note: permalink and embed_code are public share links and domain_verification.key proves domain ownership. s247cli's compact output drops them; --full keeps the links and redacts the key.
+
+Note: monitor_groups is the string 0 when none, or a list of group IDs, depending on the record.
+
+Note: Only GET /announcement/{status_viewid} (auth token) is supported; the public form GET /announcement?id= needs no login and is not used.
 
 Certification: draft.
 
@@ -1779,6 +1807,8 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 - `poll_of_monitor`: Poll to Monitor, many to one. s247cli logs monitor <monitor_id>
 - `report_of_monitor`: Availability report to Monitor, many to one.
 - `status_of_monitor`: Current status to Monitor, one to one. s247cli status <monitor_id> gives one monitor with its locations.
+- `status_page_has_announcement`: Status page to Status page announcement, one to many. s247cli status-pages announcements <id>
+- `status_page_shows_groups`: Status page to Monitor group, many to many. s247cli status-pages get <id> (monitor_group_ids, when selection is monitor_groups)
 - `status_per_location`: Current status to Monitoring location, one to many.
 - `tag_has_monitors`: Tag to Monitor, many to many. s247cli tags monitors <tag_id> gives monitor_ids; s247cli monitors get <id> shows each.
 - `user_in_group`: User to User group, many to many. s247cli users list --group <group_id> lists the members; s247cli users groups get <id> gives user_ids.
@@ -1815,6 +1845,9 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
 | read | `GET /monitors/status/count` | 2.0 | Site24x7.Reports.Read | `status` | Status count |
+| read | `GET /announcement/{status_viewid}` | 2.0 | Site24x7.Operations.Read | `status-pages announcements` | Status page announcement |
+| read | `GET /status_dashboards/{id}` | 2.0 | Site24x7.Reports.Read | `status-pages get` | Status page |
+| read | `GET /status_dashboards` | 2.0 | Site24x7.Reports.Read | `status-pages list` | Status page |
 | read | `GET /tags/{id}` | 2.0 | Site24x7.Admin.Read | `tags get` | Tag |
 | read | `GET /tags/{id}/monitors` | 2.0 | Site24x7.Admin.Read | `tags monitors` | Tag |
 | read | `GET /tags` | 2.0 | Site24x7.Admin.Read | `tags list` | Tag |

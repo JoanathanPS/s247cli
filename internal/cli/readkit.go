@@ -134,7 +134,8 @@ type listCmd[T any] struct {
 	Prepare                   func(ctx context.Context) // runs after the fetch, before Conv (extra lookups)
 	Keep                      func(T) bool
 	Flags                     func(cmd *cobra.Command)
-	Redact                    bool // --full runs site24x7.Redact over every record
+	Redact                    bool   // --full runs site24x7.Redact over every record
+	IDName                    string // when set, the command takes one numeric ID and Path holds a %s for it
 }
 
 func (l listCmd[T]) build(a *app) *cobra.Command {
@@ -153,7 +154,14 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 		Long:    l.Long,
 		Example: l.Example,
 		Args:    cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, args []string) error {
+			path := l.Path
+			if l.IDName != "" {
+				if err := checkID(l.IDName, args[0]); err != nil {
+					return err
+				}
+				path = fmt.Sprintf(l.Path, args[0])
+			}
 			var q url.Values
 			if l.Query != nil {
 				var err error
@@ -161,7 +169,7 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 					return err
 				}
 			}
-			raw, err := a.getV(cmd.Context(), l.Path, q, version)
+			raw, err := a.getV(cmd.Context(), path, q, version)
 			if err != nil {
 				return err
 			}
@@ -191,6 +199,9 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 			}
 			return writeList(a.renderer(cmd), compact, fulls, full, limit, cols...)
 		},
+	}
+	if l.IDName != "" {
+		cmd.Args = cobra.ExactArgs(1)
 	}
 	listFlags(cmd, &limit, &full, l.Noun)
 	if l.Flags != nil {
