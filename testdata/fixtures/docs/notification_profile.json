@@ -1,0 +1,53 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "profile_id": "113770000041409003",
+    "profile_name": "Notification Profile",
+    "rca_needed": true,
+    "notify_after_executing_actions": true,
+    "suppress_automation": true,
+    "template_id": "1137700012039021005",
+    "alert_configuration": [
+      {
+        "notification_medium": [1, 3, 4],
+        "business_hours_id": "113770000039021005",
+        "outside_business_hours": true,
+        "status": 1
+      }
+    ],
+    "notification_delay_configuration": [
+      {
+        "status": 1,
+        "business_hours_id": "113770000039021005",
+        "notification_delay": 3,
+        "outside_business_hours": true
+      },
+      {
+        "status": 2,
+        "business_hours_id": "113770000039021005",
+        "notification_delay": 3,
+        "outside_business_hours": false
+      }
+    ],
+    "persistent_alert_configuration": [
+      {
+        "notify_every": 1,
+        "notification_medium": [1, 3, 4],
+        "third_party_services": ["113770000039021065", "113770000039021075"]
+      }
+    ],
+    "escalation_configuration": {
+      "escalation_levels": [
+        {
+          "escalation_wait_time": 2,
+          "status": 3,
+          "user_group_id": "113770000039021005",
+          "notification_medium": [1, 3, 4],
+          "third_party_services": ["113770000039021065", "113770000039021075"]
+        }
+      ],
+      "escalation_automations": ["113770000039121305", "113770000039121405"]
+    }
+  }
+}

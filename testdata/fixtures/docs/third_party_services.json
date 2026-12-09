@@ -1,0 +1,18 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+      {
+      "name": "Site24x7-PagerDuty Integration",
+      "service_key": "REDACTED",
+      "selection_type": 0,
+      "service_status": 0,
+      "service_id": "113770000023231022",
+      "sender_name": "Site24x7",
+      "title": "$MONITORNAME is $STATUS",
+      "trouble_alert": true,
+      "type" : 1
+    }
+  ]
+}
+

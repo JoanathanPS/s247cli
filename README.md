@@ -59,6 +59,7 @@ S247_ACCESS_TOKEN=$TOKEN S247_DC=in s247cli status
 | `monitors list` / `monitors get <id\|name>` | Monitor configuration. `--type`, `--state`, `--name`, `--full` |
 | `monitors groups list` / `get <id>` | Monitor groups and their monitors |
 | `dashboards list` / `dashboards get <id>` | Operations Dashboards and which monitors or groups they cover |
+| `investigate <id or name>` | Incident report: dependencies, outage history and probable causes, alerting gaps, recent changes, maintenance and IT automation (recommendations only) |
 | `reports availability <id>` | Availability, downtime, MTTR, MTBF. `--locations` adds per-location data |
 | `reports performance <id>` | Response time and other metrics (avg, min, max, p95) |
 | `reports outages <id>` | Outages in a window |

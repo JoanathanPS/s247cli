@@ -60,7 +60,26 @@ If the user asks for a change, tell them to make it in the Site24x7 web console.
 | Alarms today, all monitors | `s247cli reports alarms --period today` |
 | Failed polls of a monitor today | `s247cli logs monitor <id> --down` |
 | Which dashboards exist and what they cover | `s247cli dashboards list` |
+| Why did X go down? What else is affected? | `s247cli investigate <id or name>` (see below) |
 | An endpoint with no command | `s247cli api <path> -q key=value` (GET only) |
+
+## Investigating an incident
+
+`s247cli investigate <id or name>` returns one report with six sections: `dependencies`,
+`history`, `alerting`, `activity`, `maintenance`, `automation`. Defaults: 30 days
+(`--days` up to 90), incident time = start of the latest outage (`--at` to set it).
+
+1. Lead with `data.summary`. Then the top `history.probable_causes` entry with its evidence.
+   Causes are `likely` or `possible`, never certain: say "probably".
+2. Name `dependencies.affected` (related monitors not up now) and high-severity
+   `alerting.gaps`.
+3. `activity.verdict` says whether a Site24x7 change came shortly before. External events
+   (cloud provider, infrastructure events) are not in the API.
+4. List `recommendations` as suggestions with their `how`. s247cli does not apply them;
+   the user makes the change in the web console.
+5. Mention `gaps` that matter for the question (dependency tree, service map, alert logs,
+   ...) with their `console_path`.
+6. A section with status `partial` or `failed` has `errors`: say that part is incomplete.
 
 ## Meaning of numbers
 

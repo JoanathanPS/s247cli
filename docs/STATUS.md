@@ -14,6 +14,10 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
 - M4: done (cf0de0d). `dashboards list|get` (Operations Dashboards), `schema`,
   README.md, AGENTS.md, SKILL.md, `scripts/agent-test.sh`, GET-only guard tests.
   Details: `testdata/docs/m4_endpoints.md`.
+- Investigate (2026-12-09): `investigate <monitor>`, read-only, six sections plus API gaps.
+  Package `internal/investigate`; plan in `docs/investigate-plan.md`; endpoints in
+  `testdata/docs/investigate_endpoints.md`. Write commands wait for the TL's written sign-off.
+- `api` refuses side-effect GETs (`monitor/poll_now`, `aws/external_id`) with exit 2.
 - Fixes from manual testing (2026-12-08, uncommitted):
   - `reports outages` defaults to a rolling 7 days up to now (custom period 50), because
     `--period 7d` is Site24x7's "Last 7 days (till yesterday)" and hid a monitor that was down

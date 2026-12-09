@@ -1,0 +1,16 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "user_group_id": "113770000041195204",
+    "display_name": "Manager",
+    "product_id": 0,
+    "attribute_group_id" :"113770000041197709",
+    "is_master_group": false,
+    "users": [
+      "726000000002007",
+      "726000000002015"
+    ]
+  }
+}
+

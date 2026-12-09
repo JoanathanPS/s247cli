@@ -1,0 +1,12 @@
+{  
+   "code":0,
+   "message":"success",
+   "data":{  
+         "muted_resource_list":["6000000000118"],
+         "category":"M",
+         "resource_group_list":[],
+         "mute_time_iso":"2017-01-20T13:10:13+0530",
+         "reason":"Alerts for a few of the monitors are muted for a specified time duration."
+        }
+}
+

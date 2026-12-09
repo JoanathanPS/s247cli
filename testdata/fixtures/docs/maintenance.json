@@ -1,0 +1,85 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+        "maintenance_id": "113770000041409009",
+        "display_name": "Weekly by days",
+        "description": "BI-WEEKLY",
+        "maintenance_type": 8,
+        "maintenance_status": "V",
+        "timezone": "IST",
+        "week_days": [
+            3,
+            5
+        ],
+        "start_time": "14:26",
+        "duration": 30,
+        "execute_every": 2,
+        "maintenance_start_on": "2022-08-03",
+        "maintenance_end_type": 0,
+        "selection_type": 2,
+        "monitors": [
+            "113770000039133011"
+        ],
+        "maintenance_start_time": "2022-08-03T15:22:10+0530",
+        "zuid": "65478659",
+        "pre_action_id": "",
+        "post_action_id": "",
+        "system_generated": false,
+        "perform_monitoring": true
+    },
+    {
+        "maintenance_id": "113770000041409010",
+        "display_name": "Monthly By day",
+        "description": "Patch Tuesday",
+        "maintenance_type": 6,
+        "maintenance_status": "V",
+        "timezone": "IST",
+        "start_week": 2,
+        "start_day": 2,
+        "start_after": 2,
+        "start_time": "12:30",
+        "duration": 30,
+        "maintenance_start_on": "2022-08-03",
+        "maintenance_end_type": 0,
+        "selection_type": 2,
+        "monitors": [
+            "113770000039133011"
+        ],
+        "maintenance_start_time": "2022-08-03T15:22:10+0530",
+        "zuid": "65478659",
+        "pre_action_id": "",
+        "post_action_id": "",
+        "system_generated": false,
+        "perform_monitoring": true
+    },
+    {
+        "maintenance_id": "113770000041409012",
+        "display_name": "Yearly",
+        "description": "Christmas",
+        "maintenance_type": 9,
+        "maintenance_status": "V",
+        "timezone": "IST",
+        "yearly_start_month": 12,
+        "monthly_start_date": 25,
+        "start_time": "00:00",
+        "yearly_end_month": 12,
+        "monthly_end_date": 30,
+        "end_time": "23:59",
+        "maintenance_start_on": "2022-08-03",
+        "maintenance_end_type": 0,
+        "selection_type": 2,
+        "monitors": [
+            "113770000039133011"
+        ],
+        "maintenance_start_time": "2022-08-03T15:22:10+0530",
+        "zuid": "65478659",
+        "pre_action_id": "",
+        "post_action_id": "",
+        "system_generated": false,
+        "perform_monitoring": true
+    }
+  ]
+}
+

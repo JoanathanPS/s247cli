@@ -1,0 +1,26 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "resource_type": "Monitors , Url",
+      "modified_by": "Admin",
+      "remarks": "Created",
+      "time": "2017-01-13T18:13:39+0530",
+      "params": "http_method=G,  display_name=monitor1,  type=URL,  check_frequency=5",
+      "previous_params": "http_method=P,  display_name=monitor1,  type=URL,  check_frequency=10",
+      "resource_name": "monitor1",
+      "resource_id": "19013000000006003"
+    },
+    {
+      "resource_type": "Users ",
+      "modified_by": "Admin",
+      "remarks": "Login",
+      "time": "2017-01-13T18:10:32+0530",
+      "params": "none",
+      "resource_name": "Admin",
+      "resource_id": "19013000000007000"
+    }
+  ]
+}
+

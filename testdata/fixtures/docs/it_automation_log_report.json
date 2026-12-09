@@ -1,0 +1,27 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+  {
+    "incident_reason": "Execute on Trouble",
+    "action_id": "2999531111001750068",
+    "action_status": 1,
+    "monitor_name": "monitor_name",
+    "action_name": "webhook.site",
+    "action_reason": "",
+    "action_type": 1,
+    "executed_time": "2020-09-21T23:25:52+0530"
+  },
+  {
+    "incident_reason": "Execute on Up",
+    "action_id": "2999511110001750068",
+    "action_status": 0,
+    "monitor_name": "monitor_name",
+    "action_name": "webhook.site",
+    "action_reason": "Request URI does not exist.",
+    "action_type": 1,
+    "executed_time": "2020-09-21T23:18:52+0530"
+  }
+]
+}
+

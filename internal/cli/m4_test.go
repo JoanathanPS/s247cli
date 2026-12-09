@@ -210,6 +210,7 @@ func TestEveryCommandIsGETOnly(t *testing.T) {
 		{"reports", "availability", id}, {"reports", "performance", id}, {"reports", "outages", id}, {"reports", "alarms"},
 		{"logs", "monitor", id}, {"logs", "search", "--query", `logtype="x"`},
 		{"dashboards", "list"}, {"dashboards", "get", "113770000041403073"},
+		{"investigate", id},
 		{"api", "/monitors"}, {"auth", "status", "--verify"},
 	}
 	var ran []string

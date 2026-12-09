@@ -1,0 +1,43 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "password": "REDACTED",
+      "action_type": 1,
+      "monitors": [],
+      "username": "REDACTED",
+      "action_method": "P",
+      "send_mail": false,
+      "action_url": "http://192.168.223.94:8090/manager/status",
+      "send_incident_parameters": true,
+      "test_action_status": "0",
+      "send_in_json_format": true,
+      "action_timeout": 15,
+      "send_custom_parameters": false,
+      "action_run_enable": 1,
+      "last_executed_time": "August 29, 2017 1:44 PM IST",
+      "test_action_time": "2017-08-29T13:44:09+0530",
+      "auth_method": "B",
+      "action_name": "Updated Actions",
+      "action_id": "25000000139280"
+    },
+    {
+      "action_run_enable": 0,
+      "send_mail": true,
+      "action_name": "Action - Server Script",
+      "destination_monitor": [
+        "-1"
+      ],
+      "args": "sag",
+      "script_type": 100,
+      "resource_type": 1,
+      "action_timeout": 30,
+      "action_id": "25000000941003",
+      "script_id": "25000000997001",
+      "action_type": 2,
+      "path": "$$DEFAULT_PATH$$\\action_script\\event\\event.vbs"
+    }
+  ]
+}
+
