@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Austinjayaraj/s247Cli/internal/site24x7"
+	"github.com/JoanathanPS/s247cli/internal/site24x7"
 )
 
 func newDashboardsCmd(a *app) *cobra.Command {

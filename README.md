@@ -11,7 +11,7 @@ It never changes anything in Site24x7. Every API call is a GET.
 Needs Go 1.27.4 or later (see `go.mod`).
 
 ```sh
-go install github.com/Austinjayaraj/s247Cli/cmd/s247cli@latest
+go install github.com/JoanathanPS/s247cli/cmd/s247cli@latest
 ```
 
 Or build from a checkout: `go build -o s247cli ./cmd/s247cli`.

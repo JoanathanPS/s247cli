@@ -23,7 +23,7 @@ import (
 )
 
 // DefaultClientID is the built-in OAuth client, stamped at build time with
-// -ldflags "-X github.com/Austinjayaraj/s247Cli/internal/config.DefaultClientID=...".
+// -ldflags "-X github.com/JoanathanPS/s247cli/internal/config.DefaultClientID=...".
 // Empty until the official client is registered.
 var DefaultClientID = ""
 

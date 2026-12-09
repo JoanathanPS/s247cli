@@ -7,8 +7,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Austinjayaraj/s247Cli/internal/output"
-	"github.com/Austinjayaraj/s247Cli/internal/site24x7"
+	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/site24x7"
 )
 
 // apiV21 is the version Site24x7 documents for Retrieve Monitor (by ID and

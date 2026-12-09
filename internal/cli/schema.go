@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/Austinjayaraj/s247Cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/output"
 )
 
 // Annotation keys read by "s247cli schema". Every runnable command sets

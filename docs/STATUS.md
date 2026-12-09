@@ -1,7 +1,7 @@
 # s247cli status
 
 Go/Cobra CLI for Site24x7, read-only, for agents (compact JSON) and humans (tables).
-Branch: `jonny` only. Commit and push each finished piece there; never force-push.
+Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push each finished piece there; never force-push.
 
 ## Milestones
 - M1 auth: done. Zoho OAuth browser login (PKCE, no secret), status, refresh, logout/revoke.

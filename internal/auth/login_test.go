@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Austinjayaraj/s247Cli/internal/auth"
-	"github.com/Austinjayaraj/s247Cli/internal/dc"
-	"github.com/Austinjayaraj/s247Cli/internal/zohotest"
+	"github.com/JoanathanPS/s247cli/internal/auth"
+	"github.com/JoanathanPS/s247cli/internal/dc"
+	"github.com/JoanathanPS/s247cli/internal/zohotest"
 )
 
 func noSleep(context.Context, time.Duration) error { return nil }

@@ -10,6 +10,8 @@ If the user asks for a change, tell them to make it in the Site24x7 web console.
 
 ## First steps
 
+0. If `s247cli` is not on PATH, install it with
+   `go install github.com/JoanathanPS/s247cli/cmd/s247cli@latest` (Go 1.27.4 or later).
 1. Run `s247cli schema` once. It lists every command with its arguments, flags,
    endpoint, OAuth scope and output shape. To see one part only, add its name:
    `s247cli schema reports`.

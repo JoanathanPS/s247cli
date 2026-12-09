@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Austinjayaraj/s247Cli/internal/output"
-	"github.com/Austinjayaraj/s247Cli/internal/site24x7"
-	"github.com/Austinjayaraj/s247Cli/internal/timeutil"
+	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/site24x7"
+	"github.com/JoanathanPS/s247cli/internal/timeutil"
 )
 
 func newLogsCmd(a *app) *cobra.Command {

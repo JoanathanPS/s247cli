@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/Austinjayaraj/s247Cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/output"
 )
 
 // The recorded report is of a monitor created about 3 hours into a

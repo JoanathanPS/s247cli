@@ -1,4 +1,4 @@
-module github.com/Austinjayaraj/s247Cli
+module github.com/JoanathanPS/s247cli
 
 go 1.27.4
 

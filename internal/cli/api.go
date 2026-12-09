@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Austinjayaraj/s247Cli/internal/api"
-	"github.com/Austinjayaraj/s247Cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/api"
+	"github.com/JoanathanPS/s247cli/internal/output"
 )
 
 // client returns an API client for the current login.

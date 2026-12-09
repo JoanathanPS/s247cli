@@ -15,11 +15,11 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/Austinjayaraj/s247Cli/internal/api"
-	"github.com/Austinjayaraj/s247Cli/internal/auth"
-	"github.com/Austinjayaraj/s247Cli/internal/config"
-	"github.com/Austinjayaraj/s247Cli/internal/dc"
-	"github.com/Austinjayaraj/s247Cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/api"
+	"github.com/JoanathanPS/s247cli/internal/auth"
+	"github.com/JoanathanPS/s247cli/internal/config"
+	"github.com/JoanathanPS/s247cli/internal/dc"
+	"github.com/JoanathanPS/s247cli/internal/output"
 )
 
 // Build info, stamped by GoReleaser via -ldflags.

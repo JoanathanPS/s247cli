@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Austinjayaraj/s247Cli/internal/dc"
+	"github.com/JoanathanPS/s247cli/internal/dc"
 )
 
 // Event is a progress notice for the person (or agent) running login.

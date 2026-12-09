@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Austinjayaraj/s247Cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/output"
 )
 
 func dashboardsHarness(t *testing.T) *harness {

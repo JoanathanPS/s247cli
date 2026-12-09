@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Austinjayaraj/s247Cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/output"
 )
 
 // Fix 1: report windows that end before now.

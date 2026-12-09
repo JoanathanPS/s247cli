@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Austinjayaraj/s247Cli/internal/auth"
-	"github.com/Austinjayaraj/s247Cli/internal/zohotest"
+	"github.com/JoanathanPS/s247cli/internal/auth"
+	"github.com/JoanathanPS/s247cli/internal/zohotest"
 )
 
 type harness struct {
