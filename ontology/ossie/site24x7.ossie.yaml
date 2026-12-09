@@ -1440,7 +1440,7 @@ datasets:
                 - fx.rec.report_alarm_monitor
             scope: Site24x7.Reports.Read
     - name: availability
-      source: GET /availability/monitor/{id}
+      source: GET /reports/availability_summary/{id}
       description: Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
       ai_context:
         instructions: 's247cli command: reports availability'
@@ -1701,55 +1701,6 @@ datasets:
               data:
                 cli_field: mtbf
                 term: mtbf
-      nonportable_extensions:
-        - vendor_name: s247cli
-          data:
-            api_version: "2.0"
-            certification:
-                status: draft
-            command: reports availability
-            concept: availability_report
-            fixture: recorded/report_availability.json
-            flags: []
-            id: map.availability
-            lineage:
-                - api.reports.availability
-                - fx.rec.report_availability
-                - code.reports
-                - doc.m3
-            scope: Site24x7.Reports.Read
-    - name: availability_summary
-      source: GET /reports/availability_summary/{id}
-      description: Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
-      ai_context:
-        instructions: 's247cli command: reports availability'
-      fields:
-        - name: info_period_name
-          expression:
-            nonportable_dialects:
-                - dialect: JSON_PATH
-                  expression: data.info.period_name
-          dimension:
-            is_time: false
-          datatype: String
-          nonportable_extensions:
-            - vendor_name: s247cli
-              data:
-                cli_field: period
-                term: report_window
-        - name: summary_details_availability_percentage
-          expression:
-            nonportable_dialects:
-                - dialect: JSON_PATH
-                  expression: data.summary_details.availability_percentage
-          dimension:
-            is_time: false
-          datatype: Float
-          nonportable_extensions:
-            - vendor_name: s247cli
-              data:
-                cli_field: availability_pct
-                term: availability_pct
         - name: availability_details_name
           expression:
             nonportable_dialects:
@@ -1888,9 +1839,6 @@ datasets:
             - vendor_name: s247cli
               data:
                 cli_field: last_down
-                fixture: docs/report_availability_summary.json
-                flags:
-                    - not_recorded
                 term: down_count
       nonportable_extensions:
         - vendor_name: s247cli
@@ -1900,13 +1848,18 @@ datasets:
                 status: draft
             command: reports availability
             concept: availability_report
-            fixture: recorded/report_availability_summary.json
+            fixture: recorded/report_availability_7d.json
             flags: []
-            id: map.availability_summary
+            id: map.availability
             lineage:
+                - api.reports.availability
                 - api.reports.availability_summary
-                - fx.rec.report_availability_summary
+                - fx.rec.report_availability
+                - fx.rec.report_availability_7d
+                - fx.rec.report_availability_basic_7d
                 - fx.docs.report_availability_summary
+                - code.reports
+                - doc.m3
                 - live.m3
             scope: Site24x7.Reports.Read
     - name: performance
@@ -2602,7 +2555,7 @@ metrics:
               expression: 100 * availability_duration / (availability_duration + downtime_duration + maintenance_duration)
       ai_context:
         excludes: Unmanaged (suspended) time and time the monitor did not exist or was not polled. The denominator is monitored time, not the report window.
-        instructions: 'Reported case: a monitor created 1h32m into a 24h window and down since showed 0.03% available with 22h28m down (UI: 0.029%). That is correct: the 1h32m before it existed is not monitored time. Compare summary.monitored with the window before reading the percentage. For reports alarms without a monitor ID, durations and counts are summed over all monitors (recorded: 11 days of up time in a 24h window). Maintenance is its own share by default (summary.maintenance_mode "separate"). With --maintenance-as-up (API maintenance_required=true) it counts as up time and maintenance_mode is "up". The web UI has the same choice ("Maintenance time for uptime calculation"): before comparing with a UI report, check which mode both used.'
+        instructions: 'Reported case: a monitor created 1h32m into a 24h window and down since showed 0.03% available with 22h28m down (UI: 0.029%). That is correct: the 1h32m before it existed is not monitored time. Compare summary.monitored with the window before reading the percentage. GET /availability/monitor/{id} (basic availability) is wrong for windows that end before now when an outage is still open. Recorded, one monitor that went down at 16:19 on day D and stayed down, asked on day D+1 for period 2 ("Last 7 days (till yesterday)"): basic says 100% available, 0 down events, 7h41m up; /reports/availability_summary/{id} says 0.086%, 1 down event, 7h41m down (the outage start matches the web UI). A custom 7d window ending now gave 28.8% / 18h40m down (basic) against 0.025% / 26h13m down (summary). Windows that end now and lie inside the outage (24h, Today) agree. s247cli therefore only calls the summary endpoint. Fixtures: report_availability_basic_7d.json against report_availability_7d.json. For reports alarms without a monitor ID, durations and counts are summed over all monitors (recorded: 11 days of up time in a 24h window). Maintenance is its own share by default (summary.maintenance_mode "separate"). With --maintenance-as-up it counts as up time and maintenance_mode is "up". The web UI has the same choice ("Maintenance time for uptime calculation"): before comparing with a UI report, check which mode both used.'
       nonportable_extensions:
         - vendor_name: s247cli
           data:
@@ -3749,7 +3702,7 @@ nonportable_extensions:
                 - availability summary
             - certification:
                 status: draft
-              definition: Whether an availability report counts scheduled maintenance as its own share ("separate", the default) or as up time ("up"). s247cli reports availability sends maintenance_required=true with --maintenance-as-up and shows the mode in summary.maintenance_mode.
+              definition: Whether an availability report counts scheduled maintenance as its own share ("separate", the default) or as up time ("up"). s247cli reports availability works out "up" from the durations with --maintenance-as-up (no API option is sent) and shows the mode in summary.maintenance_mode.
               flags:
                 - not_recorded
               id: maintenance_mode
@@ -4750,6 +4703,14 @@ nonportable_extensions:
             - id: fx.rec.report_availability_summary
               kind: recorded_fixture
               ref: testdata/fixtures/recorded/report_availability_summary.json
+            - id: fx.rec.report_availability_7d
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_availability_7d.json
+              note: availability_summary, period 2, monitor down since the day before
+            - id: fx.rec.report_availability_basic_7d
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_availability_basic_7d.json
+              note: 'availability/monitor, same monitor and window: reports the outage as up time'
             - id: fx.rec.report_performance
               kind: recorded_fixture
               ref: testdata/fixtures/recorded/report_performance.json

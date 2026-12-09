@@ -56,6 +56,8 @@ sources:
   - {id: fx.rec.location_template, kind: recorded_fixture, ref: testdata/fixtures/recorded/location_template.json}
   - {id: fx.rec.report_availability, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_availability.json}
   - {id: fx.rec.report_availability_summary, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_availability_summary.json}
+  - {id: fx.rec.report_availability_7d, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_availability_7d.json, note: "availability_summary, period 2, monitor down since the day before"}
+  - {id: fx.rec.report_availability_basic_7d, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_availability_basic_7d.json, note: "availability/monitor, same monitor and window: reports the outage as up time"}
   - {id: fx.rec.report_performance, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_performance.json}
   - {id: fx.rec.report_outage, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_outage.json, note: "no outages in the window: outage_details is absent"}
   - {id: fx.rec.report_alarms, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_alarms.json}

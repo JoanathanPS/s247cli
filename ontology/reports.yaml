@@ -31,13 +31,13 @@ concepts:
     definition: >-
       Whether an availability report counts scheduled maintenance as its own
       share ("separate", the default) or as up time ("up"). s247cli reports
-      availability sends maintenance_required=true with --maintenance-as-up and
-      shows the mode in summary.maintenance_mode.
+      availability works out "up" from the durations with --maintenance-as-up
+      (no API option is sent) and shows the mode in summary.maintenance_mode.
     synonyms: [maintenance_required, maintenance-as-up, maintenance as up, maintenance time for uptime calculation]
     not_to_confuse:
       - {term: unmanaged_pct, difference: "Maintenance is planned downtime and is part of monitored time in both modes; unmanaged (suspended) time is never part of it."}
     notes:
-      - "Documented only for the basic availability endpoints, so s247cli refuses --maintenance-as-up with --locations."
+      - "The API has maintenance_required only on the basic availability endpoints, which s247cli does not use; with the summary endpoint s247cli adds maintenance_duration to up time itself."
       - "In \"up\" mode s247cli computes availability as (up + maintenance) / monitored time from the durations, so the result is the same whether or not the API already moved maintenance into up time. How the API changes its own fields is not recorded."
     flags: [not_recorded]
     lineage: [api.reports.availability.params, help.monitor_summary_report, code.reports]
@@ -183,11 +183,11 @@ enums:
 mappings:
   - id: map.availability
     concept: availability_report
-    endpoint: GET /availability/monitor/{id}
+    endpoint: GET /reports/availability_summary/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
     command: reports availability
-    fixture: recorded/report_availability.json
+    fixture: recorded/report_availability_7d.json
     fields:
       - {path: data.info.resource_id, term: monitor_id, type: String, cli: monitor_id}
       - {path: data.info.resource_name, term: monitor_name, type: String, cli: monitor}
@@ -209,19 +209,6 @@ mappings:
       - {path: data.summary_details.alarm_count, term: alarm_count, type: Integer, cli: alarm_count}
       - {path: data.summary_details.mttr, term: mttr, type: String, cli: mttr}
       - {path: data.summary_details.mtbf, term: mtbf, type: String, cli: mtbf}
-    lineage: [api.reports.availability, fx.rec.report_availability, code.reports, doc.m3]
-    certification: {status: draft}
-
-  - id: map.availability_summary
-    concept: availability_report
-    endpoint: GET /reports/availability_summary/{id}
-    api_version: "2.0"
-    scope: Site24x7.Reports.Read
-    command: reports availability
-    fixture: recorded/report_availability_summary.json
-    fields:
-      - {path: data.info.period_name, term: report_window, type: String, cli: period}
-      - {path: data.summary_details.availability_percentage, term: availability_pct, type: Float, cli: availability_pct}
       - {path: "data.availability_details[].name", term: location, type: String, cli: location}
       - {path: "data.availability_details[].location_id", term: location, type: String}
       - {path: "data.availability_details[].availability_percentage", term: availability_pct, type: Opaque, cli: availability_pct, meaning: "per-location availability; \"-\" when nothing was monitored there"}
@@ -232,11 +219,13 @@ mappings:
       - {path: "data.profile_details.location_profiles[].name", term: location_profile, type: String}
       - {path: "data.profile_details.location_profiles[].locations", term: location, type: Opaque}
       - {path: "data.profile_details.threshold_profiles[].down_condition", term: threshold_profile, type: Opaque}
-      - {path: "data.availability_details[].last_down", term: down_count, type: DateTimeTz, cli: last_down, fixture: docs/report_availability_summary.json, flags: [not_recorded], meaning: "start of the last down event at that location"}
+      - {path: "data.availability_details[].last_down", term: down_count, type: DateTimeTz, cli: last_down, meaning: "start of the last down event at that location"}
     notes:
       - "outage_details was null live, although the docs sample has it."
-    lineage: [api.reports.availability_summary, fx.rec.report_availability_summary, fx.docs.report_availability_summary, live.m3]
+      - "GET /availability/monitor/{id} has the same shape but is not used: for a window that ends before now it can report a still-open outage as up time (see availability_pct pitfalls)."
+    lineage: [api.reports.availability, api.reports.availability_summary, fx.rec.report_availability, fx.rec.report_availability_7d, fx.rec.report_availability_basic_7d, fx.docs.report_availability_summary, code.reports, doc.m3, live.m3]
     certification: {status: draft}
+
 
   - id: map.performance
     concept: performance_report
@@ -274,7 +263,7 @@ relationships:
     to: location
     cardinality: one_to_many
     via:
-      - {mapping: map.availability_summary, path: "data.availability_details[].location_id"}
+      - {mapping: map.availability, path: "data.availability_details[].location_id"}
     traverse: "s247cli reports availability <id> --locations"
     lineage: [fx.rec.report_availability_summary]
     certification: {status: draft}
@@ -312,8 +301,9 @@ metrics:
       the summary and "-" per location (recorded).
     pitfalls:
       - "Reported case: a monitor created 1h32m into a 24h window and down since showed 0.03% available with 22h28m down (UI: 0.029%). That is correct: the 1h32m before it existed is not monitored time. Compare summary.monitored with the window before reading the percentage."
+      - "GET /availability/monitor/{id} (basic availability) is wrong for windows that end before now when an outage is still open. Recorded, one monitor that went down at 16:19 on day D and stayed down, asked on day D+1 for period 2 (\"Last 7 days (till yesterday)\"): basic says 100% available, 0 down events, 7h41m up; /reports/availability_summary/{id} says 0.086%, 1 down event, 7h41m down (the outage start matches the web UI). A custom 7d window ending now gave 28.8% / 18h40m down (basic) against 0.025% / 26h13m down (summary). Windows that end now and lie inside the outage (24h, Today) agree. s247cli therefore only calls the summary endpoint. Fixtures: report_availability_basic_7d.json against report_availability_7d.json."
       - "For reports alarms without a monitor ID, durations and counts are summed over all monitors (recorded: 11 days of up time in a 24h window)."
-      - "Maintenance is its own share by default (summary.maintenance_mode \"separate\"). With --maintenance-as-up (API maintenance_required=true) it counts as up time and maintenance_mode is \"up\". The web UI has the same choice (\"Maintenance time for uptime calculation\"): before comparing with a UI report, check which mode both used."
+      - "Maintenance is its own share by default (summary.maintenance_mode \"separate\"). With --maintenance-as-up it counts as up time and maintenance_mode is \"up\". The web UI has the same choice (\"Maintenance time for uptime calculation\"): before comparing with a UI report, check which mode both used."
     cli:
       - {command: reports availability, field: summary.availability_pct}
       - {command: reports availability, field: locations.availability_pct}

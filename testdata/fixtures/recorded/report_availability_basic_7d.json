@@ -1,0 +1,34 @@
+{
+  "data": {
+    "info": {
+      "end_time": "2026-12-09T00:00:00+0530",
+      "formatted_end_time": "9 December 2026, 12:00 am IST",
+      "formatted_generated_time": "9 December 2026, 6:31 pm IST",
+      "formatted_start_time": "2 December 2026, 12:00 am IST",
+      "generated_time": "2026-12-09T18:31:57+0530",
+      "monitor_count": 1,
+      "monitor_type": "HOMEPAGE",
+      "period": 2,
+      "period_name": "Last 7 days (till yesterday)",
+      "resource_id": "100000000000000001",
+      "resource_name": "monitor-1",
+      "resource_type": 2,
+      "resource_type_name": "Monitor",
+      "start_time": "2026-12-02T00:00:00+0530"
+    },
+    "summary_details": {
+      "alarm_count": 0,
+      "availability_duration": "7 Hrs 41 Mins ",
+      "availability_percentage": 100,
+      "down_count": 0,
+      "downtime_duration": "0 Mins 0 Secs",
+      "downtime_percentage": 0,
+      "maintenance_duration": "0 Mins 0 Secs",
+      "maintenance_percentage": 0,
+      "mtbf": "7 Hrs 41 Mins ",
+      "mttr": "0 Mins 0 Secs",
+      "unmanaged_duration": "0 Mins 0 Secs",
+      "unmanaged_percentage": 0
+    }
+  }
+}

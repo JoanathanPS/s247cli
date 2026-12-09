@@ -254,7 +254,7 @@ relationships:
     to: location
     cardinality: many_to_many
     via:
-      - {mapping: map.availability_summary, path: "data.profile_details.location_profiles[].locations"}
+      - {mapping: map.availability, path: "data.profile_details.location_profiles[].locations"}
     traverse: "reports availability <id> --locations lists the locations that reported."
     lineage: [fx.rec.report_availability_summary]
     certification: {status: draft}

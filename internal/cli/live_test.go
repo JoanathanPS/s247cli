@@ -130,7 +130,7 @@ func record(t *testing.T, monitors []any) {
 		id := monitors[0].(map[string]any)["id"].(string)
 		paths["current_status_monitor.json"] = []string{"/current_status/" + id}
 		paths["monitor.json"] = []string{"/monitors/" + id}
-		paths["report_availability.json"] = []string{"/availability/monitor/" + id, "-q", "period=1"}
+		paths["report_availability.json"] = []string{"/reports/availability_summary/" + id, "-q", "period=1"}
 		paths["report_availability_summary.json"] = []string{"/reports/availability_summary/" + id, "-q", "period=2"}
 		paths["report_performance.json"] = []string{"/reports/performance/" + id, "-q", "period=1", "-q", "unit_of_time=2"}
 		paths["report_outage.json"] = []string{"/reports/outage/" + id, "-q", "period=5"}

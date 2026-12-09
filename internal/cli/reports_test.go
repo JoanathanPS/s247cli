@@ -12,15 +12,15 @@ func reportsHarness(t *testing.T) *harness {
 	h := loggedIn(t)
 	h.env["S247_AGENT"] = "1"
 	for path, f := range map[string]string{
-		"/availability/monitor/113770000025720011": "report_availability.json",
-		"/reports/availability_summary/123123123":  "report_availability_summary.json",
-		"/reports/performance/113770000021171001":  "report_performance.json",
-		"/reports/outage/113770000021689043":       "report_outage.json",
-		"/reports/alarm":                           "report_alarms.json",
-		"/reports/alarm/113770000021689043":        "report_alarm_monitor.json",
-		"/reports/log_reports/726000000002465":     "log_report_period.json",
-		"/reports/log_reports/726000000002466":     "log_report_locations.json",
-		"/location_template":                       "location_template.json",
+		"/reports/availability_summary/113770000025720011": "report_availability.json",
+		"/reports/availability_summary/123123123":          "report_availability_summary.json",
+		"/reports/performance/113770000021171001":          "report_performance.json",
+		"/reports/outage/113770000021689043":               "report_outage.json",
+		"/reports/alarm":                                   "report_alarms.json",
+		"/reports/alarm/113770000021689043":                "report_alarm_monitor.json",
+		"/reports/log_reports/726000000002465":             "log_report_period.json",
+		"/reports/log_reports/726000000002466":             "log_report_locations.json",
+		"/location_template":                               "location_template.json",
 	} {
 		h.routes[path] = docFixture(t, f)
 	}
@@ -58,6 +58,9 @@ func TestReportsAvailability(t *testing.T) {
 	}
 	if h.requests()[0].Accept != "application/json; version=2.0" {
 		t.Errorf("accept %q", h.requests()[0].Accept)
+	}
+	if _, has := data["locations"]; has {
+		t.Errorf("locations without --locations: %v", data["locations"])
 	}
 
 	if code := h.run("reports", "availability", "123123123", "--locations", "--from", "2026-12-01", "--to", "2026-12-02"); code != 0 {
@@ -120,12 +123,12 @@ func TestReportsOutagesAndAlarms(t *testing.T) {
 
 func TestReportsAvailabilityMaintenanceAsUp(t *testing.T) {
 	h := reportsHarness(t)
-	h.routes["/availability/monitor/123123124"] = docFixture(t, "report_availability_summary.json")
+	h.routes["/reports/availability_summary/123123124"] = docFixture(t, "report_availability_summary.json")
 	if code := h.run("reports", "availability", "123123124"); code != 0 {
 		t.Fatalf("exit %d: %s", code, h.stderr.String())
 	}
 	s := h.json()["data"].(map[string]any)["summary"].(map[string]any)
-	if s["maintenance_mode"] != "separate" || s["maintenance_pct"] == 0.0 || lastQuery(t, h).Has("maintenance_required") {
+	if s["maintenance_mode"] != "separate" || s["maintenance_pct"] == 0.0 {
 		t.Errorf("default: %v query %v", s, lastQuery(t, h))
 	}
 	if code := h.run("reports", "availability", "123123124", "--maintenance-as-up"); code != 0 {
@@ -135,15 +138,16 @@ func TestReportsAvailabilityMaintenanceAsUp(t *testing.T) {
 	if s["maintenance_mode"] != "up" || s["maintenance_pct"] != 0.0 || s["availability_pct"] != 94.434 {
 		t.Errorf("as up: %v", s)
 	}
-	if q := lastQuery(t, h); q.Get("maintenance_required") != "true" {
+	// The mode is worked out from the durations: no API option is sent.
+	if q := lastQuery(t, h); q.Has("maintenance_required") {
 		t.Errorf("query %v", q)
 	}
-	before := len(h.requests())
-	if code := h.run("reports", "availability", "123123124", "--maintenance-as-up", "--locations"); code != 2 {
-		t.Errorf("with --locations: exit %d", code)
+	if code := h.run("reports", "availability", "123123124", "--maintenance-as-up", "--locations"); code != 0 {
+		t.Fatalf("with --locations: exit %d: %s", code, h.stderr.String())
 	}
-	if len(h.requests()) != before {
-		t.Error("a rejected combination reached the API")
+	d := h.json()["data"].(map[string]any)
+	if len(d["locations"].([]any)) != 2 || d["summary"].(map[string]any)["maintenance_mode"] != "up" {
+		t.Errorf("with --locations: %v", d)
 	}
 }
 

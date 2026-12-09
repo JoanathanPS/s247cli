@@ -61,6 +61,13 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
 - Report periods: "Last 7 Days" (2) and "Last 30 Days" (5) end at midnight (live label
   "Last 7 days (till yesterday)"); "Last 24 Hours" (1) ends now.
 - An ongoing outage's `end_time` is the window end, not empty.
+- `GET /availability/monitor/{id}` (basic availability) is wrong when an outage is still open and the
+  window ends before now: for "Last 7 days" it said 100% up, 0 down, while
+  `GET /reports/availability_summary/{id}` said 0.086% and 7h41m down (the outage start matches the UI).
+  A custom 7d window ending now gave 28.8% / 18h40m down against 0.025% / 26h13m. Windows inside the
+  outage (24h, Today) agree. `reports availability` calls only the summary endpoint, and works out
+  `--maintenance-as-up` from the durations instead of sending `maintenance_required`.
+  Fixtures: `report_availability_basic_7d.json` vs `report_availability_7d.json`.
 - `GET /location_template` maps `location_id` to `display_name` (locations, on-premise and
   mobile pollers). Log reports carry only IDs.
 - Get Alarms is `/reports/alarm`. The docs heading says `/reports/alarms`, which returns Invalid URL.

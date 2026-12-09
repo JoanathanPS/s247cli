@@ -9,6 +9,8 @@ concepts:
       status views, and to compute a group status. A monitor can be in
       several groups.
     synonyms: [group, monitor groups, group_id]
+    notes:
+      - "Pitfall: a monitor can belong to several groups, so summing monitor_count over groups double-counts it. Recorded: three groups with counts 23, 64 and 3 add up to 90, but they hold 88 distinct monitors. Count distinct monitor IDs (monitors groups get, or monitors list) for a total."
     not_to_confuse:
       - {term: monitor, difference: "Groups are not polled and have no reports of their own in s247cli."}
       - {term: user_group, difference: "User groups are people who get alerts, not monitors."}

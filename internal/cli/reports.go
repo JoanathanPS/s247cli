@@ -79,8 +79,7 @@ func newReportsCmd(a *app) *cobra.Command {
 		Short:   "Availability, performance, outage and alarm reports",
 		Long: `Reports for one monitor over a time window.
 
-API: GET /availability/monitor/{id}, /reports/availability_summary/{id},
-/reports/performance/{id}, /reports/outage/{id}, /reports/alarm[/{id}]
+API: GET /reports/availability_summary/{id}, /reports/performance/{id}, /reports/outage/{id}, /reports/alarm[/{id}]
 (scope Site24x7.Reports.Read).`,
 		Example: `  s247cli reports availability 355000002275036 --period 7d
   s247cli reports performance 355000002275036 --period 24h --granularity hourly
@@ -118,10 +117,11 @@ is shorter than the window.
 "maintenance_mode" is "separate" (default: maintenance is its own share) or
 "up" (--maintenance-as-up: maintenance counts as up time and maintenance_pct
 is 0, as with the web UI option "Maintenance time for uptime calculation").
---maintenance-as-up cannot be combined with --locations, because the summary
-endpoint does not document it.
-"locations" (worst first) only with --locations, which uses the slower
-availability summary endpoint.
+"locations" (worst first) only with --locations.
+All numbers come from GET /reports/availability_summary/{id}. The basic
+GET /availability/monitor/{id} is not used: for a window that ends before now
+(such as "Last 7 days") it counts down time from before today as up time when
+an outage was still open (recorded: 100 instead of 0.086 percent).
 
 `+periodHelp, "24h", strings.Join(timeutil.Names(), ", ")),
 		Example: `  s247cli reports availability 355000002275036
@@ -133,27 +133,20 @@ availability summary endpoint.
 			if err := checkID("monitor_id", args[0]); err != nil {
 				return err
 			}
-			if maintenanceUp && locations {
-				return output.Usage("--maintenance-as-up cannot be combined with --locations: the availability summary endpoint does not document maintenance_required")
-			}
 			q, err := pf.query(a, "24h")
 			if err != nil {
 				return err
 			}
-			if maintenanceUp {
-				q.Set("maintenance_required", "true")
-			}
-			path := "/availability/monitor/" + args[0]
-			if locations {
-				path = "/reports/availability_summary/" + args[0]
-			}
-			raw, err := a.get(cmd.Context(), path, q)
+			raw, err := a.get(cmd.Context(), "/reports/availability_summary/"+args[0], q)
 			if err != nil {
 				return err
 			}
 			rep, err := site24x7.ParseAvailabilityMode(raw, maintenanceUp)
 			if err != nil {
 				return badResponse(err)
+			}
+			if !locations {
+				rep.Locations = nil
 			}
 			r := a.renderer(cmd)
 			warnWindow(a, r, &pf, rep.Report)
@@ -176,8 +169,8 @@ availability summary endpoint.
 	}
 	pf.add(cmd, "24h")
 	cmd.Flags().BoolVar(&locations, "locations", false, "add per-location availability")
-	cmd.Flags().BoolVar(&maintenanceUp, "maintenance-as-up", false, "count maintenance time as up time (sends maintenance_required=true)")
-	return apiDoc(cmd, scopeReports, "2.0", `{"data":{"report":{"monitor_id","monitor","type","period","from","to"},"summary":{"availability_pct","downtime_pct","maintenance_pct","unmanaged_pct","down_count","alarm_count","downtime","mttr","mtbf","monitored","note","maintenance_mode"},"locations":[{"location","availability_pct","down_count","downtime","last_down"}]}}; "locations" only with --locations; "maintenance_mode" is "separate" or "up" (--maintenance-as-up, not with --locations); percentages (3 decimals) are shares of "monitored"; "note" only when "monitored" is shorter than the window`, "GET /availability/monitor/{id}", "GET /reports/availability_summary/{id}")
+	cmd.Flags().BoolVar(&maintenanceUp, "maintenance-as-up", false, "count maintenance time as up time (worked out from the durations)")
+	return apiDoc(cmd, scopeReports, "2.0", `{"data":{"report":{"monitor_id","monitor","type","period","from","to"},"summary":{"availability_pct","downtime_pct","maintenance_pct","unmanaged_pct","down_count","alarm_count","downtime","mttr","mtbf","monitored","note","maintenance_mode"},"locations":[{"location","availability_pct","down_count","downtime","last_down"}]}}; "locations" only with --locations; "maintenance_mode" is "separate" or "up" (--maintenance-as-up); percentages (3 decimals) are shares of "monitored"; "note" only when "monitored" is shorter than the window`, "GET /reports/availability_summary/{id}")
 }
 
 // granularities maps --granularity to the documented unit_of_time constants.

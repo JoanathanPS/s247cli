@@ -107,16 +107,16 @@ type AvailabilityReport struct {
 	Locations []LocationAvailability `json:"locations,omitempty" yaml:"locations,omitempty"`
 }
 
-// ParseAvailability reads /availability/monitor/{id} or
-// /reports/availability_summary/{id} data, with maintenance as its own share.
+// ParseAvailability reads /reports/availability_summary/{id} data, with
+// maintenance as its own share. The basic /availability/monitor/{id} has the
+// same shape but is not used: see docs/STATUS.md.
 func ParseAvailability(raw json.RawMessage) (AvailabilityReport, error) {
 	return ParseAvailabilityMode(raw, false)
 }
 
 // ParseAvailabilityMode is ParseAvailability; with asUp, maintenance time
-// counts as up time (the request sent maintenance_required=true). The
-// percentages are recomputed from the durations either way, so the result
-// does not depend on whether the API moved maintenance into up time itself.
+// counts as up time. The percentages are always recomputed from the
+// durations, so the API's maintenance_required option is not needed.
 func ParseAvailabilityMode(raw json.RawMessage, asUp bool) (AvailabilityReport, error) {
 	var d struct {
 		Info    record   `json:"info"`

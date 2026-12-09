@@ -67,7 +67,7 @@ func TestAgentScenarios(t *testing.T) {
 	if _, ok := sum["availability_pct"].(float64); !ok {
 		t.Errorf("availability_pct missing or not a number: %v", sum)
 	}
-	if h.requests()[len(h.requests())-1].URL != "/availability/monitor/113770000025720011?period=2" {
+	if h.requests()[len(h.requests())-1].URL != "/reports/availability_summary/113770000025720011?period=2" {
 		t.Errorf("7d should map to period=2: %v", h.requests()[len(h.requests())-1].URL)
 	}
 

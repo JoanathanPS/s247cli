@@ -1,0 +1,248 @@
+{
+  "data": {
+    "availability_details": [
+      {
+        "availability_duration": "0 Mins 23 Secs",
+        "availability_percentage": 0.086,
+        "down_count": 1,
+        "down_details": [],
+        "downtime_duration": "7 Hrs 41 Mins ",
+        "downtime_percentage": 99.914,
+        "last_down": "2026-12-08T16:19:23+0530",
+        "location_id": "62",
+        "maintenance_duration": "0 Mins 0 Secs",
+        "maintenance_percentage": 0,
+        "monitor_id": "100000000000000001",
+        "mtbf": "0 Mins 23 Secs",
+        "mttr": "7 Hrs 41 Mins ",
+        "name": "monitor-2",
+        "unmanaged_duration": "0 Mins 0 Secs",
+        "unmanaged_percentage": 0
+      },
+      {
+        "availability_duration": "0 Mins 23 Secs",
+        "availability_percentage": 0.086,
+        "down_count": 1,
+        "down_details": [],
+        "downtime_duration": "7 Hrs 41 Mins ",
+        "downtime_percentage": 99.914,
+        "last_down": "2026-12-08T16:19:23+0530",
+        "location_id": "35",
+        "maintenance_duration": "0 Mins 0 Secs",
+        "maintenance_percentage": 0,
+        "monitor_id": "100000000000000001",
+        "mtbf": "0 Mins 23 Secs",
+        "mttr": "7 Hrs 41 Mins ",
+        "name": "monitor-3",
+        "unmanaged_duration": "0 Mins 0 Secs",
+        "unmanaged_percentage": 0
+      },
+      {
+        "availability_duration": "0 Mins 23 Secs",
+        "availability_percentage": 0.086,
+        "down_count": 1,
+        "down_details": [],
+        "downtime_duration": "7 Hrs 41 Mins ",
+        "downtime_percentage": 99.914,
+        "last_down": "2026-12-08T16:19:23+0530",
+        "location_id": "52",
+        "maintenance_duration": "0 Mins 0 Secs",
+        "maintenance_percentage": 0,
+        "monitor_id": "100000000000000001",
+        "mtbf": "0 Mins 23 Secs",
+        "mttr": "7 Hrs 41 Mins ",
+        "name": "monitor-4",
+        "unmanaged_duration": "0 Mins 0 Secs",
+        "unmanaged_percentage": 0
+      },
+      {
+        "availability_duration": "0 Mins 23 Secs",
+        "availability_percentage": 0.086,
+        "down_count": 1,
+        "down_details": [],
+        "downtime_duration": "7 Hrs 41 Mins ",
+        "downtime_percentage": 99.914,
+        "last_down": "2026-12-08T16:19:23+0530",
+        "location_id": "100",
+        "maintenance_duration": "0 Mins 0 Secs",
+        "maintenance_percentage": 0,
+        "monitor_id": "100000000000000001",
+        "mtbf": "0 Mins 23 Secs",
+        "mttr": "7 Hrs 41 Mins ",
+        "name": "monitor-5",
+        "unmanaged_duration": "0 Mins 0 Secs",
+        "unmanaged_percentage": 0
+      },
+      {
+        "availability_duration": "0 Mins 23 Secs",
+        "availability_percentage": 0.086,
+        "down_count": 1,
+        "down_details": [],
+        "downtime_duration": "7 Hrs 41 Mins ",
+        "downtime_percentage": 99.914,
+        "last_down": "2026-12-08T16:19:23+0530",
+        "location_id": "104",
+        "maintenance_duration": "0 Mins 0 Secs",
+        "maintenance_percentage": 0,
+        "monitor_id": "100000000000000001",
+        "mtbf": "0 Mins 23 Secs",
+        "mttr": "7 Hrs 41 Mins ",
+        "name": "monitor-6",
+        "unmanaged_duration": "0 Mins 0 Secs",
+        "unmanaged_percentage": 0
+      },
+      {
+        "availability_duration": "0 Mins 23 Secs",
+        "availability_percentage": 0.086,
+        "down_count": 1,
+        "down_details": [],
+        "downtime_duration": "7 Hrs 41 Mins ",
+        "downtime_percentage": 99.914,
+        "last_down": "2026-12-08T16:19:23+0530",
+        "location_id": "105",
+        "maintenance_duration": "0 Mins 0 Secs",
+        "maintenance_percentage": 0,
+        "monitor_id": "100000000000000001",
+        "mtbf": "0 Mins 23 Secs",
+        "mttr": "7 Hrs 41 Mins ",
+        "name": "monitor-7",
+        "unmanaged_duration": "0 Mins 0 Secs",
+        "unmanaged_percentage": 0
+      },
+      {
+        "availability_duration": "7 Mins 50 Secs",
+        "availability_percentage": 1.7,
+        "down_count": 1,
+        "down_details": [],
+        "downtime_duration": "7 Hrs 33 Mins ",
+        "downtime_percentage": 98.3,
+        "last_down": "2026-12-08T16:26:49+0530",
+        "location_id": "109",
+        "maintenance_duration": "0 Mins 0 Secs",
+        "maintenance_percentage": 0,
+        "monitor_id": "100000000000000001",
+        "mtbf": "7 Mins 50 Secs",
+        "mttr": "7 Hrs 33 Mins ",
+        "name": "monitor-8",
+        "unmanaged_duration": "0 Mins 0 Secs",
+        "unmanaged_percentage": 0
+      }
+    ],
+    "charts": [
+      {
+        "data": [
+          [
+            "2026-12-08T16:18:59+0530",
+            0.966,
+            99.034,
+            0
+          ],
+          [
+            "2026-12-08T17:00:00+0530",
+            0,
+            100,
+            0
+          ],
+          [
+            "2026-12-08T18:00:00+0530",
+            0,
+            100,
+            0
+          ],
+          [
+            "2026-12-08T19:00:00+0530",
+            0,
+            100,
+            0
+          ],
+          [
+            "2026-12-08T20:00:00+0530",
+            0,
+            100,
+            0
+          ],
+          [
+            "2026-12-08T21:00:00+0530",
+            0,
+            100,
+            0
+          ],
+          [
+            "2026-12-08T22:00:00+0530",
+            0,
+            100,
+            0
+          ],
+          [
+            "2026-12-08T23:00:00+0530",
+            0,
+            100,
+            0
+          ]
+        ],
+        "key": "percentage_chart",
+        "name": "monitor-9"
+      },
+      {
+        "data": [
+          [
+            "2026-12-08T16:18:59+0530",
+            "2026-12-08T17:00:00+0530",
+            1
+          ]
+        ],
+        "key": "down_count_chart",
+        "name": "monitor-10"
+      }
+    ],
+    "info": {
+      "end_time": "2026-12-09T00:00:00+0530",
+      "formatted_end_time": "December 9, 2026, 12:00 AM IST",
+      "formatted_generated_time": "December 9, 2026, 6:31 PM IST",
+      "formatted_start_time": "December 2, 2026, 12:00 AM IST",
+      "generated_time": "2026-12-09T18:31:57+0530",
+      "monitor_type": "HOMEPAGE",
+      "period": 2,
+      "period_name": "Last 7 days (till yesterday)",
+      "report_name": "Availability Summary Report",
+      "report_type": 11,
+      "resource_id": "100000000000000001",
+      "resource_name": "monitor-1",
+      "resource_type": 2,
+      "resource_type_name": "Monitor",
+      "segment_type": 2,
+      "segment_type_name": "Day of Week",
+      "start_time": "2026-12-02T00:00:00+0530"
+    },
+    "profile_details": {
+      "location_profiles": [
+        {
+          "locations": "Tel Aviv - IL,Tokyo - JP,Seoul - SK,Hyderabad - IN,Taipei - TW,New Delhi - IN,Kolkata - IN",
+          "name": "monitor-11"
+        }
+      ],
+      "threshold_profile_details": [],
+      "threshold_profiles": [
+        {
+          "down_condition": "Report Site as Down on Failure from: 3 Locations",
+          "name": "monitor-12",
+          "show_name": false
+        }
+      ]
+    },
+    "summary_details": {
+      "alarm_count": 1,
+      "availability_duration": "0 Mins 23 Secs",
+      "availability_percentage": 0.086,
+      "down_count": 1,
+      "downtime_duration": "7 Hrs 41 Mins ",
+      "downtime_percentage": 99.914,
+      "maintenance_duration": "0 Mins 0 Secs",
+      "maintenance_percentage": 0,
+      "mtbf": "0 Mins 23 Secs",
+      "mttr": "7 Hrs 41 Mins ",
+      "unmanaged_duration": "0 Mins 0 Secs",
+      "unmanaged_percentage": 0
+    }
+  }
+}

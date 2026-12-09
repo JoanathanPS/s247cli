@@ -96,3 +96,38 @@ func TestAvailabilityRecordedPartialWindow(t *testing.T) {
 		t.Errorf("note %q", s.Note)
 	}
 }
+
+// Recorded evidence for why "reports availability" uses the availability
+// summary endpoint: for the same monitor and the same "Last 7 days" window
+// (a window that ends before an outage that is still open) the basic endpoint
+// reports the monitored time as up time.
+func TestBasicAvailabilityEndpointDisagreesOn7d(t *testing.T) {
+	root := filepath.Join("..", "..", "testdata", "fixtures", "recorded")
+	read := func(name string) AvailabilityReport {
+		b, err := os.ReadFile(filepath.Join(root, name))
+		if err != nil {
+			t.Skipf("no recorded fixture: %v", err)
+		}
+		var env struct {
+			Data json.RawMessage `json:"data"`
+		}
+		if err := json.Unmarshal(b, &env); err != nil {
+			t.Fatal(err)
+		}
+		rep, err := ParseAvailability(env.Data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rep
+	}
+	good, basic := read("report_availability_7d.json"), read("report_availability_basic_7d.json")
+	if good.Summary.DownCount != 1 || good.Summary.AvailabilityPct != 0.083 {
+		t.Errorf("summary endpoint: %+v", good.Summary)
+	}
+	if basic.Summary.DownCount != 0 || basic.Summary.AvailabilityPct != 100 {
+		t.Errorf("basic endpoint no longer disagrees, the workaround may be unnecessary: %+v", basic.Summary)
+	}
+	if good.Summary.Monitored != basic.Summary.Monitored {
+		t.Errorf("monitored differs: %q vs %q", good.Summary.Monitored, basic.Summary.Monitored)
+	}
+}
