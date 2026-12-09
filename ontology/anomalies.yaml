@@ -1,0 +1,121 @@
+domain: anomalies
+description: AI-detected anomalies in monitors and monitor groups.
+
+concepts:
+  - id: anomaly
+    name: Anomaly
+    definition: >-
+      An unusual reading Site24x7's baseline model detected for a monitor at
+      a location: the attribute (such as Response Time), the value, the
+      baseline it was compared with and a severity. The baseline is the 95th
+      percentile of the same hour over the past four weeks.
+    synonyms: [anomalies, anomaly detection, anomaly report, AI anomaly, Zia anomaly]
+    not_to_confuse:
+      - {term: alarm, difference: "An alarm is a threshold or status change; an anomaly is a deviation from the learned baseline and may raise no alert."}
+    notes:
+      - "occurred_time is epoch milliseconds in a string; s247cli returns it as UTC RFC 3339."
+      - "anomaly_comment is HTML; s247cli returns it as plain text."
+      - "The documented example requests severity=CONFIRMED,LIKELY but returns an Info row too."
+      - "The anomaly dashboard is not a flat list: it holds an array of monitors and an array of monitor groups, so s247cli omits meta.count there."
+    flags: [inferred]
+    lineage: [api.anomaly_dashboard, api.anomaly_monitor, api.anomaly_group, fx.docs.anomaly_monitor, code.t8]
+    certification: {status: draft}
+
+  - id: anomaly_severity
+    name: Anomaly severity
+    definition: >-
+      How sure Site24x7 is that a reading is anomalous: confirmed, likely
+      or info. The dashboard shows the highest severity of a monitor or group.
+    synonyms: [anomaly severity, anomaly_severity_types]
+    lineage: [api.constants.anomaly, code.t8]
+    certification: {status: draft}
+
+enums:
+  - id: anomaly_severity_code
+    name: Anomaly severity constants
+    concept: anomaly_severity
+    json_keys: [severity]
+    values:
+      - {code: "1", name: confirmed, meaning: CONFIRMED}
+      - {code: "2", name: likely, meaning: LIKELY}
+      - {code: "3", name: info, meaning: INFO}
+    notes:
+      - "Responses carry the name (Info, Likely), not the ID; requests send the upper-case name."
+    lineage: [api.constants.anomaly, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.anomaly_list
+    kind: read
+    concept: anomaly
+    endpoint: GET /reports/anomaly
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: anomalies list
+    fixture: docs/anomaly_dashboard.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.anomaly_summary.monitors[].monitor_id", term: monitor_id, type: String, cli: monitors.id}
+      - {path: "data.anomaly_summary.monitors[].display_name", type: String, cli: monitors.name}
+      - {path: "data.anomaly_summary.monitors[].anomaly_info.anomaly_count", type: Integer, cli: monitors.count}
+      - {path: "data.anomaly_summary.monitors[].anomaly_info.severity", term: anomaly_severity_code, type: String, cli: monitors.severity}
+      - {path: "data.anomaly_summary.monitor_groups[].group_id", term: monitor_group, type: String, cli: groups.id}
+      - {path: "data.anomaly_summary.monitor_groups[].display_name", type: String, cli: groups.name}
+      - {path: "data.anomaly_summary.monitor_groups[].anomaly_count", type: Integer, cli: groups.count}
+      - {path: "data.anomaly_summary.monitor_groups[].severity", term: anomaly_severity_code, type: String, cli: groups.severity}
+    lineage: [api.anomaly_dashboard, fx.docs.anomaly_dashboard, code.t8]
+    certification: {status: draft}
+
+  - id: map.anomaly_monitor
+    kind: read
+    concept: anomaly
+    endpoint: GET /reports/anomaly/monitors/type
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: anomalies monitor
+    fixture: docs/anomaly_monitor.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.anomaly_table_data[].anomaly_data.occurred_time", type: String, cli: time}
+      - {path: "data.anomaly_table_data[].anomaly_data.severity", term: anomaly_severity_code, type: String, cli: severity}
+      - {path: "data.anomaly_table_data[].anomaly_data.monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data.anomaly_table_data[].display_name", type: String, cli: monitor}
+      - {path: "data.anomaly_table_data[].anomaly_data.monitor_type", type: String, cli: type}
+      - {path: "data.anomaly_table_data[].anomaly_data.comment[].location_name", type: String, cli: locations.location}
+      - {path: "data.anomaly_table_data[].anomaly_data.comment[].location_comments[].formatted_attribute", type: String, cli: locations.attribute}
+      - {path: "data.anomaly_table_data[].anomaly_data.comment[].location_comments[].present_value", type: Number, cli: locations.value}
+      - {path: "data.anomaly_table_data[].anomaly_data.comment[].location_comments[].base_value", type: Number, cli: locations.baseline}
+      - {path: "data.anomaly_table_data[].anomaly_data.comment[].location_comments[].attribute_unit", type: String, cli: locations.unit}
+      - {path: "data.anomaly_table_data[].anomaly_data.comment[].location_comments[].anomaly_comment", type: String, cli: locations.comment}
+    lineage: [api.anomaly_monitor, fx.docs.anomaly_monitor, code.t8]
+    certification: {status: draft}
+
+  - id: map.anomaly_group
+    kind: read
+    concept: anomaly
+    endpoint: GET /reports/anomaly/monitor_groups
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: anomalies group
+    fixture: docs/anomaly_group.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.anomaly_table_data[].anomaly_data.occurred_time", type: String, cli: time}
+      - {path: "data.anomaly_table_data[].anomaly_data.severity", term: anomaly_severity_code, type: String, cli: severity}
+      - {path: "data.anomaly_table_data[].anomaly_data.monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data.anomaly_table_data[].display_name", type: String, cli: monitor}
+      - {path: "data.anomaly_table_data[].anomaly_data.monitor_type", type: String, cli: type}
+    lineage: [api.anomaly_group, fx.docs.anomaly_group, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: anomaly_of_monitor
+    from: anomaly
+    to: monitor
+    cardinality: many_to_one
+    via:
+      - {mapping: map.anomaly_monitor, path: "data.anomaly_table_data[].anomaly_data.monitor_id"}
+    traverse: "s247cli anomalies monitor <monitor_id>; s247cli anomalies list names the monitors that have any."
+    flags: [not_recorded]
+    lineage: [api.anomaly_monitor, fx.docs.anomaly_monitor]
+    certification: {status: draft}

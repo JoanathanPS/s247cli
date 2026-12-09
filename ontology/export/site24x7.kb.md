@@ -50,6 +50,34 @@ Flags: inferred (derived from data or code, not stated by Site24x7).
 
 Certification: draft.
 
+### Anomaly (`anomaly`)
+
+An unusual reading Site24x7's baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.
+
+Also called: anomalies, anomaly detection, anomaly report, AI anomaly, Zia anomaly.
+
+Not the same as alarm: An alarm is a threshold or status change; an anomaly is a deviation from the learned baseline and may raise no alert.
+
+Note: occurred_time is epoch milliseconds in a string; s247cli returns it as UTC RFC 3339.
+
+Note: anomaly_comment is HTML; s247cli returns it as plain text.
+
+Note: The documented example requests severity=CONFIRMED,LIKELY but returns an Info row too.
+
+Note: The anomaly dashboard is not a flat list: it holds an array of monitors and an array of monitor groups, so s247cli omits meta.count there.
+
+Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### Anomaly severity (`anomaly_severity`)
+
+How sure Site24x7 is that a reading is anomalous: confirmed, likely or info. The dashboard shows the highest severity of a monitor or group.
+
+Also called: anomaly severity, anomaly_severity_types.
+
+Certification: draft.
+
 ### Plan without API access (`api_plan_access`)
 
 Site24x7 answers "API is not supported for this pack..." when the account's plan has no API access. s247cli maps it to error code plan_no_api and exit 3.
@@ -1166,6 +1194,18 @@ Codes for the concept Notification profile. JSON keys: notification_medium, noti
 
 Certification: draft.
 
+### Anomaly severity constants (`anomaly_severity_code`)
+
+Codes for the concept Anomaly severity. JSON keys: severity.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | confirmed | CONFIRMED |
+| 2 | likely | LIKELY |
+| 3 | info | INFO |
+
+Certification: draft.
+
 ### API gap names (`api_gap_code`)
 
 Codes for the concept Gap. JSON keys: what.
@@ -1816,6 +1856,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 ## Relationships
 
 - `alarm_of_monitor`: Alarm to Monitor, many to one. s247cli reports alarms [monitor_id]
+- `anomaly_of_monitor`: Anomaly to Monitor, many to one. s247cli anomalies monitor <monitor_id>; s247cli anomalies list names the monitors that have any.
 - `applog_of_monitor`: AppLogs entry to Monitor, many to one.
 - `automation_log_of_automation`: Automation log to IT automation, many to one. s247cli automations logs --action <action_id> lists one automation's runs for a day
 - `availability_per_location`: Availability report to Monitoring location, one to many. s247cli reports availability <id> --locations
@@ -1853,6 +1894,9 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 |---|---|---|---|---|---|
 | read | `GET /reports/alarm` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
 | read | `GET /reports/alarm/{id}` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
+| read | `GET /reports/anomaly/monitor_groups` | 2.0 | Site24x7.Reports.Read | `anomalies group` | Anomaly |
+| read | `GET /reports/anomaly` | 2.0 | Site24x7.Reports.Read | `anomalies list` | Anomaly |
+| read | `GET /reports/anomaly/monitors/type` | 2.0 | Site24x7.Reports.Read | `anomalies monitor` | Anomaly |
 | read | `GET /applog/search/{start}/{end}/1-{limit}/{desc\|asc}?query=` | 2.0 | Site24x7.Reports.Read | `logs search` | AppLogs entry |
 | read | `GET /audit_logs` | 2.0 | Site24x7.Operations.Read | `audit list` | Audit log entry |
 | read | `GET /it_automation/{id}` | 2.0 | Site24x7.Operations.Read | `automations get` | IT automation |

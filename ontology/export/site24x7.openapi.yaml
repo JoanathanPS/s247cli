@@ -27,6 +27,8 @@ servers:
 tags:
     - name: alarm
       description: Alarm
+    - name: anomaly
+      description: Anomaly
     - name: applog
       description: AppLogs entry
     - name: audit_log
@@ -1602,6 +1604,135 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.alarms_monitor
+            x-s247cli-certification: draft
+    /reports/anomaly:
+        get:
+            operationId: anomaly_list
+            summary: Anomaly (anomalies list)
+            description: |-
+                An unusual reading Site24x7's baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.
+
+                s247cli command: `anomalies list`. Mapping: map.anomaly_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - anomaly
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: anomalies list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.anomaly_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /reports/anomaly/monitor_groups:
+        get:
+            operationId: anomaly_group
+            summary: Anomaly (anomalies group)
+            description: |-
+                An unusual reading Site24x7's baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.
+
+                s247cli command: `anomalies group`. Mapping: map.anomaly_group. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - anomaly
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: anomalies group
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.anomaly_group
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /reports/anomaly/monitors/type:
+        get:
+            operationId: anomaly_monitor
+            summary: Anomaly (anomalies monitor)
+            description: |-
+                An unusual reading Site24x7's baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.
+
+                s247cli command: `anomalies monitor`. Mapping: map.anomaly_monitor. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - anomaly
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: anomalies monitor
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.anomaly_monitor
+            x-s247cli-flags:
+                - not_recorded
             x-s247cli-certification: draft
     /reports/availability_summary/{id}:
         get:

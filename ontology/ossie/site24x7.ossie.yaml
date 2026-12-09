@@ -4,6 +4,374 @@ description: Site24x7 REST API as read by s247cli (read-only). Everything is dra
 ai_context:
     instructions: Generated from s247cli ontology v0.1.0. Datasets are API responses and fields are JSON paths, not SQL tables and columns. Availability percentages are shares of monitored time, not of the report window. Run `s247cli explain <term>` for exact definitions.
 datasets:
+    - name: anomaly_list
+      source: GET /reports/anomaly
+      description: 'An unusual reading Site24x7''s baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.'
+      ai_context:
+        instructions: 's247cli command: anomalies list'
+      fields:
+        - name: anomaly_summary_monitors_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitors[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.id
+                term: monitor_id
+        - name: anomaly_summary_monitors_display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitors[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.name
+        - name: anomaly_summary_monitors_anomaly_info_anomaly_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitors[].anomaly_info.anomaly_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.count
+        - name: anomaly_summary_monitors_anomaly_info_severity
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitors[].anomaly_info.severity
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.severity
+                term: anomaly_severity_code
+        - name: anomaly_summary_monitor_groups_group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitor_groups[].group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: groups.id
+                term: monitor_group
+        - name: anomaly_summary_monitor_groups_display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitor_groups[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: groups.name
+        - name: anomaly_summary_monitor_groups_anomaly_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitor_groups[].anomaly_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: groups.count
+        - name: anomaly_summary_monitor_groups_severity
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_summary.monitor_groups[].severity
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: groups.severity
+                term: anomaly_severity_code
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: anomalies list
+            concept: anomaly
+            fixture: docs/anomaly_dashboard.json
+            flags:
+                - not_recorded
+            id: map.anomaly_list
+            kind: read
+            lineage:
+                - api.anomaly_dashboard
+                - fx.docs.anomaly_dashboard
+                - code.t8
+            scope: Site24x7.Reports.Read
+    - name: anomaly_monitor
+      source: GET /reports/anomaly/monitors/type
+      description: 'An unusual reading Site24x7''s baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.'
+      ai_context:
+        instructions: 's247cli command: anomalies monitor'
+      fields:
+        - name: anomaly_table_data_anomaly_data_occurred_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.occurred_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: time
+        - name: anomaly_table_data_anomaly_data_severity
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.severity
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: severity
+                term: anomaly_severity_code
+        - name: anomaly_table_data_anomaly_data_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: anomaly_table_data_display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+        - name: anomaly_table_data_anomaly_data_monitor_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.monitor_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: anomaly_table_data_anomaly_data_comment_location_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.comment[].location_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: locations.location
+        - name: anomaly_table_data_anomaly_data_comment_location_comments_formatted_attribute
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.comment[].location_comments[].formatted_attribute
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: locations.attribute
+        - name: anomaly_table_data_anomaly_data_comment_location_comments_present_value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.comment[].location_comments[].present_value
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: locations.value
+        - name: anomaly_table_data_anomaly_data_comment_location_comments_base_value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.comment[].location_comments[].base_value
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: locations.baseline
+        - name: anomaly_table_data_anomaly_data_comment_location_comments_attribute_unit
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.comment[].location_comments[].attribute_unit
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: locations.unit
+        - name: anomaly_table_data_anomaly_data_comment_location_comments_anomaly_comment
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.comment[].location_comments[].anomaly_comment
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: locations.comment
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: anomalies monitor
+            concept: anomaly
+            fixture: docs/anomaly_monitor.json
+            flags:
+                - not_recorded
+            id: map.anomaly_monitor
+            kind: read
+            lineage:
+                - api.anomaly_monitor
+                - fx.docs.anomaly_monitor
+                - code.t8
+            scope: Site24x7.Reports.Read
+    - name: anomaly_group
+      source: GET /reports/anomaly/monitor_groups
+      description: 'An unusual reading Site24x7''s baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.'
+      ai_context:
+        instructions: 's247cli command: anomalies group'
+      fields:
+        - name: anomaly_table_data_anomaly_data_occurred_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.occurred_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: time
+        - name: anomaly_table_data_anomaly_data_severity
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.severity
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: severity
+                term: anomaly_severity_code
+        - name: anomaly_table_data_anomaly_data_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: anomaly_table_data_display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+        - name: anomaly_table_data_anomaly_data_monitor_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.anomaly_table_data[].anomaly_data.monitor_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: anomalies group
+            concept: anomaly
+            fixture: docs/anomaly_group.json
+            flags:
+                - not_recorded
+            id: map.anomaly_group
+            kind: read
+            lineage:
+                - api.anomaly_group
+                - fx.docs.anomaly_group
+                - code.t8
+            scope: Site24x7.Reports.Read
     - name: audit_list
       source: GET /audit_logs
       description: 'A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.'
@@ -6119,6 +6487,41 @@ nonportable_extensions:
         concepts:
             - certification:
                 status: draft
+              definition: 'An unusual reading Site24x7''s baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.'
+              flags:
+                - inferred
+              id: anomaly
+              lineage:
+                - api.anomaly_dashboard
+                - api.anomaly_monitor
+                - api.anomaly_group
+                - fx.docs.anomaly_monitor
+                - code.t8
+              name: Anomaly
+              not_to_confuse:
+                - term: alarm
+                  difference: An alarm is a threshold or status change; an anomaly is a deviation from the learned baseline and may raise no alert.
+              synonyms:
+                - anomalies
+                - anomaly detection
+                - anomaly report
+                - AI anomaly
+                - Zia anomaly
+            - certification:
+                status: draft
+              definition: 'How sure Site24x7 is that a reading is anomalous: confirmed, likely or info. The dashboard shows the highest severity of a monitor or group.'
+              flags: []
+              id: anomaly_severity
+              lineage:
+                - api.constants.anomaly
+                - code.t8
+              name: Anomaly severity
+              not_to_confuse: []
+              synonyms:
+                - anomaly severity
+                - anomaly_severity_types
+            - certification:
+                status: draft
               definition: 'A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.'
               flags: []
               id: audit_log
@@ -7764,6 +8167,26 @@ nonportable_extensions:
         enums:
             - certification:
                 status: draft
+              concept: anomaly_severity
+              id: anomaly_severity_code
+              json_keys:
+                - severity
+              lineage:
+                - api.constants.anomaly
+                - code.t8
+              name: Anomaly severity constants
+              values:
+                - code: "1"
+                  name: confirmed
+                  meaning: CONFIRMED
+                - code: "2"
+                  name: likely
+                  meaning: LIKELY
+                - code: "3"
+                  name: info
+                  meaning: INFO
+            - certification:
+                status: draft
               concept: it_automation
               id: automation_action_type_code
               json_keys:
@@ -8462,6 +8885,16 @@ nonportable_extensions:
                   name: cloudspend
         ontology_version: 0.1.0
         relationships:
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: anomaly
+              id: anomaly_of_monitor
+              lineage:
+                - api.anomaly_monitor
+                - fx.docs.anomaly_monitor
+              to: monitor
+              traverse: s247cli anomalies monitor <monitor_id>; s247cli anomalies list names the monitors that have any.
             - cardinality: many_to_one
               certification:
                 status: draft

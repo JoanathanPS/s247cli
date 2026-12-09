@@ -104,3 +104,14 @@ func TestGroupViewFlatten(t *testing.T) {
 		t.Errorf("%+v", rows)
 	}
 }
+
+func TestAnomalyFrom(t *testing.T) {
+	r := rec(t, `{"display_name":"m","anomaly_data":{"occurred_time":"1545201434604","severity":"Info","monitor_type":"DNS","monitor_id":"1","comment":[{"location_name":"Oslo","location_comments":[{"formatted_attribute":"Response Time","anomaly_comment":"The <b>Response   Time</b>\n has &amp; surged","present_value":10,"base_value":7,"attribute_unit":"ms"}]}]}}`)
+	a := AnomalyFrom(r)
+	if a.Time != "2018-12-19T06:37:14Z" || a.Severity != "info" || len(a.Locations) != 1 || a.Locations[0].Comment != "The Response Time has & surged" {
+		t.Errorf("%+v", a)
+	}
+	if AnomalySeverityName(1) != "confirmed" || AnomalySeverityName(2) != "likely" || AnomalySeverityName(3) != "info" || AnomalySeverityName(9) != "9" {
+		t.Error("severity names")
+	}
+}

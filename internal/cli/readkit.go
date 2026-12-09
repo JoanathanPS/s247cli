@@ -136,6 +136,7 @@ type listCmd[T any] struct {
 	Flags                     func(cmd *cobra.Command)
 	Redact                    bool   // --full runs site24x7.Redact over every record
 	IDName                    string // when set, the command takes one numeric ID and Path holds a %s for it
+	IDParam                   string // with IDName: send the ID as this query parameter instead of in Path
 }
 
 func (l listCmd[T]) build(a *app) *cobra.Command {
@@ -160,7 +161,9 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 				if err := checkID(l.IDName, args[0]); err != nil {
 					return err
 				}
-				path = fmt.Sprintf(l.Path, args[0])
+				if l.IDParam == "" {
+					path = fmt.Sprintf(l.Path, args[0])
+				}
 			}
 			var q url.Values
 			if l.Query != nil {
@@ -168,6 +171,12 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 				if q, err = l.Query(); err != nil {
 					return err
 				}
+			}
+			if l.IDParam != "" {
+				if q == nil {
+					q = url.Values{}
+				}
+				q.Set(l.IDParam, args[0])
 			}
 			raw, err := a.getV(cmd.Context(), path, q, version)
 			if err != nil {
