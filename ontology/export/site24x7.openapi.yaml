@@ -1,0 +1,799 @@
+openapi: 3.0.3
+info:
+    title: Site24x7 REST API (s247cli ontology)
+    version: 0.1.0
+    description: 'Endpoints that s247cli maps in its ontology, generated from it. Every operation sends the header Accept: application/json; version=<x-s247cli-api-version> (2.0 for most, 2.1 for monitor and monitor group retrieval). Auth is a Zoho OAuth access token sent as Authorization: Zoho-oauthtoken <token>. x-s247cli-kind is read for a GET that only reads, write for a call that changes Site24x7; write operations are planned in s247cli and must be confirmed by a person before use. Query parameters (such as period) are not modelled: see each operation''s CLI command.'
+servers:
+    - url: https://www.site24x7.com/api
+      description: United States data center
+    - url: https://www.site24x7.eu/api
+      description: Europe data center
+    - url: https://www.site24x7.cn/api
+      description: China data center
+    - url: https://www.site24x7.in/api
+      description: India data center
+    - url: https://www.site24x7.net.au/api
+      description: Australia data center
+    - url: https://app.site24x7.jp/api
+      description: Japan data center
+    - url: https://www.site24x7.ca/api
+      description: Canada data center
+    - url: https://app.site24x7.uk/api
+      description: United Kingdom data center
+    - url: https://app.site24x7.ae/api
+      description: United Arab Emirates data center
+    - url: https://www.site24x7.sa/api
+      description: Saudi Arabia data center
+tags:
+    - name: alarm
+      description: Alarm
+    - name: applog
+      description: AppLogs entry
+    - name: availability_report
+      description: Availability report
+    - name: current_status
+      description: Current status
+    - name: location
+      description: Monitoring location
+    - name: monitor
+      description: Monitor
+    - name: monitor_group
+      description: Monitor group
+    - name: operations_dashboard
+      description: Operations dashboard
+    - name: outage
+      description: Outage
+    - name: performance_report
+      description: Performance report
+    - name: poll
+      description: Poll
+    - name: status_count
+      description: Status count
+paths:
+    /applog/search/{start}/{end}/1-{limit}/{order}:
+        get:
+            operationId: applog_search
+            summary: AppLogs entry (logs search)
+            description: |-
+                One log line stored in Site24x7 AppLogs (log management), with a log type, severity, timestamp, message and type-specific fields. Searched with GET /applog/search/... and the AppLogs query language.
+
+                s247cli command: `logs search`. Mapping: map.applog_search. Kind: read.
+
+                No recorded fixture: responses carry real log text. Shape comes from live notes in testdata/docs/m3_endpoints.md.
+
+                Flags: not_recorded, undocumented.
+            tags:
+                - applog
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: start
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: end
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: limit
+                  in: path
+                  required: true
+                  schema:
+                    minimum: 1
+                    type: integer
+                - name: order
+                  in: path
+                  required: true
+                  description: 'One of: desc, asc.'
+                  schema:
+                    enum:
+                        - desc
+                        - asc
+                    type: string
+                - name: query
+                  in: query
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: logs search
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.applog_search
+            x-s247cli-flags:
+                - not_recorded
+                - undocumented
+            x-s247cli-certification: draft
+    /current_status:
+        get:
+            operationId: current_status
+            summary: Current status (status)
+            description: |-
+                A snapshot of every monitor's latest status, grouped by monitor group, with the primary attribute value, down reason, how long the status has lasted, and per-location results.
+
+                s247cli command: `status`. Mapping: map.current_status. Kind: read.
+            tags:
+                - current_status
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: status
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.current_status
+            x-s247cli-certification: draft
+    /current_status/{id}:
+        get:
+            operationId: current_status_monitor
+            summary: Current status (status)
+            description: |-
+                A snapshot of every monitor's latest status, grouped by monitor group, with the primary attribute value, down reason, how long the status has lasted, and per-location results.
+
+                s247cli command: `status`. Mapping: map.current_status_monitor. Kind: read.
+            tags:
+                - current_status
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: status
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.current_status_monitor
+            x-s247cli-certification: draft
+    /dashboard_views:
+        get:
+            operationId: dashboards_list
+            summary: Operations dashboard (dashboards list)
+            description: |-
+                A saved dashboard view of monitor status, scoped to all monitors, some monitor groups, or some monitors (selection_type). There is no endpoint for its widgets.
+
+                s247cli command: `dashboards list`. Mapping: map.dashboards_list. Kind: read.
+            tags:
+                - operations_dashboard
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: dashboards list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.dashboards_list
+            x-s247cli-certification: draft
+    /location_template:
+        get:
+            operationId: location_template
+            summary: Monitoring location (logs monitor)
+            description: |-
+                A Site24x7 probe location (city/country) that polls monitors. Identified by location_id; names come from GET /location_template. In performance reports, location "0" is the aggregate over all locations (s247cli prints it as "all").
+
+                s247cli command: `logs monitor`. Mapping: map.location_template. Kind: read.
+            tags:
+                - location
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: logs monitor
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.location_template
+            x-s247cli-certification: draft
+    /monitor_groups:
+        get:
+            operationId: groups_list
+            summary: Monitor group (monitors groups list)
+            description: |-
+                A named set of monitors, used to organise them, to scope dashboards and status views, and to compute a group status. A monitor can be in several groups.
+
+                s247cli command: `monitors groups list`. Mapping: map.groups_list. Kind: read.
+            tags:
+                - monitor_group
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.1
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitors groups list
+            x-s247cli-api-version: "2.1"
+            x-s247cli-mappings:
+                - map.groups_list
+            x-s247cli-certification: draft
+    /monitor_groups/{id}:
+        get:
+            operationId: group_get
+            summary: Monitor group (monitors groups get)
+            description: |-
+                A named set of monitors, used to organise them, to scope dashboards and status views, and to compute a group status. A monitor can be in several groups.
+
+                s247cli command: `monitors groups get`. Mapping: map.group_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - monitor_group
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.1
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitors groups get
+            x-s247cli-api-version: "2.1"
+            x-s247cli-mappings:
+                - map.group_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /monitors:
+        get:
+            operationId: monitors_list
+            summary: Monitor (monitors list)
+            description: |-
+                One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
+
+                s247cli command: `monitors list`. Mapping: map.monitors_list. Kind: read.
+            tags:
+                - monitor
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitors list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.monitors_list
+            x-s247cli-certification: draft
+    /monitors/{id}:
+        get:
+            operationId: monitor_get
+            summary: Monitor (monitors get)
+            description: |-
+                One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
+
+                s247cli command: `monitors get`. Mapping: map.monitor_get. Kind: read.
+            tags:
+                - monitor
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.1
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitors get
+            x-s247cli-api-version: "2.1"
+            x-s247cli-mappings:
+                - map.monitor_get
+            x-s247cli-certification: draft
+    /monitors/status/count:
+        get:
+            operationId: status_count
+            summary: Status count (status)
+            description: |-
+                Number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration_error) plus total.
+
+                s247cli command: `status`. Mapping: map.status_count. Kind: read.
+            tags:
+                - status_count
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: status
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.status_count
+            x-s247cli-certification: draft
+    /reports/alarm:
+        get:
+            operationId: alarms
+            summary: Alarm (reports alarms)
+            description: |-
+                A down, trouble or critical event raised for a monitor in the window. GET /reports/alarm lists alarms of every monitor; GET /reports/alarm/{id} lists one monitor's and adds its availability summary.
+
+                s247cli command: `reports alarms`. Mapping: map.alarms. Kind: read.
+
+                The docs heading says GET /reports/alarms, which returns "Invalid URL" live; the docs' own curl example /reports/alarm is correct.
+
+                Flags: docs_vs_live.
+            tags:
+                - alarm
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports alarms
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.alarms
+            x-s247cli-flags:
+                - docs_vs_live
+            x-s247cli-certification: draft
+    /reports/alarm/{id}:
+        get:
+            operationId: alarms_monitor
+            summary: Alarm (reports alarms)
+            description: |-
+                A down, trouble or critical event raised for a monitor in the window. GET /reports/alarm lists alarms of every monitor; GET /reports/alarm/{id} lists one monitor's and adds its availability summary.
+
+                s247cli command: `reports alarms`. Mapping: map.alarms_monitor. Kind: read.
+            tags:
+                - alarm
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports alarms
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.alarms_monitor
+            x-s247cli-certification: draft
+    /reports/availability_summary/{id}:
+        get:
+            operationId: availability
+            summary: Availability report (reports availability)
+            description: |-
+                Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
+
+                s247cli command: `reports availability`. Mapping: map.availability. Kind: read.
+
+                outage_details was null live, although the docs sample has it.
+
+                GET /availability/monitor/{id} has the same shape but is not used: for a window that ends before now it can report a still-open outage as up time (see availability_pct pitfalls).
+            tags:
+                - availability_report
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports availability
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.availability
+            x-s247cli-certification: draft
+    /reports/log_reports/{id}:
+        get:
+            operationId: log_report
+            summary: Poll (logs monitor)
+            description: |-
+                One check of a monitor from one location at one time, with its result (up or down), response time, reason and per-type measurements. GET /reports/log_reports/{id} returns polls; only the last 30 days are kept.
+
+                s247cli command: `logs monitor`. Mapping: map.log_report. Kind: read.
+            tags:
+                - poll
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: logs monitor
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.log_report
+            x-s247cli-certification: draft
+    /reports/outage/{id}:
+        get:
+            operationId: outages
+            summary: Outage (reports outages)
+            description: |-
+                A period in which one monitor was down, in trouble, critical or in maintenance, with start, end, duration and reason. Returned per monitor by GET /reports/outage/{id}.
+
+                s247cli command: `reports outages`. Mapping: map.outages. Kind: read.
+
+                The recorded window had no outages: the response has info only, no outage_details.
+            tags:
+                - outage
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports outages
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.outages
+            x-s247cli-certification: draft
+    /reports/performance/{id}:
+        get:
+            operationId: performance
+            summary: Performance report (reports performance)
+            description: |-
+                Per-metric aggregates (average, min, max, 95th percentile) and optional time series for one monitor over a window, per location and for all locations together (location "0").
+
+                s247cli command: `reports performance`. Mapping: map.performance. Kind: read.
+            tags:
+                - performance_report
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: reports performance
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.performance
+            x-s247cli-certification: draft
+components:
+    securitySchemes:
+        zohoOAuth:
+            description: Zoho OAuth 2.0. URLs shown are for the United States data center; other data centers use their own accounts host (see s247cli auth).
+            flows:
+                authorizationCode:
+                    authorizationUrl: https://accounts.zoho.com/oauth/v2/auth
+                    refreshUrl: https://accounts.zoho.com/oauth/v2/token
+                    scopes:
+                        Site24x7.Admin.Read: Read Site24x7 data.
+                        Site24x7.Reports.Read: Read Site24x7 data.
+                    tokenUrl: https://accounts.zoho.com/oauth/v2/token
+            type: oauth2
+x-s247cli-ontology-version: 0.1.0

@@ -13,6 +13,7 @@ func newExplainCmd(a *app) *cobra.Command {
 	var (
 		search string
 		export string
+		out    string
 	)
 	cmd := &cobra.Command{
 		Use:   "explain [term] [code]",
@@ -41,7 +42,9 @@ Apache Ossie YAML document.`,
   s247cli explain status 2
   s247cli explain summary.mttr
   s247cli explain --search outage
-  s247cli explain --export ossie > site24x7.ossie.yaml`,
+  s247cli explain --export ossie > site24x7.ossie.yaml
+  s247cli explain --export openapi --out site24x7.openapi.yaml
+  s247cli explain --export kb --out site24x7.kb.md`,
 		Args: cobra.MaximumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			o, err := ontology.Load()
@@ -54,15 +57,7 @@ Apache Ossie YAML document.`,
 			}
 			switch {
 			case export != "":
-				if export != "ossie" {
-					return output.Usage("--export must be ossie, got %q", export)
-				}
-				b, err := o.ExportOssie()
-				if err != nil {
-					return err
-				}
-				_, err = cmd.OutOrStdout().Write(b)
-				return err
+				return runExport(cmd, r, o, export, out)
 			case len(args) == 0 || search != "":
 				if len(args) > 0 {
 					return output.Usage("use a term or --search, not both")
@@ -109,8 +104,9 @@ Apache Ossie YAML document.`,
 		},
 	}
 	cmd.Flags().StringVar(&search, "search", "", "list terms whose id, name, synonyms or definition contain this text")
-	cmd.Flags().StringVar(&export, "export", "", "print the whole ontology in another format: ossie")
-	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie: Apache Ossie YAML on stdout`)
+	cmd.Flags().StringVar(&export, "export", "", "print the whole ontology in another format: ossie, openapi or kb")
+	cmd.Flags().StringVar(&out, "out", "", "with --export: write to this file instead of stdout")
+	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie|openapi|kb: Apache Ossie YAML, OpenAPI 3.0 YAML or a markdown knowledge base on stdout, or in --out FILE (then {"data":{"out","format","bytes"}})`)
 }
 
 func notFound(o *ontology.Ontology, term string) error {

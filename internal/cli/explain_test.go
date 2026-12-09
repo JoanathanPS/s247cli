@@ -2,6 +2,8 @@ package cli
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -171,4 +173,36 @@ func TestSchemaShowsOntology(t *testing.T) {
 		}
 	}
 	t.Error("no reports availability command")
+}
+
+func TestExplainExportOpenAPIAndKB(t *testing.T) {
+	h := newHarness(t)
+	if code := h.run("explain", "--export", "openapi"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	if s := h.stdout.String(); !strings.HasPrefix(s, "openapi: 3.0") || !strings.Contains(s, "x-s247cli-kind: read") {
+		t.Errorf("not an OpenAPI document: %.200s", s)
+	}
+	h = newHarness(t)
+	if code := h.run("explain", "--export", "kb"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	if !strings.HasPrefix(h.stdout.String(), "# Site24x7 knowledge base") {
+		t.Errorf("not the knowledge base: %.200s", h.stdout.String())
+	}
+}
+
+func TestExplainExportOut(t *testing.T) {
+	h := newHarness(t)
+	file := filepath.Join(t.TempDir(), "kb.md")
+	if code := h.run("explain", "--export", "kb", "--out", file); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	b, err := os.ReadFile(file)
+	if err != nil || !strings.Contains(string(b), "## Metrics") {
+		t.Errorf("file not written: %v", err)
+	}
+	if !strings.Contains(h.stdout.String(), `"bytes"`) {
+		t.Errorf("no status on stdout: %s", h.stdout.String())
+	}
 }
