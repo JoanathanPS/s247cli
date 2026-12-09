@@ -4,6 +4,8 @@ package api
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -25,6 +27,23 @@ type Client struct {
 	UserAgent string
 	Retries   int // retries on 429/5xx; default 2
 	Sleep     func(time.Duration)
+	// Cache, when set, serves repeated GETs from disk for a short time.
+	// CacheScope (profile and data center) is part of every key. Only
+	// successful Site24x7 responses are stored; OAuth traffic never passes here.
+	Cache      ResponseCache
+	CacheScope string
+}
+
+// ResponseCache stores the data of successful GET responses.
+type ResponseCache interface {
+	Get(key string) (json.RawMessage, bool)
+	Put(key string, data json.RawMessage)
+}
+
+// cacheKey is a digest of everything that selects a response, never the token.
+func (c *Client) cacheKey(u, version string) string {
+	sum := sha256.Sum256([]byte(c.CacheScope + "|" + version + "|" + u))
+	return hex.EncodeToString(sum[:])
 }
 
 // Error is a Site24x7 API error.
@@ -59,6 +78,13 @@ func (c *Client) GetVersion(ctx context.Context, path string, query url.Values, 
 	u := strings.TrimRight(c.BaseURL, "/") + "/" + strings.TrimLeft(path, "/")
 	if len(query) > 0 {
 		u += "?" + query.Encode()
+	}
+	key := ""
+	if c.Cache != nil {
+		key = c.cacheKey(u, version)
+		if data, ok := c.Cache.Get(key); ok {
+			return data, nil
+		}
 	}
 	retries := c.Retries
 	if retries == 0 {
@@ -96,6 +122,9 @@ func (c *Client) GetVersion(ctx context.Context, path string, query url.Values, 
 				msg = http.StatusText(status)
 			}
 			return nil, &Error{HTTPStatus: status, Code: env.Code, Message: msg}
+		}
+		if c.Cache != nil && len(env.Data) > 0 {
+			c.Cache.Put(key, env.Data)
 		}
 		return env.Data, nil
 	}

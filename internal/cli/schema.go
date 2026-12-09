@@ -119,6 +119,9 @@ var exitCodes = map[string]string{
 var envDocs = map[string]string{ //nolint:gosec // G101: names, not credentials
 	"S247_ACCESS_TOKEN":  "use this Zoho access token as-is: no login, no refresh (CI/headless); set S247_DC to match its data center",
 	"S247_AGENT":         "1 forces agent mode (compact JSON), 0 forces human mode",
+	"S247_CACHE":         "1 turns the short-lived response cache on, 0 off. Without it the cache is off for agents and opt-in (--cache, config cache = true) for people",
+	"S247_CACHE_DIR":     "cache directory (default: the OS user cache dir)",
+	"S247_CACHE_TTL":     "cache entry lifetime, e.g. 60s (default 60s, at most 10m)",
 	"S247_CALLBACK_PORT": "loopback port for browser login (default 8765)",
 	"S247_CLIENT_ID":     "Zoho OAuth client ID",
 	"S247_CLIENT_SECRET": "OAuth client secret, only for confidential clients (device flow)",

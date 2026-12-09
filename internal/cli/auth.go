@@ -187,6 +187,7 @@ works. Exit code 3 when not logged in or the token is rejected.`,
 				if err != nil {
 					return err
 				}
+				c.Cache = nil // verifying the token must hit the API
 				if _, err := c.Get(cmd.Context(), "/monitors/status/count", nil); err != nil {
 					return apiError(err)
 				}
@@ -254,19 +255,6 @@ local copy is still deleted and "revoked": false is reported.`,
 	}
 	cmd.Flags().BoolVar(&keepRemote, "local-only", false, "only delete the local token; do not revoke at Zoho")
 	return apiDoc(cmd, "", "", `{"data":{"logged_out","was_logged_in","revoked","revoke_error"}}`)
-}
-
-func newVersionCmd(a *app) *cobra.Command {
-	cmd := &cobra.Command{
-		Use:     "version",
-		Short:   "Print version information",
-		Example: "  s247cli version -o json",
-		Args:    cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			return a.renderer(cmd).Write(map[string]string{"version": version, "commit": commit, "date": date}, nil, "version", "commit", "date")
-		},
-	}
-	return apiDoc(cmd, "", "", `{"data":{"version","commit","date"}}`)
 }
 
 func humanEvent(e auth.Event) string {

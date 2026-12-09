@@ -212,11 +212,16 @@ func TestEveryCommandIsGETOnly(t *testing.T) {
 		{"dashboards", "list"}, {"dashboards", "get", "113770000041403073"},
 		{"investigate", id},
 		{"api", "/monitors"}, {"auth", "status", "--verify"},
+		{"doctor"}, {"watch", "--count", "1"},
 	}
 	var ran []string
 	for _, args := range runs {
 		n := len(h.requests())
+		if args[0] == "watch" { // human-only command
+			h.tty, h.env["S247_AGENT"] = true, "0"
+		}
 		h.run(args...)
+		h.tty, h.env["S247_AGENT"] = false, "1"
 		if len(h.requests()) == n {
 			t.Errorf("%v sent no API request", args)
 		}

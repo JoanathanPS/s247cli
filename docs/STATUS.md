@@ -41,6 +41,13 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
   `ZohoProvider` is the Zoho OAuth implementation. `auth login --client-file`, `S247_CLIENT_FILE`, auto-load of
   `s247cli-client.json` from the config folder. See `docs/auth.md`. The client file JSON layout is assumed.
 
+- T11 (2026-12-10): `doctor` (8 checks, ok/fail/skip with a fix, first failure picks the exit code),
+  `watch` (human TTY only, refuses agents/pipes with `watch_needs_terminal`), `completion
+  bash|zsh|powershell|fish` with install help, `profiles list` (per-profile config section and
+  token key; "default" keeps old tokens), opt-in response cache (`--cache`, `cache = true`,
+  `S247_CACHE`; off for agents unless `S247_CACHE=1`; 60s, max 10m; keyed by profile, DC, path,
+  query, version; GET data only, never OAuth), `version --check` (GitHub latest release, never fails).
+
 ## Decisions and why
 - GET only, ever. The `api` escape hatch rejects `://` and `..`, and IDs must be numeric, so input never changes the path.
 - Output: `{"data":...,"meta":{count,truncated}}` on stdout; errors as JSON on stderr.

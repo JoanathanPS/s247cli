@@ -18,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"time"
 
 	"github.com/BurntSushi/toml"
 )
@@ -33,6 +34,9 @@ type Profile struct {
 	ClientID     string `toml:"client_id"`
 	ClientSecret string `toml:"client_secret"`
 	Port         int    `toml:"port"`
+	// Cache turns the short-lived response cache on for this profile.
+	Cache    bool   `toml:"cache"`
+	CacheTTL string `toml:"cache_ttl"` // e.g. "60s"
 }
 
 // File is the on-disk config.
@@ -52,7 +56,9 @@ type Settings struct {
 	ClientIDEnv, ClientSecretEnv bool
 	ClientFile                   string // S247_CLIENT_FILE
 	Port                         int
-	AccessToken                  string // S247_ACCESS_TOKEN
+	Cache                        bool          // profile `cache = true`
+	CacheTTL                     time.Duration // 0 = default (see internal/cache)
+	AccessToken                  string        // S247_ACCESS_TOKEN
 	ConfigDir                    string
 	ConfigPath                   string
 }
@@ -86,8 +92,19 @@ func Load(env Env, profileFlag, dcFlag string) (Settings, error) {
 		return Settings{}, fmt.Errorf("reading %s: %w", s.ConfigPath, err)
 	}
 
-	s.Profile = first(profileFlag, env("S247_PROFILE"), f.DefaultProfile, "default")
+	s.Profile = first(profileFlag, env("S247_PROFILE"), f.DefaultProfile, DefaultProfile)
+	if err := ValidProfileName(s.Profile); err != nil {
+		return Settings{}, err
+	}
 	p := f.Profiles[s.Profile]
+	s.Cache = p.Cache
+	if v := first(env("S247_CACHE_TTL"), p.CacheTTL); v != "" {
+		d, err := time.ParseDuration(v)
+		if err != nil || d <= 0 {
+			return Settings{}, fmt.Errorf("cache TTL %q is not a positive duration like 60s", v)
+		}
+		s.CacheTTL = d
+	}
 
 	s.DC = first(dcFlag, env("S247_DC"), p.DC)
 	s.ClientID = first(env("S247_CLIENT_ID"), p.ClientID, DefaultClientID)

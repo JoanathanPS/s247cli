@@ -44,6 +44,8 @@ type Deps struct {
 	// Overrides used by tests to point at mock servers.
 	AccountsURL string
 	APIURL      string
+	// ReleasesURL overrides the GitHub "latest release" endpoint (tests only).
+	ReleasesURL string
 	Sleep       func(context.Context, time.Duration) error
 }
 
@@ -85,6 +87,8 @@ type globalFlags struct {
 	profile string
 	dc      string
 	pretty  bool
+	cache   bool
+	noCache bool
 }
 
 // NewRootCmd builds the full command tree.
@@ -126,6 +130,7 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 			return a.init(cmd)
 		},
 	}
+	root.CompletionOptions.DisableDefaultCmd = true // newCompletionCmd has install help
 	root.SetOut(deps.Stdout)
 	root.SetErr(deps.Stderr)
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return output.Usage("%s", err.Error()) })
@@ -134,9 +139,12 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 	pf.StringVarP(&a.flags.output, "output", "o", "", "output format: json, yaml, table, markdown (investigate only) (default: json when piped or run by an agent, else table)")
 	pf.StringVar(&a.flags.profile, "profile", "", "named profile from the config file (env S247_PROFILE)")
 	pf.BoolVar(&a.flags.pretty, "pretty", false, "indent JSON by 2 spaces (default: indented on a terminal, compact when piped or run by an agent)")
+	pf.BoolVar(&a.flags.cache, "cache", false, "reuse recent API responses from a small disk cache (60s by default; env S247_CACHE, config cache = true). Agents need S247_CACHE=1")
+	pf.BoolVar(&a.flags.noCache, "no-cache", false, "never use the response cache, even if the config turns it on")
 	pf.StringVar(&a.flags.dc, "dc", "", "data center: "+strings.Join(dc.Codes(), ", ")+" (env S247_DC)")
 
-	root.AddCommand(newAuthCmd(a), newCurrentStatusCmd(a), newMonitorsCmd(a), newReportsCmd(a), newLogsCmd(a), newDashboardsCmd(a), newInvestigateCmd(a), newAPICmd(a), newSchemaCmd(a), newExplainCmd(a), newVersionCmd(a))
+	root.AddCommand(newAuthCmd(a), newCurrentStatusCmd(a), newMonitorsCmd(a), newReportsCmd(a), newLogsCmd(a), newDashboardsCmd(a), newInvestigateCmd(a), newAPICmd(a), newSchemaCmd(a), newExplainCmd(a), newVersionCmd(a), newDoctorCmd(a), newWatchCmd(a), newCompletionCmd(), newProfilesCmd(a))
+	registerFlagCompletions(root)
 	return root, a
 }
 
@@ -184,16 +192,24 @@ func (a *app) renderer(cmd *cobra.Command) *output.Renderer {
 }
 
 // provider returns the auth provider. Commands use only this interface.
-func (a *app) provider() auth.Provider {
+func (a *app) provider() auth.Provider { return a.providerFor(a.settings.Profile) }
+
+// providerFor is provider for another profile: its login lives under its
+// own key in the token store.
+func (a *app) providerFor(profile string) auth.Provider {
 	if a.deps.Provider != nil {
 		return a.deps.Provider
 	}
+	envToken := a.settings.AccessToken
+	if profile != a.settings.Profile {
+		envToken = "" // S247_ACCESS_TOKEN belongs to the profile in use only
+	}
 	return &auth.ZohoProvider{
-		Store: a.deps.Store, Profile: a.settings.Profile, HTTP: a.deps.HTTP, Now: a.deps.Now,
+		Store: a.deps.Store, Profile: profile, HTTP: a.deps.HTTP, Now: a.deps.Now,
 		ClientID: a.settings.ClientID, ClientIDFromEnv: a.settings.ClientIDEnv,
 		ClientSecret: a.settings.ClientSecret, SecretFromEnv: a.settings.ClientSecretEnv,
 		ClientFile: a.settings.ClientFile, ConfigDir: a.settings.ConfigDir,
-		EnvToken: a.settings.AccessToken, EnvDC: a.settings.DC,
+		EnvToken: envToken, EnvDC: a.settings.DC,
 		OpenBrowser: a.deps.OpenBrowser, Sleep: a.deps.Sleep, AccountsURL: a.deps.AccountsURL,
 		BrowserAvailable: func() (bool, string) { return auth.BrowserAvailable(a.deps.GOOS, a.deps.Env) },
 	}
@@ -221,7 +237,7 @@ func (a *app) apiClient(t *auth.Token) (*api.Client, error) {
 	if a.agent != "" {
 		ua += " agent/" + a.agent
 	}
-	return &api.Client{
+	cl := &api.Client{
 		BaseURL:   base,
 		HTTP:      a.deps.HTTP,
 		UserAgent: ua,
@@ -232,7 +248,12 @@ func (a *app) apiClient(t *auth.Token) (*api.Client, error) {
 			}
 			return tok.AccessToken, nil
 		},
-	}, nil
+	}
+	if rc := a.responseCache(); rc != nil {
+		cl.Cache = rc
+		cl.CacheScope = a.settings.Profile + "|" + dcCode(a, t)
+	}
+	return cl, nil
 }
 
 // Execute runs the CLI and returns the process exit code. Errors are
@@ -258,4 +279,12 @@ func mapErr(err error) error {
 		}
 	}
 	return err
+}
+
+// storeStatus probes the credential store for `doctor`.
+func (a *app) storeStatus() auth.StoreStatus {
+	if a.deps.Store == nil {
+		return auth.StoreStatus{Name: a.provider().StoreName(), OK: true, Detail: "custom auth provider"}
+	}
+	return auth.ProbeStore(a.deps.Store)
 }

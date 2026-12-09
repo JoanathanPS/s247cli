@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -138,5 +139,52 @@ func TestClientIsGETOnly(t *testing.T) {
 	}
 	if strings.Join(seen, ",") != "GET,GET" {
 		t.Errorf("methods sent %v", seen)
+	}
+}
+
+type memCache map[string]json.RawMessage
+
+func (m memCache) Get(k string) (json.RawMessage, bool) { d, ok := m[k]; return d, ok }
+func (m memCache) Put(k string, d json.RawMessage)      { m[k] = d }
+
+func TestClientCacheKeyAndErrors(t *testing.T) {
+	var hits int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		if r.URL.Path == "/bad" {
+			w.WriteHeader(500)
+			_, _ = w.Write([]byte(`{"code":1,"message":"x"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"code":0,"message":"success","data":{"n":1}}`))
+	}))
+	defer srv.Close()
+	mc := memCache{}
+	c := &Client{BaseURL: srv.URL, Retries: 1, Sleep: func(time.Duration) {}, Cache: mc, CacheScope: "p|us",
+		Token: func(context.Context, bool) (string, error) { return "tok", nil }}
+	for range 2 {
+		if _, err := c.Get(context.Background(), "/m", url.Values{"a": {"1"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if hits != 1 {
+		t.Errorf("hits %d, want 1", hits)
+	}
+	_, _ = c.Get(context.Background(), "/m", url.Values{"a": {"2"}})
+	_, _ = c.GetVersion(context.Background(), "/m", url.Values{"a": {"1"}}, "2.1")
+	c.CacheScope = "q|us"
+	_, _ = c.Get(context.Background(), "/m", url.Values{"a": {"1"}})
+	if hits != 4 || len(mc) != 4 {
+		t.Errorf("query, version and scope must change the key: hits %d entries %d", hits, len(mc))
+	}
+	for k := range mc {
+		if strings.Contains(k, "tok") || strings.Contains(k, "/m") {
+			t.Errorf("key not a digest: %s", k)
+		}
+	}
+	n := len(mc)
+	_, _ = c.Get(context.Background(), "/bad", nil)
+	if len(mc) != n {
+		t.Error("error response cached")
 	}
 }
