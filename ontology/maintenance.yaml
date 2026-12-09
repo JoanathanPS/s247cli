@@ -1,0 +1,76 @@
+domain: maintenance
+description: Scheduled maintenance windows and the commands that change them.
+
+concepts:
+  - id: scheduled_maintenance
+    name: Scheduled maintenance
+    definition: >-
+      A window, once or recurring, in which Site24x7 treats the selected
+      monitors, monitor groups or tags as under maintenance: alerts are
+      suppressed and the time counts as maintenance, not downtime. With
+      perform_monitoring false no data is collected during the window.
+    synonyms: [maintenance, maintenance window, schedule maintenance, maintenance_id]
+    notes:
+      - "maintenance_type: 1 daily, 2 weekly by time, 8 weekly by day, 3 once, 5 monthly by date, 6 monthly by day, 9 yearly. s247cli creates once, daily and weekly (8)."
+      - "selection_type: 1 monitor groups, 2 monitors, 3 tags. 0 (all monitors) is not supported by the API for maintenance and s247cli refuses it."
+      - "Update Maintenance takes the full body: s247cli reads the window first and changes only the given fields."
+    lineage: [api.maintenance.write, doc.writes]
+    certification: {status: draft}
+
+mappings:
+  - id: write.maintenance_create
+    kind: write
+    write:
+      effect: Schedules a new maintenance window for the selected monitors, groups or tags.
+      dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+      confirm: "--yes"
+      reversible: "yes"
+      undo: DELETE /maintenance/{maintenance_id} (s247cli maintenance delete)
+    concept: scheduled_maintenance
+    endpoint: POST /maintenance
+    api_version: "2.0"
+    scope: Site24x7.Operations.Create
+    command: maintenance create
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.maintenance.write, doc.writes]
+    certification: {status: draft}
+
+  - id: write.maintenance_update
+    kind: write
+    write:
+      effect: Replaces a maintenance window's configuration with the read record plus the changed fields.
+      dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+      confirm: "--yes"
+      reversible: "yes"
+      undo: maintenance update with the values from the plan's before
+    concept: scheduled_maintenance
+    endpoint: PUT /maintenance/{maintenance_id}
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    command: maintenance update
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.maintenance.write, doc.writes]
+    certification: {status: draft}
+
+  - id: write.maintenance_delete
+    kind: write
+    write:
+      effect: Deletes one maintenance window; needs --confirm-name with its exact display name.
+      dry_run: Prints the window that would be deleted (before) and plan_hash and exits 6; sends nothing.
+      confirm: "--yes"
+      reversible: partly
+      undo: maintenance create with the values from the plan's before (gets a new maintenance_id)
+    concept: scheduled_maintenance
+    endpoint: DELETE /maintenance/{maintenance_id}
+    api_version: "2.0"
+    scope: Site24x7.Operations.Delete
+    command: maintenance delete
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.maintenance.write, doc.writes]
+    certification: {status: draft}

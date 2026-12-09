@@ -4,6 +4,94 @@ description: Site24x7 REST API as read by s247cli (read-only). Everything is dra
 ai_context:
     instructions: Generated from s247cli ontology v0.1.0. Datasets are API responses and fields are JSON paths, not SQL tables and columns. Availability percentages are shares of monitored time, not of the report window. Run `s247cli explain <term>` for exact definitions.
 datasets:
+    - name: write_automation_create
+      source: POST /it_automation
+      description: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+      ai_context:
+        instructions: 's247cli command: automations create'
+      fields: []
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: automations create
+            concept: it_automation
+            fixture: none
+            flags:
+                - not_recorded
+            id: write.automation_create
+            kind: write
+            lineage:
+                - api.it_automation.write
+                - doc.writes
+            scope: Site24x7.Operations.Create
+            write:
+                confirm: --yes
+                dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+                effect: Creates an Invoke URL automation; it runs only once mapped to a monitor.
+                reversible: partly
+                undo: delete it in the Site24x7 console (s247cli has no automation delete)
+    - name: write_automation_update
+      source: PUT /it_automation/{action_id}
+      description: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+      ai_context:
+        instructions: 's247cli command: automations update'
+      fields: []
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: automations update
+            concept: it_automation
+            fixture: none
+            flags:
+                - not_recorded
+            id: write.automation_update
+            kind: write
+            lineage:
+                - api.it_automation.write
+                - doc.writes
+            scope: Site24x7.Operations.Update
+            write:
+                confirm: --yes
+                dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+                effect: Replaces an Invoke URL automation's configuration with the read record plus the changed fields.
+                reversible: "yes"
+                undo: automations update with the values from the plan's before
+    - name: write_automation_map
+      source: PUT /monitors/{monitor_id}
+      description: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+      ai_context:
+        instructions: 's247cli command: automations map'
+      fields: []
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.1"
+            certification:
+                status: draft
+            command: automations map
+            concept: it_automation
+            fixture: none
+            flags:
+                - not_recorded
+            id: write.automation_map
+            kind: write
+            lineage:
+                - api.monitors.update
+                - api.it_automation.write
+                - doc.writes
+            scope: Site24x7.Admin.Update
+            write:
+                confirm: --yes
+                dry_run: Prints the action_ids diff and plan_hash and exits 6; sends nothing.
+                effect: Adds the automation to a monitor's action_ids, sending the monitor's full body with only action_ids changed.
+                reversible: "yes"
+                undo: remove the entry from the monitor's automations in the Site24x7 console
     - name: dashboards_list
       source: GET /dashboard_views
       description: A saved dashboard view of monitor status, scoped to all monitors, some monitor groups, or some monitors (selection_type). There is no endpoint for its widgets.
@@ -560,6 +648,93 @@ datasets:
                 - live.m3
                 - doc.m3
             scope: Site24x7.Reports.Read
+    - name: write_maintenance_create
+      source: POST /maintenance
+      description: 'A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.'
+      ai_context:
+        instructions: 's247cli command: maintenance create'
+      fields: []
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: maintenance create
+            concept: scheduled_maintenance
+            fixture: none
+            flags:
+                - not_recorded
+            id: write.maintenance_create
+            kind: write
+            lineage:
+                - api.maintenance.write
+                - doc.writes
+            scope: Site24x7.Operations.Create
+            write:
+                confirm: --yes
+                dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+                effect: Schedules a new maintenance window for the selected monitors, groups or tags.
+                reversible: "yes"
+                undo: DELETE /maintenance/{maintenance_id} (s247cli maintenance delete)
+    - name: write_maintenance_update
+      source: PUT /maintenance/{maintenance_id}
+      description: 'A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.'
+      ai_context:
+        instructions: 's247cli command: maintenance update'
+      fields: []
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: maintenance update
+            concept: scheduled_maintenance
+            fixture: none
+            flags:
+                - not_recorded
+            id: write.maintenance_update
+            kind: write
+            lineage:
+                - api.maintenance.write
+                - doc.writes
+            scope: Site24x7.Operations.Update
+            write:
+                confirm: --yes
+                dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+                effect: Replaces a maintenance window's configuration with the read record plus the changed fields.
+                reversible: "yes"
+                undo: maintenance update with the values from the plan's before
+    - name: write_maintenance_delete
+      source: DELETE /maintenance/{maintenance_id}
+      description: 'A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.'
+      ai_context:
+        instructions: 's247cli command: maintenance delete'
+      fields: []
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: maintenance delete
+            concept: scheduled_maintenance
+            fixture: none
+            flags:
+                - not_recorded
+            id: write.maintenance_delete
+            kind: write
+            lineage:
+                - api.maintenance.write
+                - doc.writes
+            scope: Site24x7.Operations.Delete
+            write:
+                confirm: --yes
+                dry_run: Prints the window that would be deleted (before) and plan_hash and exits 6; sends nothing.
+                effect: Deletes one maintenance window; needs --confirm-name with its exact display name.
+                reversible: partly
+                undo: maintenance create with the values from the plan's before (gets a new maintenance_id)
     - name: monitors_list
       source: GET /monitors
       description: One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
@@ -2982,6 +3157,22 @@ nonportable_extensions:
         concepts:
             - certification:
                 status: draft
+              definition: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+              flags: []
+              id: it_automation
+              lineage:
+                - api.it_automation.write
+                - api.monitors.update
+                - doc.writes
+              name: IT automation
+              not_to_confuse: []
+              synonyms:
+                - automation
+                - action
+                - action_id
+                - action_ids
+            - certification:
+                status: draft
               definition: The Site24x7/Zoho region that holds an account. It fixes both the Zoho Accounts (OAuth) host and the Site24x7 API host. A token from one data center does not work against another.
               flags: []
               id: data_center
@@ -3567,6 +3758,21 @@ nonportable_extensions:
               synonyms:
                 - ErrorCode
                 - "1701"
+            - certification:
+                status: draft
+              definition: 'A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.'
+              flags: []
+              id: scheduled_maintenance
+              lineage:
+                - api.maintenance.write
+                - doc.writes
+              name: Scheduled maintenance
+              not_to_confuse: []
+              synonyms:
+                - maintenance
+                - maintenance window
+                - schedule maintenance
+                - maintenance_id
             - certification:
                 status: draft
               definition: One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
@@ -4977,6 +5183,24 @@ nonportable_extensions:
               to: location
               traverse: ""
         sources:
+            - id: api.maintenance.write
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#schedule-maintenances
+              section: 'Schedule Maintenances: Create, Retrieve, Update, Delete Maintenance'
+              checked: "2026-12-10"
+              crawl_file: api/53-schedule-maintenances/001-create-maintenance.md
+            - id: api.it_automation.write
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#it-automation
+              section: 'IT Automation: Create, Retrieve, Update Automation; IT Automation Parameters: Invoke URL'
+              checked: "2026-12-10"
+              crawl_file: api/47-it-automation/001-create-automation.md
+            - id: api.monitors.update
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#update-monitor
+              section: Update Monitor (version 2.1, action_ids)
+              checked: "2026-12-10"
+              crawl_file: api/04-monitors/004-update-monitor.md
             - id: api.root
               kind: api_doc
               ref: https://www.site24x7.com/help/api/
@@ -5211,6 +5435,9 @@ nonportable_extensions:
             - id: doc.investigate_endpoints
               kind: repo_doc
               ref: testdata/docs/investigate_endpoints.md
+            - id: doc.writes
+              kind: repo_doc
+              ref: testdata/docs/write_endpoints.md
             - id: doc.crawl_gaps
               kind: repo_doc
               ref: docs/ontology/CRAWL-GAPS.md

@@ -1,0 +1,76 @@
+domain: automation
+description: IT automations and how they are mapped to monitors.
+
+concepts:
+  - id: it_automation
+    name: IT automation
+    definition: >-
+      An action Site24x7 runs when a mapped monitor changes state, such as
+      calling a URL (Invoke URL, action_type 1), running a server script or
+      restarting a service. A monitor lists its automations in action_ids,
+      each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change,
+      20 attribute change).
+    synonyms: [automation, action, action_id, action_ids]
+    notes:
+      - "s247cli creates and updates only Invoke URL automations, without URL credentials."
+      - "Mapping an automation uses Update Monitor (version 2.1, Site24x7.Admin.Update), which takes the monitor's full body."
+    lineage: [api.it_automation.write, api.monitors.update, doc.writes]
+    certification: {status: draft}
+
+mappings:
+  - id: write.automation_create
+    kind: write
+    write:
+      effect: Creates an Invoke URL automation; it runs only once mapped to a monitor.
+      dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+      confirm: "--yes"
+      reversible: partly
+      undo: delete it in the Site24x7 console (s247cli has no automation delete)
+    concept: it_automation
+    endpoint: POST /it_automation
+    api_version: "2.0"
+    scope: Site24x7.Operations.Create
+    command: automations create
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.it_automation.write, doc.writes]
+    certification: {status: draft}
+
+  - id: write.automation_update
+    kind: write
+    write:
+      effect: Replaces an Invoke URL automation's configuration with the read record plus the changed fields.
+      dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+      confirm: "--yes"
+      reversible: "yes"
+      undo: automations update with the values from the plan's before
+    concept: it_automation
+    endpoint: PUT /it_automation/{action_id}
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    command: automations update
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.it_automation.write, doc.writes]
+    certification: {status: draft}
+
+  - id: write.automation_map
+    kind: write
+    write:
+      effect: Adds the automation to a monitor's action_ids, sending the monitor's full body with only action_ids changed.
+      dry_run: Prints the action_ids diff and plan_hash and exits 6; sends nothing.
+      confirm: "--yes"
+      reversible: "yes"
+      undo: remove the entry from the monitor's automations in the Site24x7 console
+    concept: it_automation
+    endpoint: PUT /monitors/{monitor_id}
+    api_version: "2.1"
+    scope: Site24x7.Admin.Update
+    command: automations map
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.monitors.update, api.it_automation.write, doc.writes]
+    certification: {status: draft}

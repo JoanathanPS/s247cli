@@ -128,7 +128,7 @@ func (f Field) Key() string {
 }
 
 // Mapping kinds. A read mapping is a GET whose response fields map to terms.
-// A write mapping changes Site24x7: it is planned, not used by any command yet,
+// A write mapping changes Site24x7 through a write command (dry run by default),
 // and must carry a Write spec (dry-run, --yes, its own write scope).
 const (
 	MappingRead  = "read"

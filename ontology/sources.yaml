@@ -14,6 +14,9 @@
 
 sources:
   # API reference
+  - {id: api.maintenance.write, kind: api_doc, ref: "https://www.site24x7.com/help/api/#schedule-maintenances", section: "Schedule Maintenances: Create, Retrieve, Update, Delete Maintenance", crawl_file: "api/53-schedule-maintenances/001-create-maintenance.md", checked: "2026-12-10"}
+  - {id: api.it_automation.write, kind: api_doc, ref: "https://www.site24x7.com/help/api/#it-automation", section: "IT Automation: Create, Retrieve, Update Automation; IT Automation Parameters: Invoke URL", crawl_file: "api/47-it-automation/001-create-automation.md", checked: "2026-12-10"}
+  - {id: api.monitors.update, kind: api_doc, ref: "https://www.site24x7.com/help/api/#update-monitor", section: "Update Monitor (version 2.1, action_ids)", crawl_file: "api/04-monitors/004-update-monitor.md", checked: "2026-12-10"}
   - {id: api.root, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "API Root Endpoint; Zoho Accounts Root Endpoint", checked: "2026-12-08"}
   - {id: api.headers, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Request headers (Authorization, Accept version)", checked: "2026-12-08"}
   - {id: api.constants.status, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Status constants", checked: "2026-12-08"}
@@ -79,6 +82,7 @@ sources:
   - {id: doc.status, kind: repo_doc, ref: docs/STATUS.md}
   - {id: doc.investigate_plan, kind: repo_doc, ref: docs/investigate-plan.md}
   - {id: doc.investigate_endpoints, kind: repo_doc, ref: testdata/docs/investigate_endpoints.md}
+  - {id: doc.writes, kind: repo_doc, ref: testdata/docs/write_endpoints.md}
   - {id: doc.crawl_gaps, kind: repo_doc, ref: docs/ontology/CRAWL-GAPS.md}
 
   # Code

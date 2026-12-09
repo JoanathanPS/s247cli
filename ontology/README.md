@@ -24,6 +24,7 @@ Code tables, such as status `2` = trouble, are `enums`.
 | `sources.yaml` | The lineage registry. Every element cites ids from here |
 | `core.yaml` | Data centers, OAuth, scopes, time windows, output contract, exit codes |
 | `monitors.yaml`, `status.yaml`, `groups.yaml` | Monitors, types, state, current status, groups |
+| `maintenance.yaml`, `automation.yaml` | Scheduled maintenance and IT automation, with the write mappings |
 | `reports.yaml`, `outages.yaml`, `logs.yaml`, `dashboards.yaml` | Reports and their metrics, outages and alarms, poll logs and AppLogs, dashboards |
 | `investigate.yaml`, `ui_only.yaml` | Terms of the investigate report; console features with no API (`ui_only`) |
 | `ossie/site24x7.ossie.yaml` | Generated Apache Ossie export. Do not edit by hand |
@@ -51,8 +52,9 @@ Code tables, such as status `2` = trouble, are `enums`.
 - **Certification.** New elements are `draft`. A person who checks an element against
   its sources sets `reviewed`, and `certified` once it is relied on, with `by` and `date`.
   Never certify an element with the `inferred` flag without a source that states it.
-- **Reads now, writes later.** Every mapping has a `kind`. All current mappings are reads.
-  Write mappings are planned, but none exist yet. See [Read and write mappings](#read-and-write-mappings).
+- **Reads and writes.** Every mapping has a `kind`. Write mappings (`maintenance.yaml`,
+  `automation.yaml`) describe the write commands, which dry-run first and need `--yes`.
+  See [Read and write mappings](#read-and-write-mappings).
 
 ## Read and write mappings
 
