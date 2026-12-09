@@ -1,0 +1,174 @@
+package cli
+
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/ontology"
+)
+
+// TestOntologyMatchesCommands keeps the ontology in step with the commands:
+// each mapping names a real command, one of its endpoints, its scope and its
+// API version, and every CLI field the ontology names is in that command's
+// documented output.
+func TestOntologyMatchesCommands(t *testing.T) {
+	o, err := ontology.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newHarness(t)
+	cmds := map[string]schemaCmd{}
+	for _, c := range schemaOf(t, h).Commands {
+		cmds[c.Command] = c
+	}
+	leafInOutput := func(c schemaCmd, field string) bool {
+		leaf := field[strings.LastIndex(field, ".")+1:]
+		return strings.Contains(c.Output, `"`+leaf+`"`)
+	}
+	for _, m := range o.Mappings() {
+		c, ok := cmds[m.Command]
+		if !ok {
+			t.Errorf("mapping %s: no command %q", m.ID, m.Command)
+			continue
+		}
+		if c.API == nil {
+			t.Errorf("mapping %s: command %q has no API doc", m.ID, m.Command)
+			continue
+		}
+		if !slices.Contains(c.API.Endpoints, m.Endpoint) {
+			t.Errorf("mapping %s: endpoint %q not in %q endpoints %v", m.ID, m.Endpoint, m.Command, c.API.Endpoints)
+		}
+		if m.Scope != c.API.Scope {
+			t.Errorf("mapping %s: scope %q, command has %q", m.ID, m.Scope, c.API.Scope)
+		}
+		if m.APIVersion != c.API.Version {
+			t.Errorf("mapping %s: api_version %q, command has %q", m.ID, m.APIVersion, c.API.Version)
+		}
+		for _, f := range m.Fields {
+			if f.CLI != "" && !leafInOutput(c, f.CLI) {
+				t.Errorf("mapping %s field %s: cli %q not in %q output %s", m.ID, f.Path, f.CLI, m.Command, c.Output)
+			}
+		}
+	}
+	for _, mt := range o.Metrics() {
+		for _, ref := range mt.CLI {
+			c, ok := cmds[ref.Command]
+			if !ok {
+				t.Errorf("metric %s: no command %q", mt.ID, ref.Command)
+				continue
+			}
+			if !leafInOutput(c, ref.Field) {
+				t.Errorf("metric %s: cli %q not in %q output", mt.ID, ref.Field, ref.Command)
+			}
+		}
+	}
+}
+
+func TestExplainTerm(t *testing.T) {
+	h := newHarness(t) // no login: explain is offline
+	for _, term := range []string{"availability_pct", "uptime", "summary.mttr", "monitor status"} {
+		if code := h.run("explain", term); code != 0 {
+			t.Fatalf("explain %q: exit %d %s", term, code, h.stderr.String())
+		}
+		data, ok := h.json()["data"].(map[string]any)
+		if !ok || data["id"] == "" || data["kind"] == "" {
+			t.Errorf("explain %q: %s", term, h.stdout.String())
+		}
+		if data["certification"] == nil {
+			t.Errorf("explain %q: no certification", term)
+		}
+	}
+	if len(h.requests()) != 0 {
+		t.Error("explain called the API")
+	}
+
+	h.run("explain", "availability_pct")
+	data := h.json()["data"].(map[string]any)
+	if data["kind"] != ontology.KindMetric || !strings.Contains(h.stdout.String(), "monitored") {
+		t.Errorf("availability_pct card does not explain monitored time: %s", h.stdout.String())
+	}
+}
+
+func TestExplainValue(t *testing.T) {
+	h := newHarness(t)
+	if code := h.run("explain", "status", "2"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	data := h.json()["data"].(map[string]any)
+	if data["kind"] != "value" || data["code"] != "2" || data["name"] == nil {
+		t.Errorf("status 2: %v", data)
+	}
+	if code := h.run("explain", "status", "99"); code != output.ExitNotFound {
+		t.Errorf("status 99: exit %d, want %d", code, output.ExitNotFound)
+	}
+}
+
+func TestExplainUnknown(t *testing.T) {
+	h := newHarness(t)
+	if code := h.run("explain", "no-such-term-xyz"); code != output.ExitNotFound {
+		t.Fatalf("exit %d, want %d", code, output.ExitNotFound)
+	}
+	var e struct {
+		Error struct{ Code, Message, Hint string } `json:"error"`
+	}
+	if err := json.Unmarshal(h.stderr.Bytes(), &e); err != nil || e.Error.Code != "unknown_term" || e.Error.Hint == "" {
+		t.Errorf("stderr %s", h.stderr.String())
+	}
+	if h.stdout.Len() != 0 {
+		t.Errorf("stdout not empty: %s", h.stdout.String())
+	}
+}
+
+func TestExplainListAndSearch(t *testing.T) {
+	h := newHarness(t)
+	if code := h.run("explain"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	all := h.json()["data"].([]any)
+	if len(all) < 20 {
+		t.Errorf("only %d terms listed", len(all))
+	}
+	if code := h.run("explain", "--search", "outage"); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	some := h.json()["data"].([]any)
+	if len(some) == 0 || len(some) >= len(all) {
+		t.Errorf("search outage: %d of %d", len(some), len(all))
+	}
+	if code := h.run("explain", "x", "--search", "y"); code != output.ExitUsage {
+		t.Errorf("term with --search: exit %d", code)
+	}
+}
+
+func TestExplainExportOssie(t *testing.T) {
+	h := newHarness(t)
+	if code := h.run("explain", "--export", "ossie"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	if !strings.Contains(h.stdout.String(), "datasets:") {
+		t.Errorf("not an Ossie document: %.200s", h.stdout.String())
+	}
+	if code := h.run("explain", "--export", "owl"); code != output.ExitUsage {
+		t.Errorf("--export owl: exit %d", code)
+	}
+}
+
+func TestSchemaShowsOntology(t *testing.T) {
+	h := newHarness(t)
+	doc := schemaOf(t, h)
+	if doc.Ontology == nil || doc.Ontology.Concepts == 0 || doc.Ontology.Certification != ontology.CertDraft {
+		t.Fatalf("ontology block %+v", doc.Ontology)
+	}
+	for _, c := range doc.Commands {
+		if c.Command == "reports availability" {
+			if !slices.Contains(c.Terms, "availability_pct") || !slices.Contains(c.Terms, "mttr") {
+				t.Errorf("reports availability terms %v", c.Terms)
+			}
+			return
+		}
+	}
+	t.Error("no reports availability command")
+}
