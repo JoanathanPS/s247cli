@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
     title: Site24x7 REST API (s247cli ontology)
     version: 0.1.0
-    description: 'Endpoints that s247cli maps in its ontology, generated from it. Every operation sends the header Accept: application/json; version=<x-s247cli-api-version> (2.0 for most, 2.1 for monitor and monitor group retrieval). Auth is a Zoho OAuth access token sent as Authorization: Zoho-oauthtoken <token>. x-s247cli-kind is read for a GET that only reads, write for a call that changes Site24x7; write operations are planned in s247cli and must be confirmed by a person before use. Query parameters (such as period) are not modelled: see each operation''s CLI command.'
+    description: 'Endpoints that s247cli maps in its ontology, generated from it. Every operation sends the header Accept: application/json; version=<x-s247cli-api-version> (2.0 for most, 2.1 for monitor and monitor group retrieval). Auth is a Zoho OAuth access token sent as Authorization: Zoho-oauthtoken <token>. x-s247cli-kind is read for a GET that only reads, write for a call that changes Site24x7; in s247cli a write is a dry run unless --yes is given, and a person must confirm it before use. Query parameters (such as period) are not modelled: see each operation''s CLI command.'
 servers:
     - url: https://www.site24x7.com/api
       description: United States data center
@@ -33,6 +33,8 @@ tags:
       description: Availability report
     - name: current_status
       description: Current status
+    - name: it_automation
+      description: IT automation
     - name: location
       description: Monitoring location
     - name: monitor
@@ -47,6 +49,8 @@ tags:
       description: Performance report
     - name: poll
       description: Poll
+    - name: scheduled_maintenance
+      description: Scheduled maintenance
     - name: status_count
       description: Status count
 paths:
@@ -250,6 +254,115 @@ paths:
             x-s247cli-mappings:
                 - map.dashboards_list
             x-s247cli-certification: draft
+    /it_automation:
+        post:
+            operationId: automation_create
+            summary: IT automation (automations create)
+            description: |-
+                An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+
+                s247cli command: `automations create`. Mapping: write.automation_create. Kind: write.
+
+                WRITE. Creates an Invoke URL automation; it runs only once mapped to a monitor. Needs explicit confirmation (--yes); reversible: partly.
+
+                Flags: not_recorded.
+            tags:
+                - it_automation
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Create
+            x-s247cli-kind: write
+            x-s247cli-command: automations create
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - write.automation_create
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+            x-s247cli-write:
+                effect: Creates an Invoke URL automation; it runs only once mapped to a monitor.
+                dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+                confirm: --yes
+                reversible: partly
+                undo: delete it in the Site24x7 console (s247cli has no automation delete)
+    /it_automation/{action_id}:
+        put:
+            operationId: automation_update
+            summary: IT automation (automations update)
+            description: |-
+                An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+
+                s247cli command: `automations update`. Mapping: write.automation_update. Kind: write.
+
+                WRITE. Replaces an Invoke URL automation's configuration with the read record plus the changed fields. Needs explicit confirmation (--yes); reversible: yes.
+
+                Flags: not_recorded.
+            tags:
+                - it_automation
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: action_id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Update
+            x-s247cli-kind: write
+            x-s247cli-command: automations update
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - write.automation_update
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+            x-s247cli-write:
+                effect: Replaces an Invoke URL automation's configuration with the read record plus the changed fields.
+                dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+                confirm: --yes
+                reversible: "yes"
+                undo: automations update with the values from the plan's before
     /location_template:
         get:
             operationId: location_template
@@ -289,6 +402,172 @@ paths:
             x-s247cli-mappings:
                 - map.location_template
             x-s247cli-certification: draft
+    /maintenance:
+        post:
+            operationId: maintenance_create
+            summary: Scheduled maintenance (maintenance create)
+            description: |-
+                A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.
+
+                s247cli command: `maintenance create`. Mapping: write.maintenance_create. Kind: write.
+
+                WRITE. Schedules a new maintenance window for the selected monitors, groups or tags. Needs explicit confirmation (--yes); reversible: yes.
+
+                Flags: not_recorded.
+            tags:
+                - scheduled_maintenance
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Create
+            x-s247cli-kind: write
+            x-s247cli-command: maintenance create
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - write.maintenance_create
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+            x-s247cli-write:
+                effect: Schedules a new maintenance window for the selected monitors, groups or tags.
+                dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+                confirm: --yes
+                reversible: "yes"
+                undo: DELETE /maintenance/{maintenance_id} (s247cli maintenance delete)
+    /maintenance/{maintenance_id}:
+        delete:
+            operationId: maintenance_delete
+            summary: Scheduled maintenance (maintenance delete)
+            description: |-
+                A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.
+
+                s247cli command: `maintenance delete`. Mapping: write.maintenance_delete. Kind: write.
+
+                WRITE. Deletes one maintenance window; needs --confirm-name with its exact display name. Needs explicit confirmation (--yes); reversible: partly.
+
+                Flags: not_recorded.
+            tags:
+                - scheduled_maintenance
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: maintenance_id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Delete
+            x-s247cli-kind: write
+            x-s247cli-command: maintenance delete
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - write.maintenance_delete
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+            x-s247cli-write:
+                effect: Deletes one maintenance window; needs --confirm-name with its exact display name.
+                dry_run: Prints the window that would be deleted (before) and plan_hash and exits 6; sends nothing.
+                confirm: --yes
+                reversible: partly
+                undo: maintenance create with the values from the plan's before (gets a new maintenance_id)
+        put:
+            operationId: maintenance_update
+            summary: Scheduled maintenance (maintenance update)
+            description: |-
+                A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.
+
+                s247cli command: `maintenance update`. Mapping: write.maintenance_update. Kind: write.
+
+                WRITE. Replaces a maintenance window's configuration with the read record plus the changed fields. Needs explicit confirmation (--yes); reversible: yes.
+
+                Flags: not_recorded.
+            tags:
+                - scheduled_maintenance
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: maintenance_id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Update
+            x-s247cli-kind: write
+            x-s247cli-command: maintenance update
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - write.maintenance_update
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+            x-s247cli-write:
+                effect: Replaces a maintenance window's configuration with the read record plus the changed fields.
+                dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+                confirm: --yes
+                reversible: "yes"
+                undo: maintenance update with the values from the plan's before
     /monitor_groups:
         get:
             operationId: groups_list
@@ -463,6 +742,64 @@ paths:
             x-s247cli-mappings:
                 - map.monitor_get
             x-s247cli-certification: draft
+    /monitors/{monitor_id}:
+        put:
+            operationId: automation_map
+            summary: IT automation (automations map)
+            description: |-
+                An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+
+                s247cli command: `automations map`. Mapping: write.automation_map. Kind: write.
+
+                WRITE. Adds the automation to a monitor's action_ids, sending the monitor's full body with only action_ids changed. Needs explicit confirmation (--yes); reversible: yes.
+
+                Flags: not_recorded.
+            tags:
+                - it_automation
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.1
+                    type: string
+                - name: monitor_id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Update
+            x-s247cli-kind: write
+            x-s247cli-command: automations map
+            x-s247cli-api-version: "2.1"
+            x-s247cli-mappings:
+                - write.automation_map
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+            x-s247cli-write:
+                effect: Adds the automation to a monitor's action_ids, sending the monitor's full body with only action_ids changed.
+                dry_run: Prints the action_ids diff and plan_hash and exits 6; sends nothing.
+                confirm: --yes
+                reversible: "yes"
+                undo: remove the entry from the monitor's automations in the Site24x7 console
     /monitors/status/count:
         get:
             operationId: status_count
@@ -793,6 +1130,10 @@ components:
                     refreshUrl: https://accounts.zoho.com/oauth/v2/token
                     scopes:
                         Site24x7.Admin.Read: Read Site24x7 data.
+                        Site24x7.Admin.Update: Changes Site24x7 data (write).
+                        Site24x7.Operations.Create: Changes Site24x7 data (write).
+                        Site24x7.Operations.Delete: Changes Site24x7 data (write).
+                        Site24x7.Operations.Update: Changes Site24x7 data (write).
                         Site24x7.Reports.Read: Read Site24x7 data.
                     tokenUrl: https://accounts.zoho.com/oauth/v2/token
             type: oauth2

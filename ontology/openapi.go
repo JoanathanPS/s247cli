@@ -159,7 +159,7 @@ func (o *Ontology) ExportOpenAPI() ([]byte, error) {
 				"(2.0 for most, 2.1 for monitor and monitor group retrieval). " +
 				"Auth is a Zoho OAuth access token sent as Authorization: Zoho-oauthtoken <token>. " +
 				"x-s247cli-kind is read for a GET that only reads, write for a call that changes Site24x7; " +
-				"write operations are planned in s247cli and must be confirmed by a person before use. " +
+				"in s247cli a write is a dry run unless --yes is given, and a person must confirm it before use. " +
 				"Query parameters (such as period) are not modelled: see each operation's CLI command.",
 		},
 		Paths: map[string]oaPath{},

@@ -308,6 +308,18 @@ Also called: section, sections, --sections.
 
 Certification: draft.
 
+### IT automation (`it_automation`)
+
+An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+
+Also called: automation, action, action_id, action_ids.
+
+Note: s247cli creates and updates only Invoke URL automations, without URL credentials.
+
+Note: Mapping an automation uses Update Monitor (version 2.1, Site24x7.Admin.Update), which takes the monitor's full body.
+
+Certification: draft.
+
 ### Last polled time (`last_polled`)
 
 When the monitor (or one location) last ran its check, in the Site24x7 date format.
@@ -771,6 +783,20 @@ Not the same as monitored_time: The window is the requested span; monitored time
 Note: Period 2 (7d) is named "Last 7 days (till yesterday)": it runs from midnight 7 days ago to today's midnight, so today is left out (recorded).
 
 Note: Report data may stop at info.generated_time if that is before end_time.
+
+Certification: draft.
+
+### Scheduled maintenance (`scheduled_maintenance`)
+
+A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.
+
+Also called: maintenance, maintenance window, schedule maintenance, maintenance_id.
+
+Note: maintenance_type: 1 daily, 2 weekly by time, 8 weekly by day, 3 once, 5 monthly by date, 6 monthly by day, 9 yearly. s247cli creates once, daily and weekly (8).
+
+Note: selection_type: 1 monitor groups, 2 monitors, 3 tags. 0 (all monitors) is not supported by the API for maintenance and s247cli refuses it.
+
+Note: Update Maintenance takes the full body: s247cli reads the window first and changes only the given fields.
 
 Certification: draft.
 
@@ -1503,4 +1529,10 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
 | read | `GET /monitors/status/count` | 2.0 | Site24x7.Reports.Read | `status` | Status count |
+| write | `POST /it_automation` | 2.0 | Site24x7.Operations.Create | `automations create` | IT automation |
+| write | `PUT /monitors/{monitor_id}` | 2.1 | Site24x7.Admin.Update | `automations map` | IT automation |
+| write | `PUT /it_automation/{action_id}` | 2.0 | Site24x7.Operations.Update | `automations update` | IT automation |
+| write | `POST /maintenance` | 2.0 | Site24x7.Operations.Create | `maintenance create` | Scheduled maintenance |
+| write | `DELETE /maintenance/{maintenance_id}` | 2.0 | Site24x7.Operations.Delete | `maintenance delete` | Scheduled maintenance |
+| write | `PUT /maintenance/{maintenance_id}` | 2.0 | Site24x7.Operations.Update | `maintenance update` | Scheduled maintenance |
 
