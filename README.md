@@ -1,10 +1,13 @@
 # s247cli
 
-A read-only command line for [Site24x7](https://www.site24x7.com/). It is built for
+A command line for [Site24x7](https://www.site24x7.com/). It is built for
 AI coding agents first and people second: compact JSON when piped or run by an
 agent, a table in a terminal, and stable exit codes.
 
-It never changes anything in Site24x7. Every API call is a GET.
+It reads by default; writes dry-run first and need `--yes`. Every read command and
+`api` only send GET. The few write commands (maintenance windows and IT automations,
+see [Changing Site24x7](#changing-site24x7)) print a plan and change nothing unless
+you pass `--yes`, and they use a separate write login.
 
 ## Install
 
@@ -31,8 +34,9 @@ s247cli auth status             # data center, scopes, expiry (never the token)
 - Client file: `s247cli auth login --client-file client.json`, or leave `s247cli-client.json` in the config
   directory. Format and rules: [docs/auth.md](docs/auth.md).
 - Data centers: `ae au ca cn eu in jp sa uk us`. Pick yours with `--dc` or `S247_DC`.
-- Requested scopes (read-only): `Site24x7.Account.Read`, `Site24x7.Admin.Read`,
-  `Site24x7.Reports.Read`, `Site24x7.Operations.Read`.
+- Requested scopes (read): `Site24x7.Account.Read`, `Site24x7.Admin.Read`,
+  `Site24x7.Reports.Read`, `Site24x7.Operations.Read`. The write scopes are requested only
+  by `s247cli auth login --write`, a separate login (see below).
 - Tokens go to the OS keyring. Where there is none, they go to `credentials.json` (mode 0600)
   in the config directory: `<OS config dir>/s247cli`, or `S247_CONFIG_DIR` when that is set. `S247_TOKEN_STORE=file` forces the file.
 - Access tokens refresh automatically. `s247cli auth logout` revokes the refresh token at Zoho
@@ -52,6 +56,40 @@ S247_ACCESS_TOKEN=$TOKEN S247_DC=in s247cli status
 ```
 
 `s247cli auth refresh` refuses to run while `S247_ACCESS_TOKEN` is set.
+
+## Changing Site24x7
+
+| Command | What it changes | Scope |
+|---|---|---|
+| `maintenance create` | Schedules a once, daily or weekly maintenance window for monitors, groups or tags | `Site24x7.Operations.Create` |
+| `maintenance update <id>` | Changes a window (only the flags you pass) | `Site24x7.Operations.Update` |
+| `maintenance delete <id> --confirm-name <name>` | Deletes a window | `Site24x7.Operations.Delete` |
+| `automations create` | Creates an Invoke URL automation (webhook) | `Site24x7.Operations.Create` |
+| `automations update <id>` | Changes an Invoke URL automation | `Site24x7.Operations.Update` |
+| `automations map <id> --monitor <id>` | Runs an existing automation when the monitor goes down, up or trouble | `Site24x7.Admin.Update` |
+| `apply <plan.json>` | Applies a plan saved with `--plan-out` | per change |
+
+How a write runs:
+
+1. Without `--yes` it only reads: it prints the plan (before, after, diff, payload,
+   `plan_hash`) and exits 6 (`needs_confirmation`). Nothing is sent.
+2. `--yes --expect <plan_hash>` applies exactly that plan. If live state changed since the
+   dry run, it exits 6 again and sends nothing. Agents must pass `--expect`.
+3. It needs the write login: `s247cli auth login --write`. That token is stored apart from
+   the read token; read commands never load it, and `auth logout --write` removes only it.
+   `S247_ACCESS_TOKEN` never authorizes a write (`S247_WRITE_ACCESS_TOKEN` is the CI option).
+4. At most 5 changes per run. Delete needs the exact name. All-monitors maintenance is refused.
+5. Each applied change is read back and checked (`verify_failed`, exit 1, on a mismatch) and
+   logged as one JSON line in `<config dir>/writes.log` (no tokens).
+
+```sh
+s247cli maintenance create --name "DB patch" --monitor 123 --type once \
+  --start-date 2026-12-20 --start-time 22:00 --end-date 2026-12-20 --end-time 23:00
+# review the plan, then:
+s247cli maintenance create ... --yes --expect <plan_hash>
+```
+
+Endpoint notes, and what has not been verified live yet: [testdata/docs/write_endpoints.md](testdata/docs/write_endpoints.md).
 
 ## Commands
 

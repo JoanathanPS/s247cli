@@ -28,15 +28,26 @@ Read it before you change anything.
 
 ## Rules
 
-1. **GET only.** Never add a method to `api.Client` that sends anything else.
-   `TestClientIsGETOnly` and `TestEveryCommandIsGETOnly` enforce this.
+1. **Reads by default; writes dry-run first and need `--yes`.**
+   - `api.Client` and every read command stay GET-only. Never add a method to `api.Client`
+     that sends anything else. `TestClientIsGETOnly` and `TestEveryCommandIsGETOnly` enforce this.
+   - Writes go only through `internal/apiwrite`, whose client has one method per allowed
+     write (`TestClientMethods`, `TestAllowlist`). Only `internal/cli/write_*.go` and
+     `*_write.go` may import it (`TestOnlyWriteCommandsImportApiwrite`).
+   - A write command is a dry run unless `--yes` is given (exit 6 `needs_confirmation`),
+     uses the separate write login (`auth login --write`), refuses a stale plan
+     (`--expect`), applies at most 5 changes, logs to `<config dir>/writes.log`, reads the
+     object back, and has a `kind: write` ontology mapping. List it in `writeCommands`.
+   - Tests use the fakes in `internal/zohotest` and `internal/s247test` only. Never send a
+     write to a real Site24x7 account from a test or by hand while developing.
 2. **User input never changes a request path.** IDs go through `checkID`, which only accepts
    digits. `api <path>` rejects `://` and `..`.
 3. **Each new command needs:**
    - examples in `--help`;
    - `apiDoc(...)` with its scope, API version, endpoints and output shape, so `schema` lists it.
      `TestSchemaCoversEveryCommand` fails without it;
-   - an entry in the run list of `TestEveryCommandIsGETOnly`;
+   - an entry in the run list of `TestEveryCommandIsGETOnly` (read commands), or in
+     `writeCommands` plus a dry-run case in `write_test.go` (write commands);
    - tests against `testdata/fixtures/docs`.
 4. **Check endpoints before coding them.** Compare the path, version header, scope and
    response shape against https://www.site24x7.com/help/api/. Write the result in

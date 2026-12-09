@@ -21,6 +21,12 @@ the Zoho implementation or a token store. Only `root.go` builds the provider.
 Rules for implementations: never print or log tokens; return `auth.ErrNotLoggedIn` when logged out.
 `auth.ZohoProvider` is the Zoho OAuth implementation (browser + PKCE, device flow, keyring or file store).
 
+The write login (`auth login --write`) is a second provider from `app.writeProvider()`: the same
+Zoho provider with the store key `<profile>#write` and `S247_WRITE_ACCESS_TOKEN` as its only env
+token. Profile names may not contain `#`, so the read provider can never load it. Tests inject one
+through `Deps.WriteProvider`; a custom read provider without a write login gets a stub that is
+never logged in.
+
 To swap providers: implement `auth.Provider`, then build it in `app.provider()` in `internal/cli/root.go`
 (tests inject one through `Deps.Provider`). Nothing else changes.
 

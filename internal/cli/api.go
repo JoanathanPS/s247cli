@@ -49,8 +49,8 @@ type refusedGET struct {
 // checked section by section.
 var refusedGETs = map[string]refusedGET{
 	// GETs that change something in Site24x7.
-	"monitor/poll_now": {"side_effect_get", "starts a poll of the monitor (Poll Monitor)", "s247cli is read-only; use the Site24x7 web console for this"},
-	"aws/external_id":  {"side_effect_get", "generates a new AWS external ID (Generate AWS External ID)", "s247cli is read-only; use the Site24x7 web console for this"},
+	"monitor/poll_now": {"side_effect_get", "starts a poll of the monitor (Poll Monitor)", "s247cli api is GET-only and refuses side-effect GETs; use the Site24x7 web console for this"},
+	"aws/external_id":  {"side_effect_get", "generates a new AWS external ID (Generate AWS External ID)", "s247cli api is GET-only and refuses side-effect GETs; use the Site24x7 web console for this"},
 	// GETs that return an account secret.
 	"device_key": {"secret_get", "returns the account's device key, a secret used to install agents (Device Key)", "get it from the Site24x7 web console (Admin > Developer > Device Key); s247cli never prints secrets"},
 }

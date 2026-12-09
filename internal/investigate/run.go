@@ -318,7 +318,7 @@ func (s *state) combine(ctx context.Context, rep *Report, deps *Dependencies) {
 	}
 	rep.Recommendations = append(rep.Recommendations, recs...)
 	if len(recs) > 0 {
-		rep.Summary = append(rep.Summary, fmt.Sprintf("%s (not applied; s247cli is read-only).", plural(len(recs), "recommendation")))
+		rep.Summary = append(rep.Summary, fmt.Sprintf("%s (not applied; investigate is read-only).", plural(len(recs), "recommendation")))
 	}
 
 	want := map[string]bool{}

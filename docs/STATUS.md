@@ -1,6 +1,7 @@
 # s247cli status
 
-Go/Cobra CLI for Site24x7, read-only, for agents (compact JSON) and humans (tables).
+Go/Cobra CLI for Site24x7, for agents (compact JSON) and humans (tables). Reads by default;
+writes dry-run first and need `--yes`.
 Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push each finished piece there; never force-push.
 
 ## Milestones
@@ -17,6 +18,16 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
 - Investigate (2026-12-09): `investigate <monitor>`, read-only, six sections plus API gaps.
   Package `internal/investigate`; plan in `docs/investigate-plan.md`; endpoints in
   `testdata/docs/investigate_endpoints.md`. Write commands wait for the TL's written sign-off.
+- Writes (2026-12-10, branch `writes`): `maintenance create|update|delete`,
+  `automations create|update|map`, `apply <plan.json>`, `auth login|logout --write`.
+  Separate `internal/apiwrite` client with an allowlist of six method+path pairs; only
+  `internal/cli/write_*.go` and `*_write.go` import it. Dry run by default (exit 6
+  `needs_confirmation`), `--yes` applies, `--expect <plan_hash>` refuses a stale plan
+  (required for agents), at most 5 changes per run, delete needs `--confirm-name`,
+  read-back after each write, `<config dir>/writes.log`. Write token under
+  `<profile>#write` in the same store; read commands never load it. Tested only against
+  fakes (`internal/zohotest`, `internal/s247test`); no live write has been sent.
+  Endpoint notes and open live checks: `testdata/docs/write_endpoints.md`.
 - `api` refuses side-effect GETs (`monitor/poll_now`, `aws/external_id`) and the secret `device_key` with exit 2.
 - Investigate review (2026-12-09): `conclusion` (inferred top cause from locations down, same-host
   DNS/SSL/domain checks, changes before, reason text), relevant peers with why, changes after the
@@ -49,10 +60,11 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
   query, version; GET data only, never OAuth), `version --check` (GitHub latest release, never fails).
 
 ## Decisions and why
-- GET only, ever. The `api` escape hatch rejects `://` and `..`, and IDs must be numeric, so input never changes the path.
+- `api.Client`, `api` and every read command are GET only. Writes go only through `internal/apiwrite`. The `api` escape hatch rejects `://` and `..`, and IDs must be numeric, so input never changes the path.
 - Output: `{"data":...,"meta":{count,truncated}}` on stdout; errors as JSON on stderr.
   JSON for agents and pipes, a table on a TTY; `-o json|yaml|table` or `S247_OUTPUT` overrides.
-- Exit codes: 0 ok, 1 API error, 2 usage, 3 auth or plan has no API, 4 not found, 5 rate limit or 5xx.
+- Exit codes: 0 ok, 1 API error, 2 usage, 3 auth or plan has no API, 4 not found, 5 rate limit or 5xx,
+  6 needs confirmation (write dry run, or its plan changed; nothing sent).
 - Lists default to `--limit 100`; `--full` returns raw API records.
 - Login uses a Zoho "Mobile-based" client: loopback redirect `http://127.0.0.1:8765/callback` plus PKCE.
 - The client ID comes from `--client-id`, `S247_CLIENT_ID`, a client file, or config.toml (in that order).

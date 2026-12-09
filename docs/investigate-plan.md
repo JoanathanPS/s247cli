@@ -3,9 +3,14 @@
 Status, 2026-12-09:
 - Approved: phase 1 (read-only `investigate` with six sections and the gaps) is built,
   in `internal/investigate` and `internal/cli/investigate.go`, verified live (IN, 0 errors).
-- Decided: "reuse automation" stays a recommendation in v1 (no `Site24x7.Admin.Update`).
-- Waiting: write commands, `auth login --write` and exit 6 need the TL's written sign-off
-  (sections 2 and 3 below). Nothing that writes has been built.
+- Decided: "reuse automation" stays a recommendation in `investigate` output.
+- Built (2026-12-10, approved by the task owner): phase 4 writes, following section 3:
+  `auth login --write`, `internal/apiwrite`, exit 6, `maintenance create|update|delete`,
+  `automations create|update|map`, `apply`. Differences: no interactive TTY prompt (a dry
+  run always exits 6); `--on` has no `critical` (no such action rule); `investigate
+  --plan-out` is not built yet, write commands take `--plan-out` instead; write commands
+  read with the read login and write with the write login. Details in
+  `testdata/docs/write_endpoints.md`.
 - Built differently from this plan, or not yet:
   - Output is `-o json|yaml|table`. No `-o markdown` yet.
   - No standalone read subcommands (`profiles`, `maintenance list`, `automations`, `audit logs`);

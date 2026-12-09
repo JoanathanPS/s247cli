@@ -1,12 +1,13 @@
 ---
 name: s247cli
-description: Read Site24x7 monitoring data with the s247cli command line - what is down now, monitor and group configuration, Operations Dashboards, availability, performance, outage and alarm reports, and per-poll logs. Use when the user asks about Site24x7 monitors, uptime, outages, alarms, response times or dashboards. Read-only; it never changes Site24x7.
+description: Read Site24x7 monitoring data with the s247cli command line - what is down now, monitor and group configuration, Operations Dashboards, availability, performance, outage and alarm reports, and per-poll logs. Use when the user asks about Site24x7 monitors, uptime, outages, alarms, response times or dashboards, or wants a maintenance window or IT automation changed. Reads by default; writes dry-run first and need --yes.
 ---
 
 # Using s247cli
 
-s247cli is read-only. It cannot create, edit, delete or acknowledge anything in Site24x7.
-If the user asks for a change, tell them to make it in the Site24x7 web console.
+s247cli reads by default; writes dry-run first and need `--yes`. It can change only
+maintenance windows and IT automations (see "Changing Site24x7"). For any other change,
+tell the user to make it in the Site24x7 web console.
 
 ## First steps
 
@@ -78,13 +79,32 @@ If the user asks for a change, tell them to make it in the Site24x7 web console.
 3. `activity.verdict` says whether a Site24x7 change came before the incident. Events with
    `relevant: false` happened after it and cannot be the cause. External events
    (cloud provider, infrastructure events) are not in the API.
-4. List `recommendations` as suggestions with their `how`. s247cli does not apply them;
-   the user makes the change in the web console.
+4. List `recommendations` as suggestions with their `how`. `investigate` never applies
+   them. For maintenance and automation changes, offer the matching write command
+   (dry run first, see "Changing Site24x7"); anything else is done in the web console.
 5. Mention `gaps` that matter for the question (dependency tree, service map, alert logs,
    ...) with their `console_path`.
 6. A section with status `partial` or `failed` has `errors`: say that part is incomplete.
 
 For a person, `-o markdown` gives the same report as Markdown, ready to share.
+
+## Changing Site24x7
+
+Write commands: `maintenance create|update|delete`, `automations create|update|map`,
+`apply <plan.json>`. `s247cli schema` marks them with `write`.
+
+1. Run the command without `--yes`. It sends nothing, prints the plan and exits 6
+   (`needs_confirmation`). Show the user the `diff` (not the raw payload) and any `notes`.
+2. Never pass `--yes` without the user's explicit approval of that plan in this
+   conversation. Then re-run with `--yes --expect <plan_hash>`.
+3. Exit 6 with `plan_changed`: live state changed since the plan. Show the new plan and ask again.
+4. Exit 3 with `write_login_required` or `missing_write_scope`: ask the user to run
+   `s247cli auth login --write`. Do not use the read login for writes.
+5. Delete needs `--confirm-name` with the exact name; ask the user to confirm the name.
+6. Exit 1 with `verify_failed`: the write was sent but did not read back as planned. Tell
+   the user and point them at the console.
+7. `investigate` recommendations are suggestions; turn one into a write command only when
+   the user asks, and still dry-run first.
 
 ## Meaning of numbers
 

@@ -310,7 +310,7 @@ func writeInvestigation(w io.Writer, rep *investigate.Report, md bool) {
 		}
 	}
 	d.raw("")
-	d.text("%s, %d failed. Recommendations are not applied: s247cli is read-only.", pl(rep.Stats.Calls, "API call"), rep.Stats.Errors)
+	d.text("%s, %d failed. Recommendations are not applied: investigate is read-only.", pl(rep.Stats.Calls, "API call"), rep.Stats.Errors)
 }
 
 func incidentFrom(s string) string {

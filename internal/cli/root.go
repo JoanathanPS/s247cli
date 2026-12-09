@@ -112,7 +112,8 @@ func newRoot(deps *Deps) (*cobra.Command, *app) {
 		Use:   "s247cli",
 		Short: "Site24x7 from the command line, for AI agents and people",
 		Long: `s247cli reads Site24x7 monitoring data: current status, monitors, reports,
-dashboards and logs. It is read-only.
+dashboards and logs. It reads by default; the write commands (maintenance,
+automations, apply) dry-run first and change Site24x7 only with --yes.
 
 Output: compact JSON on stdout when piped or run by an AI agent, a table in an
 interactive terminal. Force a format with -o json|yaml|table. JSON is indented
@@ -120,7 +121,8 @@ on a terminal (unless an agent is detected); --pretty forces indentation.
 Success is one JSON document: {"data":...,"meta":{...}}.
 Errors go to stderr as {"error":{"code","message","hint"}}.
 
-Exit codes: 0 ok, 1 API error, 2 usage, 3 auth, 4 not found, 5 rate limited.
+Exit codes: 0 ok, 1 API error, 2 usage, 3 auth, 4 not found, 5 rate limited,
+6 needs confirmation (a write ran as a dry run; nothing was sent).
 
 Start with:  s247cli auth login
 Agents: run "s247cli schema" for every command, flag and output shape.`,

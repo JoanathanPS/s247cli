@@ -28,7 +28,7 @@ Tokens are stored in the OS keyring (Windows Credential Manager, macOS
 Keychain, Linux Secret Service), or in <config dir>/s247cli/credentials.json
 (mode 0600) when no keyring exists. Set S247_TOKEN_STORE=file to force the file.
 
-Scopes requested (read-only): ` + strings.Join(auth.DefaultScopes, ", ") + `
+Scopes requested (read): ` + strings.Join(auth.DefaultScopes, ", ") + `
 
 Environment:
   S247_CLIENT_ID       OAuth client ID (overrides config and the built-in default)
@@ -135,7 +135,7 @@ On success prints {"data":{"logged_in":true,...}} to stdout.`,
 	f.StringVar(&clientID, "client-id", "", "OAuth client ID (env S247_CLIENT_ID); overrides the client file")
 	f.StringVar(&clientFile, "client-file", "", "JSON file with client_id and client_secret (env S247_CLIENT_FILE; default "+auth.ClientFileName+" in the config folder)")
 	f.IntVar(&port, "port", 0, "loopback callback port (default 8765, env S247_CALLBACK_PORT)")
-	f.StringVar(&scopes, "scopes", "", "comma-separated scopes (default: read-only Site24x7 scopes)")
+	f.StringVar(&scopes, "scopes", "", "comma-separated scopes (default: the read Site24x7 scopes)")
 	f.DurationVar(&timeout, "timeout", 5*time.Minute, "how long to wait for the browser login")
 	f.BoolVar(&write, "write", false, "log in for the write commands: write scopes only, stored apart from the read login")
 	return apiDoc(cmd, "", "", `{"data":{"logged_in","login","profile","dc","api_base","flow","token_store","expires_at","expires_in_sec","expired","has_refresh_token","scopes"}}; device flow prints {"event":"device_code","url","user_code"} on stderr`)
