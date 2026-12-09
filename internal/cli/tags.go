@@ -48,9 +48,10 @@ out; --full returns the API's records unchanged.
   s247cli tags list --type aws`,
 		Noun: "tags", Path: "/tags",
 		Scope: scopeAdmin, Endpoints: []string{"GET /tags"},
-		Shape: `{"data":[` + tagShape + `],"meta":{"count","truncated"}}; --full: the API records`,
-		Cols:  site24x7.TagColumns,
-		Conv:  site24x7.TagFrom,
+		Shape:    `{"data":[` + tagShape + `],"meta":{"count","truncated"}}; --full: the API records`,
+		Cols:     site24x7.TagColumns,
+		FullCols: []string{"tag_id", "tag_name", "tag_value", "tag_type"},
+		Conv:     site24x7.TagFrom,
 		Query: func() (url.Values, error) {
 			switch strings.ToLower(ttype) {
 			case "", "user", "aws":

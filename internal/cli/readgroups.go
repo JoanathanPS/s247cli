@@ -7,5 +7,6 @@ import "github.com/spf13/cobra"
 func readGroupCmds(a *app) []*cobra.Command {
 	return []*cobra.Command{
 		newTagsCmd(a),
+		newMonitorProfilesCmd(a),
 	}
 }

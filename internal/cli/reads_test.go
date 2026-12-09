@@ -189,5 +189,8 @@ const (
 func t8Runs() [][]string {
 	return [][]string{
 		{"tags", "list"}, {"tags", "get", "113770000041271035"}, {"tags", "monitors", "113770000041271035"},
+		{"monitor-profiles", "threshold", "list"}, {"monitor-profiles", "threshold", "get", "113770000041195208"},
+		{"monitor-profiles", "notification", "list"}, {"monitor-profiles", "notification", "get", "113770000041409003"},
+		{"monitor-profiles", "location", "list"}, {"monitor-profiles", "location", "get", "726000000002465"},
 	}
 }

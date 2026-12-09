@@ -37,10 +37,14 @@ tags:
       description: IT automation
     - name: location
       description: Monitoring location
+    - name: location_profile
+      description: Location profile
     - name: monitor
       description: Monitor
     - name: monitor_group
       description: Monitor group
+    - name: notification_profile
+      description: Notification profile
     - name: operations_dashboard
       description: Operations dashboard
     - name: outage
@@ -55,6 +59,8 @@ tags:
       description: Status count
     - name: tag
       description: Tag
+    - name: threshold_profile
+      description: Threshold profile
 paths:
     /applog/search/{start}/{end}/1-{limit}/{order}:
         get:
@@ -365,6 +371,99 @@ paths:
                 confirm: --yes
                 reversible: "yes"
                 undo: automations update with the values from the plan's before
+    /location_profiles:
+        get:
+            operationId: location_profiles_list
+            summary: Location profile (monitor-profiles location list)
+            description: |-
+                A named set of locations assigned to a monitor (location_profile_id). Reports list the profile with its locations under location_profiles.
+
+                s247cli command: `monitor-profiles location list`. Mapping: map.location_profiles_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - location_profile
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitor-profiles location list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.location_profiles_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /location_profiles/{id}:
+        get:
+            operationId: location_profile_get
+            summary: Location profile (monitor-profiles location get)
+            description: |-
+                A named set of locations assigned to a monitor (location_profile_id). Reports list the profile with its locations under location_profiles.
+
+                s247cli command: `monitor-profiles location get`. Mapping: map.location_profile_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - location_profile
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitor-profiles location get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.location_profile_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /location_template:
         get:
             operationId: location_template
@@ -841,6 +940,99 @@ paths:
             x-s247cli-mappings:
                 - map.status_count
             x-s247cli-certification: draft
+    /notification_profiles:
+        get:
+            operationId: notification_profiles_list
+            summary: Notification profile (monitor-profiles notification list)
+            description: |-
+                Settings that decide how and when alerts are sent for a monitor (notification_profile_id).
+
+                s247cli command: `monitor-profiles notification list`. Mapping: map.notification_profiles_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - notification_profile
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitor-profiles notification list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.notification_profiles_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /notification_profiles/{id}:
+        get:
+            operationId: notification_profile_get
+            summary: Notification profile (monitor-profiles notification get)
+            description: |-
+                Settings that decide how and when alerts are sent for a monitor (notification_profile_id).
+
+                s247cli command: `monitor-profiles notification get`. Mapping: map.notification_profile_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - notification_profile
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitor-profiles notification get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.notification_profile_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /reports/alarm:
         get:
             operationId: alarms
@@ -1262,6 +1454,99 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.tag_monitors
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /threshold_profiles:
+        get:
+            operationId: threshold_profiles_list
+            summary: Threshold profile (monitor-profiles threshold list)
+            description: |-
+                Rules that decide when a poll result counts as trouble or down, assigned to a monitor (threshold_profile_id). Reports show its down_condition.
+
+                s247cli command: `monitor-profiles threshold list`. Mapping: map.threshold_profiles_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - threshold_profile
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.1
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitor-profiles threshold list
+            x-s247cli-api-version: "2.1"
+            x-s247cli-mappings:
+                - map.threshold_profiles_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /threshold_profiles/{id}:
+        get:
+            operationId: threshold_profile_get
+            summary: Threshold profile (monitor-profiles threshold get)
+            description: |-
+                Rules that decide when a poll result counts as trouble or down, assigned to a monitor (threshold_profile_id). Reports show its down_condition.
+
+                s247cli command: `monitor-profiles threshold get`. Mapping: map.threshold_profile_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - threshold_profile
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.1
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitor-profiles threshold get
+            x-s247cli-api-version: "2.1"
+            x-s247cli-mappings:
+                - map.threshold_profile_get
             x-s247cli-flags:
                 - not_recorded
             x-s247cli-certification: draft

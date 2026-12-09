@@ -1625,6 +1625,553 @@ datasets:
                 - api.reports.alarms
                 - fx.rec.report_alarm_monitor
             scope: Site24x7.Reports.Read
+    - name: threshold_profiles_list
+      source: GET /threshold_profiles
+      description: Rules that decide when a poll result counts as trouble or down, assigned to a monitor (threshold_profile_id). Reports show its down_condition.
+      ai_context:
+        instructions: 's247cli command: monitor-profiles threshold list'
+      fields:
+        - name: profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: threshold_profile
+        - name: profile_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].profile_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].type
+          dimension:
+            is_time: false
+          description: monitor type the profile is for
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: profile_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].profile_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: profile_type
+                term: threshold_profile_type_code
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.1"
+            certification:
+                status: draft
+            command: monitor-profiles threshold list
+            concept: threshold_profile
+            fixture: docs/threshold_profiles.json
+            flags:
+                - not_recorded
+            id: map.threshold_profiles_list
+            kind: read
+            lineage:
+                - api.threshold_profiles
+                - fx.docs.threshold_profiles
+                - code.t8
+            scope: Site24x7.Admin.Read
+    - name: threshold_profile_get
+      source: GET /threshold_profiles/{id}
+      description: Rules that decide when a poll result counts as trouble or down, assigned to a monitor (threshold_profile_id). Reports show its down_condition.
+      ai_context:
+        instructions: 's247cli command: monitor-profiles threshold get'
+      fields:
+        - name: profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: threshold_profile
+        - name: profile_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: profile_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: profile_type
+                term: threshold_profile_type_code
+        - name: response_time_threshold_primary_severity
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.response_time_threshold.primary[].severity
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: thresholds.severity
+                term: threshold_severity_code
+        - name: response_time_threshold_primary_comparison_operator
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.response_time_threshold.primary[].comparison_operator
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: thresholds.operator
+                term: comparison_operator_code
+        - name: response_time_threshold_primary_value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.response_time_threshold.primary[].value
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: thresholds.value
+                term: threshold_rule
+        - name: response_time_threshold_primary_strategy
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.response_time_threshold.primary[].strategy
+          dimension:
+            is_time: false
+          description: Threshold Strategy Constants, e.g. 1 poll count, 3 time range
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: thresholds.strategy
+        - name: response_time_threshold_primary_polls_check
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.response_time_threshold.primary[].polls_check
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: thresholds.polls
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.1"
+            certification:
+                status: draft
+            command: monitor-profiles threshold get
+            concept: threshold_profile
+            fixture: docs/threshold_profile.json
+            flags:
+                - not_recorded
+            id: map.threshold_profile_get
+            kind: read
+            lineage:
+                - api.threshold_profile_get
+                - fx.docs.threshold_profile
+                - code.t8
+            scope: Site24x7.Admin.Read
+    - name: notification_profiles_list
+      source: GET /notification_profiles
+      description: Settings that decide how and when alerts are sent for a monitor (notification_profile_id).
+      ai_context:
+        instructions: 's247cli command: monitor-profiles notification list'
+      fields:
+        - name: profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: notification_profile
+        - name: profile_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].profile_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: rca_needed
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].rca_needed
+          dimension:
+            is_time: false
+          datatype: Boolean
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: rca_needed
+        - name: suppress_automation
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].suppress_automation
+          dimension:
+            is_time: false
+          datatype: Boolean
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: suppress_automation
+        - name: notify_after_executing_actions
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].notify_after_executing_actions
+          dimension:
+            is_time: false
+          datatype: Boolean
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: notify_after_actions
+        - name: template_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].template_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: template_id
+        - name: alert_configuration_notification_medium
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].alert_configuration[].notification_medium[]
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: alert_mediums
+                term: alert_medium_code
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: monitor-profiles notification list
+            concept: notification_profile
+            fixture: docs/notification_profiles.json
+            flags:
+                - not_recorded
+            id: map.notification_profiles_list
+            kind: read
+            lineage:
+                - api.notification_profiles
+                - fx.docs.notification_profiles
+                - code.t8
+            scope: Site24x7.Admin.Read
+    - name: notification_profile_get
+      source: GET /notification_profiles/{id}
+      description: Settings that decide how and when alerts are sent for a monitor (notification_profile_id).
+      ai_context:
+        instructions: 's247cli command: monitor-profiles notification get'
+      fields:
+        - name: profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: notification_profile
+        - name: profile_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: alert_configuration_notification_medium
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.alert_configuration[].notification_medium[]
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: alert_mediums
+                term: alert_medium_code
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: monitor-profiles notification get
+            concept: notification_profile
+            fixture: docs/notification_profile.json
+            flags:
+                - not_recorded
+            id: map.notification_profile_get
+            kind: read
+            lineage:
+                - api.notification_profile_get
+                - fx.docs.notification_profile
+                - code.t8
+            scope: Site24x7.Admin.Read
+    - name: location_profiles_list
+      source: GET /location_profiles
+      description: A named set of locations assigned to a monitor (location_profile_id). Reports list the profile with its locations under location_profiles.
+      ai_context:
+        instructions: 's247cli command: monitor-profiles location list'
+      fields:
+        - name: profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: location_profile
+        - name: profile_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].profile_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: primary_location
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].primary_location
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: primary_location
+                term: location
+        - name: secondary_locations
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].secondary_locations[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: secondary_locations
+                term: location
+        - name: restrict_alt_loc
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].restrict_alt_loc
+          dimension:
+            is_time: false
+          datatype: Boolean
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: restrict_alt_loc
+        - name: secondary_check_frequency
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].secondary_check_frequency
+          dimension:
+            is_time: false
+          description: unit not documented; the sample value looks like milliseconds
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: secondary_check_frequency
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: monitor-profiles location list
+            concept: location_profile
+            fixture: docs/location_profiles.json
+            flags:
+                - not_recorded
+            id: map.location_profiles_list
+            kind: read
+            lineage:
+                - api.location_profiles
+                - fx.docs.location_profiles
+                - code.t8
+            scope: Site24x7.Admin.Read
+    - name: location_profile_get
+      source: GET /location_profiles/{id}
+      description: A named set of locations assigned to a monitor (location_profile_id). Reports list the profile with its locations under location_profiles.
+      ai_context:
+        instructions: 's247cli command: monitor-profiles location get'
+      fields:
+        - name: profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: location_profile
+        - name: profile_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: primary_location
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.primary_location
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: primary_location
+                term: location
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: monitor-profiles location get
+            concept: location_profile
+            fixture: docs/location_profile.json
+            flags:
+                - not_recorded
+            id: map.location_profile_get
+            kind: read
+            lineage:
+                - api.location_profile_get
+                - fx.docs.location_profile
+                - code.t8
+            scope: Site24x7.Admin.Read
     - name: availability
       source: GET /reports/availability_summary/{id}
       description: Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
@@ -3832,11 +4379,11 @@ nonportable_extensions:
                 - root cause guess
             - certification:
                 status: draft
-              definition: How a threshold profile compares a polled value with its limit (comparison_operator). The API reference does not list the codes.
-              flags:
-                - inferred
+              definition: How a threshold profile compares a polled value with its limit (comparison_operator). The codes are listed in the API reference under Threshold Condition Constants.
+              flags: []
               id: comparison_operator
               lineage:
+                - api.constants.threshold_condition
                 - live.investigate
                 - doc.investigate_endpoints
               name: Threshold comparison operator
@@ -4291,6 +4838,37 @@ nonportable_extensions:
                 - RCA
                 - root cause
                 - image_file
+            - certification:
+                status: draft
+              definition: 'One limit inside a threshold profile: when an attribute''s polled value is above, below or equal to a value for a number of polls (strategy), the monitor goes trouble, critical or down. Response time limits come as primary and secondary lists (for the primary and secondary location checks).'
+              flags: []
+              id: threshold_rule
+              lineage:
+                - api.threshold_profile_get
+                - fx.docs.threshold_profile
+                - code.t8
+              name: Threshold rule
+              not_to_confuse:
+                - term: threshold_profile
+                  difference: A profile is the named set of rules a monitor uses; a rule is one limit in it.
+              synonyms:
+                - threshold
+                - limit
+                - comparison_operator
+                - polls_check
+            - certification:
+                status: draft
+              definition: 'The status a monitor takes when a threshold rule is met: down (0), trouble (2) or critical (3).'
+              flags: []
+              id: threshold_severity
+              lineage:
+                - api.constants.threshold_severity
+              name: Threshold severity
+              not_to_confuse:
+                - term: monitor_status
+                  difference: Severity is part of a rule; status is the monitor's current state.
+              synonyms:
+                - severity
             - certification:
                 status: draft
               definition: The start and end time Site24x7 actually used for a report (info.start_time, info.end_time), with the period's name (info.period_name). It can differ from what the period name suggests.
@@ -5007,6 +5585,7 @@ nonportable_extensions:
               json_keys:
                 - comparison_operator
               lineage:
+                - api.constants.threshold_condition
                 - live.investigate
                 - doc.investigate_endpoints
               name: Threshold comparison operator codes
@@ -5014,18 +5593,21 @@ nonportable_extensions:
                 - code: "1"
                   name: greater_than
                   label: '>'
-                  flags:
-                    - inferred
                 - code: "2"
                   name: less_than
                   label: <
-                  flags:
-                    - inferred
                 - code: "3"
                   name: greater_or_equal
                   label: '>='
-                  flags:
-                    - inferred
+                - code: "4"
+                  name: less_or_equal
+                  label: <=
+                - code: "5"
+                  name: equal
+                  label: =
+                - code: "6"
+                  name: not_equal
+                  label: '!='
             - certification:
                 status: draft
               concept: investigate_section
@@ -5191,6 +5773,65 @@ nonportable_extensions:
                 - code: "7"
                   name: maintenance
                   label: Maintenance
+            - certification:
+                status: draft
+              concept: threshold_severity
+              id: threshold_severity_code
+              json_keys:
+                - severity
+              lineage:
+                - api.constants.threshold_severity
+                - code.t8
+              name: Threshold severity constants
+              values:
+                - code: "0"
+                  name: down
+                - code: "2"
+                  name: trouble
+                - code: "3"
+                  name: critical
+            - certification:
+                status: draft
+              concept: threshold_profile
+              id: threshold_profile_type_code
+              json_keys:
+                - profile_type
+              lineage:
+                - api.threshold_profiles
+                - code.t8
+              name: Threshold profile type constants
+              values:
+                - code: "1"
+                  name: static
+                  meaning: static threshold
+                - code: "2"
+                  name: zia_based
+                  meaning: Zia based threshold
+                - code: "3"
+                  name: time_based
+                  meaning: time-based threshold profile
+            - certification:
+                status: draft
+              concept: notification_profile
+              id: alert_medium_code
+              json_keys:
+                - notification_medium
+                - notify_medium
+              lineage:
+                - api.constants.alerting
+                - code.t8
+              name: Alerting mode constants
+              values:
+                - code: "1"
+                  name: email
+                - code: "2"
+                  name: sms
+                - code: "3"
+                  name: voice_call
+                - code: "4"
+                  name: im
+                - code: "5"
+                  name: twitter
             - certification:
                 status: draft
               concept: granularity

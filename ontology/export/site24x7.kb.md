@@ -138,15 +138,13 @@ Certification: draft.
 
 ### Threshold comparison operator (`comparison_operator`)
 
-How a threshold profile compares a polled value with its limit (comparison_operator). The API reference does not list the codes.
+How a threshold profile compares a polled value with its limit (comparison_operator). The codes are listed in the API reference under Threshold Condition Constants.
 
 Also called: comparison_operator, operator.
 
-Note: Checked 2026-12-09 against 72 live threshold profiles (read-only): 1 fits only >, 2 only <, 3 with a limit of 1 fits >=. Consistent with every live value, but inferred.
+Note: Documented codes: 1 >, 2 <, 3 >=, 4 <=, 5 =, 6 not equal. An earlier version of this entry inferred 1 to 3 from 72 live profiles; the documented table agrees and adds 4 to 6.
 
-Note: The report marks findings that rely on the operator as inferred.
-
-Flags: inferred (derived from data or code, not stated by Site24x7).
+Note: Text attributes use a different table (Text Threshold Condition Constants: equals, contains, ...) that s247cli does not decode.
 
 Certification: draft.
 
@@ -848,6 +846,28 @@ Also called: threshold_profile_id, thresholds.
 
 Certification: draft.
 
+### Threshold rule (`threshold_rule`)
+
+One limit inside a threshold profile: when an attribute's polled value is above, below or equal to a value for a number of polls (strategy), the monitor goes trouble, critical or down. Response time limits come as primary and secondary lists (for the primary and secondary location checks).
+
+Also called: threshold, limit, comparison_operator, polls_check.
+
+Not the same as threshold_profile: A profile is the named set of rules a monitor uses; a rule is one limit in it.
+
+Note: s247cli flattens a profile by walking its top-level keys: an object with comparison_operator is one rule, a list of such objects is several, and an object with primary/secondary lists is a response time style limit. Keys like down_location_threshold or website_content_modified have no operator and are not rules.
+
+Certification: draft.
+
+### Threshold severity (`threshold_severity`)
+
+The status a monitor takes when a threshold rule is met: down (0), trouble (2) or critical (3).
+
+Also called: severity.
+
+Not the same as monitor_status: Severity is part of a rule; status is the monitor's current state.
+
+Certification: draft.
+
 ### Unmanaged time (`unmanaged_time`)
 
 Time the monitor was suspended (unmanaged_duration). It is not part of monitored time and does not lower availability.
@@ -1004,6 +1024,20 @@ Certification: draft.
 
 ## Code tables
 
+### Alerting mode constants (`alert_medium_code`)
+
+Codes for the concept Notification profile. JSON keys: notification_medium, notify_medium.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | email |  |
+| 2 | sms |  |
+| 3 | voice_call |  |
+| 4 | im |  |
+| 5 | twitter |  |
+
+Certification: draft.
+
 ### API gap names (`api_gap_code`)
 
 Codes for the concept Gap. JSON keys: what.
@@ -1026,11 +1060,12 @@ Codes for the concept Threshold comparison operator. JSON keys: comparison_opera
 
 | Code | Name | Meaning |
 |---|---|---|
-| 1 | greater_than / > |  [inferred] |
-| 2 | less_than / < |  [inferred] |
-| 3 | greater_or_equal / >= |  [inferred] |
-
-Flags: inferred (derived from data or code, not stated by Site24x7).
+| 1 | greater_than / > |  |
+| 2 | less_than / < |  |
+| 3 | greater_or_equal / >= |  |
+| 4 | less_or_equal / <= |  |
+| 5 | equal / = |  |
+| 6 | not_equal / != |  |
 
 Certification: draft.
 
@@ -1221,6 +1256,30 @@ Codes for the concept Tag. JSON keys: tag_type.
 |---|---|---|
 | 1 | user | user defined tag |
 | 2 | aws | AWS system generated tag |
+
+Certification: draft.
+
+### Threshold profile type constants (`threshold_profile_type_code`)
+
+Codes for the concept Threshold profile. JSON keys: profile_type.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | static | static threshold |
+| 2 | zia_based | Zia based threshold |
+| 3 | time_based | time-based threshold profile |
+
+Certification: draft.
+
+### Threshold severity constants (`threshold_severity_code`)
+
+Codes for the concept Threshold severity. JSON keys: severity.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 0 | down |  |
+| 2 | trouble |  |
+| 3 | critical |  |
 
 Certification: draft.
 
@@ -1547,16 +1606,22 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /dashboard_views` | 2.0 | Site24x7.Reports.Read | `dashboards list` | Operations dashboard |
 | read | `GET /monitor_groups/{id}` | 2.1 | Site24x7.Admin.Read | `monitors groups get` | Monitor group |
 | read | `GET /monitor_groups` | 2.1 | Site24x7.Admin.Read | `monitors groups list` | Monitor group |
+| read | `GET /location_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles location get` | Location profile |
+| read | `GET /location_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles location list` | Location profile |
 | read | `GET /location_template` | 2.0 | Site24x7.Reports.Read | `logs monitor` | Monitoring location |
 | read | `GET /reports/log_reports/{id}` | 2.0 | Site24x7.Reports.Read | `logs monitor` | Poll |
 | read | `GET /monitors/{id}` | 2.1 | Site24x7.Admin.Read | `monitors get` | Monitor |
 | read | `GET /monitors` | 2.0 | Site24x7.Admin.Read | `monitors list` | Monitor |
+| read | `GET /notification_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification get` | Notification profile |
+| read | `GET /notification_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification list` | Notification profile |
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
 | read | `GET /monitors/status/count` | 2.0 | Site24x7.Reports.Read | `status` | Status count |
 | read | `GET /tags/{id}` | 2.0 | Site24x7.Admin.Read | `tags get` | Tag |
 | read | `GET /tags/{id}/monitors` | 2.0 | Site24x7.Admin.Read | `tags monitors` | Tag |
 | read | `GET /tags` | 2.0 | Site24x7.Admin.Read | `tags list` | Tag |
+| read | `GET /threshold_profiles/{id}` | 2.1 | Site24x7.Admin.Read | `monitor-profiles threshold get` | Threshold profile |
+| read | `GET /threshold_profiles` | 2.1 | Site24x7.Admin.Read | `monitor-profiles threshold list` | Threshold profile |
 | write | `POST /it_automation` | 2.0 | Site24x7.Operations.Create | `automations create` | IT automation |
 | write | `PUT /monitors/{monitor_id}` | 2.1 | Site24x7.Admin.Update | `automations map` | IT automation |
 | write | `PUT /it_automation/{action_id}` | 2.0 | Site24x7.Operations.Update | `automations update` | IT automation |

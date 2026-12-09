@@ -128,13 +128,13 @@ concepts:
     name: Threshold comparison operator
     definition: >-
       How a threshold profile compares a polled value with its limit
-      (comparison_operator). The API reference does not list the codes.
+      (comparison_operator). The codes are listed in the API reference under
+      Threshold Condition Constants.
     synonyms: [comparison_operator, operator]
     notes:
-      - "Checked 2026-12-09 against 72 live threshold profiles (read-only): 1 fits only >, 2 only <, 3 with a limit of 1 fits >=. Consistent with every live value, but inferred."
-      - "The report marks findings that rely on the operator as inferred."
-    flags: [inferred]
-    lineage: [live.investigate, doc.investigate_endpoints]
+      - "Documented codes: 1 >, 2 <, 3 >=, 4 <=, 5 =, 6 not equal. An earlier version of this entry inferred 1 to 3 from 72 live profiles; the documented table agrees and adds 4 to 6."
+      - "Text attributes use a different table (Text Threshold Condition Constants: equals, contains, ...) that s247cli does not decode."
+    lineage: [api.constants.threshold_condition, live.investigate, doc.investigate_endpoints]
     certification: {status: draft}
 
 enums:
@@ -143,11 +143,13 @@ enums:
     concept: comparison_operator
     json_keys: [comparison_operator]
     values:
-      - {code: "1", name: greater_than, label: ">", flags: [inferred]}
-      - {code: "2", name: less_than, label: "<", flags: [inferred]}
-      - {code: "3", name: greater_or_equal, label: ">=", flags: [inferred]}
-    lineage: [live.investigate, doc.investigate_endpoints]
-    flags: [inferred]
+      - {code: "1", name: greater_than, label: ">"}
+      - {code: "2", name: less_than, label: "<"}
+      - {code: "3", name: greater_or_equal, label: ">="}
+      - {code: "4", name: less_or_equal, label: "<="}
+      - {code: "5", name: equal, label: "="}
+      - {code: "6", name: not_equal, label: "!="}
+    lineage: [api.constants.threshold_condition, live.investigate, doc.investigate_endpoints]
     certification: {status: draft}
 
   - id: investigate_section_code

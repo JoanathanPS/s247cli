@@ -254,6 +254,31 @@ func TestEnumsMatchCode(t *testing.T) {
 			t.Errorf("dc %s: accounts host %s missing from ontology", d.Code, d.AccountsURL)
 		}
 	}
+	for _, v := range enum("tag_type_code").Values {
+		if got := site24x7.TagTypeName(atoi(v.Code)); got != v.Name {
+			t.Errorf("tag type %s: ontology %q, code %q", v.Code, v.Name, got)
+		}
+	}
+	for _, v := range enum("threshold_severity_code").Values {
+		if got := site24x7.ThresholdSeverityName(atoi(v.Code)); got != v.Name {
+			t.Errorf("threshold severity %s: ontology %q, code %q", v.Code, v.Name, got)
+		}
+	}
+	for _, v := range enum("comparison_operator_code").Values {
+		if got := site24x7.ThresholdOperatorSymbol(atoi(v.Code)); got != v.Label {
+			t.Errorf("comparison operator %s: ontology %q, code %q", v.Code, v.Label, got)
+		}
+	}
+	for _, v := range enum("threshold_profile_type_code").Values {
+		if got := site24x7.ThresholdProfileTypeName(atoi(v.Code)); got != v.Name {
+			t.Errorf("threshold profile type %s: ontology %q, code %q", v.Code, v.Name, got)
+		}
+	}
+	for _, v := range enum("alert_medium_code").Values {
+		if got := site24x7.AlertMediumName(atoi(v.Code)); got != v.Name {
+			t.Errorf("alert medium %s: ontology %q, code %q", v.Code, v.Name, got)
+		}
+	}
 	exits := map[string]bool{}
 	for _, v := range enum("exit_code").Values {
 		exits[v.Code] = true

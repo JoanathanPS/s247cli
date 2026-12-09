@@ -1,0 +1,177 @@
+domain: profiles
+description: Threshold, notification and location profiles that monitors point to (monitor-profiles commands).
+
+concepts:
+  - id: threshold_rule
+    name: Threshold rule
+    definition: >-
+      One limit inside a threshold profile: when an attribute's polled value
+      is above, below or equal to a value for a number of polls (strategy),
+      the monitor goes trouble, critical or down. Response time limits come
+      as primary and secondary lists (for the primary and secondary location
+      checks).
+    synonyms: [threshold, limit, comparison_operator, polls_check]
+    not_to_confuse:
+      - {term: threshold_profile, difference: "A profile is the named set of rules a monitor uses; a rule is one limit in it."}
+    notes:
+      - "s247cli flattens a profile by walking its top-level keys: an object with comparison_operator is one rule, a list of such objects is several, and an object with primary/secondary lists is a response time style limit. Keys like down_location_threshold or website_content_modified have no operator and are not rules."
+    lineage: [api.threshold_profile_get, fx.docs.threshold_profile, code.t8]
+    certification: {status: draft}
+
+  - id: threshold_severity
+    name: Threshold severity
+    definition: >-
+      The status a monitor takes when a threshold rule is met: down (0),
+      trouble (2) or critical (3).
+    synonyms: [severity]
+    not_to_confuse:
+      - {term: monitor_status, difference: "Severity is part of a rule; status is the monitor's current state."}
+    lineage: [api.constants.threshold_severity]
+    certification: {status: draft}
+
+enums:
+  - id: threshold_severity_code
+    name: Threshold severity constants
+    concept: threshold_severity
+    json_keys: [severity]
+    values:
+      - {code: "0", name: down}
+      - {code: "2", name: trouble}
+      - {code: "3", name: critical}
+    lineage: [api.constants.threshold_severity, code.t8]
+    certification: {status: draft}
+
+  - id: threshold_profile_type_code
+    name: Threshold profile type constants
+    concept: threshold_profile
+    json_keys: [profile_type]
+    values:
+      - {code: "1", name: static, meaning: "static threshold"}
+      - {code: "2", name: zia_based, meaning: "Zia based threshold"}
+      - {code: "3", name: time_based, meaning: "time-based threshold profile"}
+    lineage: [api.threshold_profiles, code.t8]
+    certification: {status: draft}
+
+  - id: alert_medium_code
+    name: Alerting mode constants
+    concept: notification_profile
+    json_keys: [notification_medium, notify_medium]
+    values:
+      - {code: "1", name: email}
+      - {code: "2", name: sms}
+      - {code: "3", name: voice_call}
+      - {code: "4", name: im}
+      - {code: "5", name: twitter}
+    lineage: [api.constants.alerting, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.threshold_profiles_list
+    kind: read
+    concept: threshold_profile
+    endpoint: GET /threshold_profiles
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    command: monitor-profiles threshold list
+    fixture: docs/threshold_profiles.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].profile_id", term: threshold_profile, type: String, cli: id}
+      - {path: "data[].profile_name", type: String, cli: name}
+      - {path: "data[].type", type: String, cli: type, meaning: "monitor type the profile is for"}
+      - {path: "data[].profile_type", term: threshold_profile_type_code, type: Integer, cli: profile_type}
+    lineage: [api.threshold_profiles, fx.docs.threshold_profiles, code.t8]
+    certification: {status: draft}
+
+  - id: map.threshold_profile_get
+    kind: read
+    concept: threshold_profile
+    endpoint: GET /threshold_profiles/{id}
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    command: monitor-profiles threshold get
+    fixture: docs/threshold_profile.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.profile_id, term: threshold_profile, type: String, cli: id}
+      - {path: data.profile_name, type: String, cli: name}
+      - {path: data.type, type: String, cli: type}
+      - {path: data.profile_type, term: threshold_profile_type_code, type: Integer, cli: profile_type}
+      - {path: "data.response_time_threshold.primary[].severity", term: threshold_severity_code, type: Integer, cli: thresholds.severity}
+      - {path: "data.response_time_threshold.primary[].comparison_operator", term: comparison_operator_code, type: Integer, cli: thresholds.operator}
+      - {path: "data.response_time_threshold.primary[].value", term: threshold_rule, type: Number, cli: thresholds.value}
+      - {path: "data.response_time_threshold.primary[].strategy", type: Integer, cli: thresholds.strategy, meaning: "Threshold Strategy Constants, e.g. 1 poll count, 3 time range"}
+      - {path: "data.response_time_threshold.primary[].polls_check", type: Integer, cli: thresholds.polls}
+    lineage: [api.threshold_profile_get, fx.docs.threshold_profile, code.t8]
+    certification: {status: draft}
+
+  - id: map.notification_profiles_list
+    kind: read
+    concept: notification_profile
+    endpoint: GET /notification_profiles
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: monitor-profiles notification list
+    fixture: docs/notification_profiles.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].profile_id", term: notification_profile, type: String, cli: id}
+      - {path: "data[].profile_name", type: String, cli: name}
+      - {path: "data[].rca_needed", type: Boolean, cli: rca_needed}
+      - {path: "data[].suppress_automation", type: Boolean, cli: suppress_automation}
+      - {path: "data[].notify_after_executing_actions", type: Boolean, cli: notify_after_actions}
+      - {path: "data[].template_id", type: String, cli: template_id}
+      - {path: "data[].alert_configuration[].notification_medium[]", term: alert_medium_code, type: Integer, cli: alert_mediums}
+    lineage: [api.notification_profiles, fx.docs.notification_profiles, code.t8]
+    certification: {status: draft}
+
+  - id: map.notification_profile_get
+    kind: read
+    concept: notification_profile
+    endpoint: GET /notification_profiles/{id}
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: monitor-profiles notification get
+    fixture: docs/notification_profile.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.profile_id, term: notification_profile, type: String, cli: id}
+      - {path: data.profile_name, type: String, cli: name}
+      - {path: "data.alert_configuration[].notification_medium[]", term: alert_medium_code, type: Integer, cli: alert_mediums}
+    lineage: [api.notification_profile_get, fx.docs.notification_profile, code.t8]
+    certification: {status: draft}
+
+  - id: map.location_profiles_list
+    kind: read
+    concept: location_profile
+    endpoint: GET /location_profiles
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: monitor-profiles location list
+    fixture: docs/location_profiles.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].profile_id", term: location_profile, type: String, cli: id}
+      - {path: "data[].profile_name", type: String, cli: name}
+      - {path: "data[].primary_location", term: location, type: String, cli: primary_location}
+      - {path: "data[].secondary_locations[]", term: location, type: String, cli: secondary_locations}
+      - {path: "data[].restrict_alt_loc", type: Boolean, cli: restrict_alt_loc}
+      - {path: "data[].secondary_check_frequency", type: String, cli: secondary_check_frequency, meaning: "unit not documented; the sample value looks like milliseconds"}
+    lineage: [api.location_profiles, fx.docs.location_profiles, code.t8]
+    certification: {status: draft}
+
+  - id: map.location_profile_get
+    kind: read
+    concept: location_profile
+    endpoint: GET /location_profiles/{id}
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: monitor-profiles location get
+    fixture: docs/location_profile.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.profile_id, term: location_profile, type: String, cli: id}
+      - {path: data.profile_name, type: String, cli: name}
+      - {path: data.primary_location, term: location, type: String, cli: primary_location}
+    lineage: [api.location_profile_get, fx.docs.location_profile, code.t8]
+    certification: {status: draft}

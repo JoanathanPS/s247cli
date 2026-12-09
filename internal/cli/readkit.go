@@ -131,6 +131,7 @@ type listCmd[T any] struct {
 	Cols                      []string
 	FullCols                  []string // table columns for --full (default: Cols)
 	Conv                      func(rec map[string]any) T
+	Prepare                   func(ctx context.Context) // runs after the fetch, before Conv (extra lookups)
 	Keep                      func(T) bool
 	Flags                     func(cmd *cobra.Command)
 	Redact                    bool // --full runs site24x7.Redact over every record
@@ -167,6 +168,9 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 			recs, err := decodeRecords(raw, l.Key)
 			if err != nil {
 				return err
+			}
+			if l.Prepare != nil {
+				l.Prepare(cmd.Context())
 			}
 			var compact []T
 			fulls := []map[string]any{}
@@ -210,6 +214,7 @@ type getCmd[T any] struct {
 	Note                      string
 	Cols                      []string
 	Conv                      func(rec map[string]any) T
+	Prepare                   func(ctx context.Context) // runs after the fetch, before Conv
 	Redact                    bool
 }
 
@@ -236,6 +241,9 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 			rec, err := decodeRecord(raw)
 			if err != nil {
 				return err
+			}
+			if g.Prepare != nil {
+				g.Prepare(cmd.Context())
 			}
 			r := a.renderer(cmd)
 			if full {

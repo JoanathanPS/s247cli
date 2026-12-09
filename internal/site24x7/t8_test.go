@@ -1,0 +1,83 @@
+package site24x7
+
+import (
+	"encoding/json"
+	"reflect"
+	"testing"
+)
+
+func rec(t *testing.T, s string) record {
+	t.Helper()
+	var r record
+	if err := json.Unmarshal([]byte(s), &r); err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func TestThresholdRulesFlatten(t *testing.T) {
+	r := rec(t, `{
+	  "profile_id":"1","profile_name":"p","type":"URL","profile_type":1,
+	  "down_location_threshold":3,
+	  "website_content_modified":{"severity":2,"value":false},
+	  "website_content_changes":[{"severity":2,"comparison_operator":1,"value":20,"strategy":1,"polls_check":1}],
+	  "response_time_threshold":{"primary":[{"severity":3,"comparison_operator":3,"value":3000,"strategy":3,"polls_check":5}],
+	                             "secondary":[{"severity":2,"comparison_operator":4,"value":2000,"strategy":1,"polls_check":2}]},
+	  "cpu_utilization":{"trouble":80,"critical":95,"comparison_operator":1,"polls_check":3},
+	  "disk":{"severity":0,"comparison_operator":2,"value":1,"strategy":12}
+	}`)
+	rules := ThresholdRules(r)
+	if len(rules) != 6 {
+		t.Fatalf("want 6 rules, got %d: %+v", len(rules), rules)
+	}
+	want := map[string]ThresholdRule{
+		"cpu_utilization/trouble":           {Attribute: "cpu_utilization", Severity: "trouble", Operator: ">", Value: 80.0, Polls: 3},
+		"response_time_threshold/secondary": {Attribute: "response_time_threshold", Scope: "secondary", Severity: "trouble", Operator: "<=", Value: 2000.0, Strategy: "poll_count", Polls: 2},
+		"disk/down":                         {Attribute: "disk", Severity: "down", Operator: "<", Value: 1.0, Strategy: "p95_time"},
+	}
+	got := map[string]ThresholdRule{}
+	for _, x := range rules {
+		k := x.Attribute + "/" + x.Severity
+		if x.Scope == "secondary" {
+			k = x.Attribute + "/secondary"
+		}
+		got[k] = x
+	}
+	for k, w := range want {
+		if !reflect.DeepEqual(got[k], w) {
+			t.Errorf("%s: got %+v want %+v", k, got[k], w)
+		}
+	}
+	p := ThresholdProfileFrom(r)
+	if p.AttributeCount != 4 || p.Thresholds != nil || p.ProfileType != "static" {
+		t.Errorf("list form %+v", p)
+	}
+	if d := ThresholdProfileDetailFrom(r); len(d.Thresholds) != 6 {
+		t.Errorf("detail form %+v", d)
+	}
+}
+
+func TestCodeNames(t *testing.T) {
+	for code, want := range map[int]string{1: ">", 2: "<", 3: ">=", 4: "<=", 5: "=", 6: "!=", 9: "9"} {
+		if got := ThresholdOperatorSymbol(code); got != want {
+			t.Errorf("operator %d: %q", code, got)
+		}
+	}
+	if ThresholdSeverityName(0) != "down" || ThresholdSeverityName(2) != "trouble" || ThresholdSeverityName(3) != "critical" {
+		t.Error("severity names")
+	}
+	if TagTypeName(1) != "user" || TagTypeName(2) != "aws" || TagTypeName(7) != "unknown" {
+		t.Error("tag types")
+	}
+}
+
+func TestNotificationMediumsAreSortedUnion(t *testing.T) {
+	r := rec(t, `{"profile_id":"1","profile_name":"n","alert_configuration":[{"notification_medium":[4,1]},{"notification_medium":[1,2]}]}`)
+	got := NotificationProfileFrom(r).AlertMediums
+	if !reflect.DeepEqual(got, []string{"email", "sms", "im"}) {
+		t.Errorf("mediums %v", got)
+	}
+	if m := NotificationProfileFrom(rec(t, `{"profile_id":"2"}`)).AlertMediums; m == nil || len(m) != 0 {
+		t.Errorf("no config should give an empty list, got %v", m)
+	}
+}
