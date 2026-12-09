@@ -13,6 +13,7 @@ const (
 	ExitAuth     = 3 // not logged in, token expired/revoked, missing scope
 	ExitNotFound = 4 // resource does not exist
 	ExitRetry    = 5 // rate limited or temporary server failure
+	ExitConfirm  = 6 // write command ran as a dry run (or its plan changed); nothing was sent
 )
 
 // Error is a typed CLI error rendered as {"error":{...}} on stderr.

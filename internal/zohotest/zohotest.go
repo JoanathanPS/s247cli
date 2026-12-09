@@ -29,8 +29,9 @@ type Server struct {
 
 	mu        sync.Mutex
 	codes     map[string]pending // auth code -> pending grant
-	refresh   map[string]bool    // valid refresh tokens
-	access    map[string]bool    // valid access tokens
+	refresh   map[string]string  // valid refresh tokens -> granted scope
+	access    map[string]string  // valid access tokens -> granted scope
+	devScope  string             // scope asked for by the last device_code request
 	seq       int
 	Calls     map[string]int // endpoint -> count
 	Revoked   []string
@@ -43,8 +44,8 @@ type pending struct {
 
 // New starts a fake server.
 func New(clientID string) *Server {
-	s := &Server{ClientID: clientID, codes: map[string]pending{}, refresh: map[string]bool{},
-		access: map[string]bool{}, Calls: map[string]int{}, LastForms: map[string]url.Values{}}
+	s := &Server{ClientID: clientID, codes: map[string]pending{}, refresh: map[string]string{},
+		access: map[string]string{}, Calls: map[string]int{}, LastForms: map[string]url.Values{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/oauth/v2/auth", s.authorize)
 	mux.HandleFunc("/oauth/v2/token", s.token)
@@ -59,6 +60,15 @@ func New(clientID string) *Server {
 func (s *Server) ValidAccess(tok string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	_, ok := s.access[tok]
+	return ok
+}
+
+// Scope returns the scope string a live access token was granted ("" if the
+// token is unknown). Tests use it to tell read tokens from write tokens.
+func (s *Server) Scope(tok string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.access[tok]
 }
 
@@ -66,7 +76,7 @@ func (s *Server) ValidAccess(tok string) bool {
 func (s *Server) ExpireAll() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.access = map[string]bool{}
+	s.access = map[string]string{}
 }
 
 func (s *Server) count(name string, f url.Values) {
@@ -127,11 +137,11 @@ func (s *Server) issue(scope string, withRefresh bool) map[string]any {
 	defer s.mu.Unlock()
 	s.seq++
 	at := fmt.Sprintf("access-%d", s.seq)
-	s.access[at] = true
+	s.access[at] = scope
 	out := map[string]any{"access_token": at, "api_domain": "https://www.zohoapis.com", "token_type": "Bearer", "expires_in": 3600, "scope": scope}
 	if withRefresh {
 		rt := fmt.Sprintf("refresh-%d", s.seq)
-		s.refresh[rt] = true
+		s.refresh[rt] = scope
 		out["refresh_token"] = rt
 	}
 	return out
@@ -169,13 +179,16 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, s.issue(p.scope, true))
 	case "refresh_token":
 		s.mu.Lock()
-		ok := s.refresh[f.Get("refresh_token")]
+		scope, ok := s.refresh[f.Get("refresh_token")]
 		s.mu.Unlock()
 		if !ok {
 			oauthErr(w, "invalid_code")
 			return
 		}
-		writeJSON(w, s.issue("", false))
+		// Zoho's refresh response carries no scope; the new token keeps the grant's.
+		out := s.issue(scope, false)
+		delete(out, "scope")
+		writeJSON(w, out)
 	default:
 		oauthErr(w, "unsupported_grant_type")
 	}
@@ -209,7 +222,7 @@ func (s *Server) revoke(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if !s.refresh[tok] {
+	if _, ok := s.refresh[tok]; !ok {
 		w.WriteHeader(http.StatusBadRequest)
 		writeJSON(w, map[string]string{"error": "invalid_token"})
 		return
@@ -226,6 +239,9 @@ func (s *Server) deviceCode(w http.ResponseWriter, r *http.Request) {
 		oauthErr(w, "invalid_client")
 		return
 	}
+	s.mu.Lock()
+	s.devScope = r.PostForm.Get("scope")
+	s.mu.Unlock()
 	writeJSON(w, map[string]any{
 		"user_code": "ABCD-1234", "device_code": "dev-1",
 		"verification_url":          s.URL + "/device",
@@ -243,6 +259,7 @@ func (s *Server) deviceToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
+	scope := s.devScope
 	step := "ok"
 	if len(s.DeviceScript) > 0 {
 		step, s.DeviceScript = s.DeviceScript[0], s.DeviceScript[1:]
@@ -250,7 +267,7 @@ func (s *Server) deviceToken(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	switch {
 	case step == "ok":
-		writeJSON(w, s.issue("Site24x7.Reports.Read", true))
+		writeJSON(w, s.issue(scope, true))
 	case strings.HasPrefix(step, "other_dc:"):
 		writeJSON(w, map[string]string{"error": "other_dc", "user_location": strings.TrimPrefix(step, "other_dc:")})
 	default:

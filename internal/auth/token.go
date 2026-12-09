@@ -36,6 +36,36 @@ var DefaultScopes = []string{
 	"Site24x7.Operations.Read",
 }
 
+// Write scopes, requested only by "auth login --write". Each write command
+// checks for the one it needs. Names from the Site24x7 API reference.
+const (
+	ScopeOperationsCreate = "Site24x7.Operations.Create"
+	ScopeOperationsUpdate = "Site24x7.Operations.Update"
+	ScopeOperationsDelete = "Site24x7.Operations.Delete"
+	ScopeAdminUpdate      = "Site24x7.Admin.Update"
+)
+
+// WriteScopes are the scopes of the separate write login.
+var WriteScopes = []string{ScopeOperationsCreate, ScopeOperationsUpdate, ScopeOperationsDelete, ScopeAdminUpdate}
+
+// writeKeySuffix marks the write token's key in the store. Profile names may
+// not contain '#', so a read profile can never load it by accident.
+const writeKeySuffix = "#write"
+
+// WriteKey is the store key of the write token for a profile.
+func WriteKey(profile string) string { return profile + writeKeySuffix }
+
+// HasScope reports whether the token was granted scope. A token that does not
+// list its scopes is treated as not having it.
+func (t *Token) HasScope(scope string) bool {
+	for _, s := range t.Scopes {
+		if s == scope {
+			return true
+		}
+	}
+	return false
+}
+
 // ParseScopes splits a comma or space separated scope string.
 func ParseScopes(s string) []string {
 	f := strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ' ' })

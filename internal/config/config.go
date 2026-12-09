@@ -59,8 +59,11 @@ type Settings struct {
 	Cache                        bool          // profile `cache = true`
 	CacheTTL                     time.Duration // 0 = default (see internal/cache)
 	AccessToken                  string        // S247_ACCESS_TOKEN
-	ConfigDir                    string
-	ConfigPath                   string
+	// WriteAccessToken is S247_WRITE_ACCESS_TOKEN: used as-is by write
+	// commands only. S247_ACCESS_TOKEN never authorizes a write.
+	WriteAccessToken string
+	ConfigDir        string
+	ConfigPath       string
 }
 
 // Env reads an environment variable.
@@ -113,6 +116,7 @@ func Load(env Env, profileFlag, dcFlag string) (Settings, error) {
 	s.ClientSecretEnv = env("S247_CLIENT_SECRET") != ""
 	s.ClientFile = env("S247_CLIENT_FILE")
 	s.AccessToken = env("S247_ACCESS_TOKEN")
+	s.WriteAccessToken = env("S247_WRITE_ACCESS_TOKEN")
 	s.Port = p.Port
 	if v := env("S247_CALLBACK_PORT"); v != "" {
 		n, err := strconv.Atoi(v)
