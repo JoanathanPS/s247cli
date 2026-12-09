@@ -99,6 +99,17 @@ Endpoint notes, and what has not been verified live yet: [testdata/docs/write_en
 | `monitors list` / `monitors get <id\|name>` | Monitor configuration. `--type`, `--state`, `--name`, `--full` |
 | `monitors groups list` / `get <id>` | Monitor groups and their monitors |
 | `dashboards list` / `dashboards get <id>` | Operations Dashboards and which monitors or groups they cover |
+| `monitors groups view <group_id>` | A group as a tree: each monitor and subgroup with its status |
+| `tags list\|get\|monitors` | Tags and the monitors that carry them |
+| `monitor-profiles threshold\|notification\|location list\|get` | Threshold, notification and location profiles |
+| `users list\|get`, `users groups list\|get` | Users (email only with `--email`) and user groups |
+| `maintenance list\|get`, `automations list\|get\|logs`, `oncall list\|get` | Maintenance windows, IT automations and their runs, on-call schedules |
+| `audit list` | Audit log: what changed, when, on which resource |
+| `status-pages list\|get\|announcements <id>` | Public status pages and their announcements |
+| `reports sla availability\|response\|composite\|summary <group_id>` | Did each monitor meet its SLA |
+| `anomalies list\|monitor <id>\|group <id>` | AI-detected anomalies |
+| `apm apps\|app\|instances`, `rum apps\|app` | APM Insight and Real User Monitoring applications |
+| `msp customers\|monitors\|status\|counts` | MSP accounts: customers and their monitors (needs the `Site24x7.Msp.Read` scope) |
 | `investigate <id or name>` | Incident report: dependencies, outage history and probable causes, alerting gaps, recent changes, maintenance and IT automation (recommendations only) |
 | `reports availability <id>` | Availability, downtime, MTTR, MTBF. `--locations` adds per-location data |
 | `reports performance <id>` | Response time and other metrics (avg, min, max, p95) |
@@ -115,7 +126,8 @@ this-month last-month this-quarter last-quarter this-year last-poll`; default `2
 the last 7 days up to now for outages) or
 `--from`/`--to`. Those accept RFC3339, `YYYY-MM-DD` or a relative time such as `2h` or `3d`.
 
-Every command has examples in `--help`.
+Every command has examples in `--help`. The groups of the API reference that have no command are
+listed in [docs/coverage.md](docs/coverage.md); read them with `s247cli api <path>`.
 
 ```sh
 s247cli status

@@ -14,6 +14,7 @@ import (
 func TestAgentScenarios(t *testing.T) {
 	h := reportsHarness(t)
 	h.routes["/dashboard_views"] = docFixture(t, "dashboard_views.json")
+	addT8Routes(t, h)
 
 	// Step 1: discover.
 	doc := schemaOf(t, h)
@@ -81,6 +82,24 @@ func TestAgentScenarios(t *testing.T) {
 	ds := use("dashboards", "dashboards list")
 	if len(ds["data"].([]any)) != 2 {
 		t.Errorf("dashboards %v", ds)
+	}
+
+	// "Which maintenance windows are planned?"
+	mw := use("maintenance windows", "maintenance list", "--status", "scheduled")
+	if len(mw["data"].([]any)) != 3 {
+		t.Errorf("maintenance %v", mw)
+	}
+
+	// "Did any monitor miss its SLA?"
+	sla := use("sla misses", "reports sla composite", "--failed")
+	if l := sla["data"].([]any); len(l) != 1 || l[0].(map[string]any)["result"] != "Poor" {
+		t.Errorf("sla %v", sla)
+	}
+
+	// "Who changed something in the last day?" asks for the audit log; people are left out.
+	au := use("audit log", "audit list")
+	if strings.Contains(h.stdout.String(), "modified_by") {
+		t.Errorf("audit output names who changed it: %s", au)
 	}
 
 	// A mistake gets a usable error, not a crash.

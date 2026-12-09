@@ -62,6 +62,16 @@ tell the user to make it in the Site24x7 web console.
 | Failed polls of a monitor today | `s247cli logs monitor <id> --down` |
 | Which dashboards exist and what they cover | `s247cli dashboards list` |
 | Why did X go down? What else is affected? | `s247cli investigate <id or name>` (see below) |
+| Which monitors does a tag or group hold | `s247cli tags monitors <tag_id>`, `s247cli monitors groups view <group_id>` (tree with status) |
+| Who gets alerted, and who is on call | `s247cli users list --group <id>`, `s247cli oncall list`, `s247cli monitor-profiles notification list` |
+| Is a monitor in maintenance, or about to be | `s247cli maintenance list --status in_progress`, `--monitor <id>` |
+| What changed in the account lately | `s247cli audit list --from 7d` |
+| Did automations run, and did they fail | `s247cli automations logs --failed` (one day, `--date`) |
+| Did we meet the SLA | `s247cli reports sla availability --failed`, `s247cli reports sla summary <group_id>` |
+| Unusual response times | `s247cli anomalies list`, then `anomalies monitor <id>` |
+| Status page or its announcements | `s247cli status-pages list`, `status-pages announcements <id>` |
+| APM or real user monitoring | `s247cli apm apps`, `s247cli rum apps` (`--window` H, H3, H6, hD or D; or `--date`) |
+| MSP customers and their monitors | `s247cli msp counts`, `s247cli msp monitors --status down` (needs `Site24x7.Msp.Read`) |
 | An endpoint with no command | `s247cli api <path> -q key=value` (GET only) |
 
 ## Investigating an incident
@@ -136,6 +146,8 @@ Common mistakes:
 
 ## Notes
 
+- The groups of the API reference with no command are listed in `docs/coverage.md`; use
+  `s247cli api <path>` for those.
 - IDs are long numeric strings. Pass them exactly as the `list` commands return them.
 - Time windows: `--period` takes `1h 6h 12h 24h 7d 30d 3mo today yesterday this-week last-week
   this-month last-month this-quarter last-quarter this-year last-poll`. `--from`/`--to` take
@@ -146,6 +158,11 @@ Common mistakes:
   (e.g. `--period 7d` ends at midnight). Re-run with `--from 7d` before saying nothing happened.
 - `logs search` (AppLogs) is EXPERIMENTAL: its endpoint is not in the Site24x7 API reference.
   Say so when you use its results.
+- `users` leaves out email addresses unless you pass `--email`, and never prints phone numbers.
+  `automations`, `status-pages`, `apm` and `rum` never print passwords, URLs with tokens, share links or
+  keys; `--full` redacts the secrets. Do not ask for them or paste them anywhere.
+- The `msp` commands need the scope `Site24x7.Msp.Read`, which the default login lacks. If one fails
+  with exit 3, ask the user to log in again with `s247cli auth login --scopes ...` including it.
 - `dashboards` leaves out share links on purpose. `--full` includes them. Do not paste them
   anywhere public, because anyone with the link can view the dashboard.
 - Availability percentages (3 decimals) are shares of `summary.monitored` (up + down +

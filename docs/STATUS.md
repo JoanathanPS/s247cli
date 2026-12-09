@@ -58,6 +58,17 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
   token key; "default" keeps old tokens), opt-in response cache (`--cache`, `cache = true`,
   `S247_CACHE`; off for agents unless `S247_CACHE=1`; 60s, max 10m; keyed by profile, DC, path,
   query, version; GET data only, never OAuth), `version --check` (GitHub latest release, never fails).
+- T8 API coverage (2026-12-10): `docs/coverage.md` maps all 86 groups of the API reference to a
+  command, `api` only, refused or skipped. New read commands, built from docs samples
+  (`testdata/fixtures/docs`) and **not yet called against a live account**: `tags`,
+  `monitor-profiles threshold|notification|location`, `users` and `users groups`,
+  `maintenance list|get`, `automations list|get|logs`, `audit list`, `oncall`, `status-pages`
+  (with `announcements`), `monitors groups view`, `reports sla`, `anomalies`, `apm`, `rum`, `msp`.
+  Shared helpers are in `internal/cli/readkit.go` (`listCmd`, `getCmd`); secrets go through
+  `site24x7.Redact`. Endpoint table, notes and gaps: `testdata/docs/t8_endpoints.md`.
+  `api` now also refuses the secret GETs `oauth2_providers`, `jwt`, `integration` and
+  `msp/integration`. The threshold comparison operators are now sourced from the constants (1 to 4).
+  MSP commands need the `Site24x7.Msp.Read` scope, not in the default login (`auth login --scopes`).
 
 ## Decisions and why
 - `api.Client`, `api` and every read command are GET only. Writes go only through `internal/apiwrite`. The `api` escape hatch rejects `://` and `..`, and IDs must be numeric, so input never changes the path.
@@ -75,6 +86,9 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
 - `logs search` is experimental: its endpoint is not in the API reference. It has no live test.
 - `schema` reads per-command annotations set by `apiDoc(...)`; a test fails if a command lacks them.
 - Dashboards' compact output drops `permalink`/`embed_code` (public share links); `--full` keeps them.
+  The same goes for status pages (and their `domain_verification.key` is redacted in `--full`).
+- Users: no email address unless `--email`; no phone number at all. Automations: no URL, user name
+  or password. APM and RUM: no keys. `--full` redacts the secrets (`REDACTED`).
 
 ## API quirks (verified live, IN DC)
 - Revoke: `POST /oauth/v2/revoke/token`, header `Authorization: Basic base64("client_id:")`.
