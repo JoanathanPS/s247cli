@@ -53,6 +53,12 @@ tags:
       description: Monitor
     - name: monitor_group
       description: Monitor group
+    - name: msp_customer
+      description: MSP customer account
+    - name: msp_monitor_status
+      description: MSP monitor status
+    - name: msp_status_count
+      description: MSP monitor counts
     - name: notification_profile
       description: Notification profile
     - name: on_call_schedule
@@ -1485,6 +1491,135 @@ paths:
             x-s247cli-mappings:
                 - map.status_count
             x-s247cli-certification: draft
+    /msp/customers/monitors/status:
+        get:
+            operationId: msp_status
+            summary: MSP monitor status (msp status)
+            description: |-
+                The status of one monitor in a customer account, with the time it was last polled and the reason it is down or in trouble, as seen from the MSP account.
+
+                s247cli command: `msp status`. Mapping: map.msp_status. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - msp_monitor_status
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Msp.Read
+            x-s247cli-kind: read
+            x-s247cli-command: msp status
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.msp_status
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /msp/customers/monitors/status/count:
+        get:
+            operationId: msp_counts
+            summary: MSP monitor counts (msp counts)
+            description: |-
+                The number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration error) and in total for one customer account. The report is paged with from and limit and uses API version 2.1.
+
+                s247cli command: `msp counts`. Mapping: map.msp_counts. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - msp_status_count
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.1
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Msp.Read
+            x-s247cli-kind: read
+            x-s247cli-command: msp counts
+            x-s247cli-api-version: "2.1"
+            x-s247cli-mappings:
+                - map.msp_counts
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /msp/monitors/status:
+        get:
+            operationId: msp_monitors
+            summary: MSP monitor status (msp monitors)
+            description: |-
+                The status of one monitor in a customer account, with the time it was last polled and the reason it is down or in trouble, as seen from the MSP account.
+
+                s247cli command: `msp monitors`. Mapping: map.msp_monitors. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - msp_monitor_status
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Msp.Read
+            x-s247cli-kind: read
+            x-s247cli-command: msp monitors
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.msp_monitors
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /notification_profiles:
         get:
             operationId: notification_profiles_list
@@ -2363,6 +2498,49 @@ paths:
             x-s247cli-flags:
                 - not_recorded
             x-s247cli-certification: draft
+    /short/msp/customers:
+        get:
+            operationId: msp_customers
+            summary: MSP customer account (msp customers)
+            description: |-
+                A customer account managed by an MSP account, identified by its user_id and its zaaid (account ID), with a name. The zaaid is what the customerZaaid request header takes to act on that account.
+
+                s247cli command: `msp customers`. Mapping: map.msp_customers. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - msp_customer
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Msp.Read
+            x-s247cli-kind: read
+            x-s247cli-command: msp customers
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.msp_customers
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /status_dashboards:
         get:
             operationId: status_pages_list
@@ -2890,6 +3068,7 @@ components:
                         Site24x7.Account.Read: Read Site24x7 data.
                         Site24x7.Admin.Read: Read Site24x7 data.
                         Site24x7.Admin.Update: Changes Site24x7 data (write).
+                        Site24x7.Msp.Read: Read Site24x7 data.
                         Site24x7.Operations.Create: Changes Site24x7 data (write).
                         Site24x7.Operations.Delete: Changes Site24x7 data (write).
                         Site24x7.Operations.Read: Read Site24x7 data.

@@ -158,13 +158,19 @@ func TestSchemaCoversEveryCommand(t *testing.T) {
 			}
 		}
 	}
-	for _, want := range []string{"dashboards list", "dashboards get", "schema", "status", "reports availability", "logs search", "tags list"} {
+	for _, want := range []string{"dashboards list", "dashboards get", "schema", "status", "reports availability", "logs search", "tags list", "maintenance list", "automations logs", "msp counts", "users list", "reports sla availability", "anomalies monitor", "apm apps", "rum apps", "status-pages announcements", "monitors groups view"} {
 		if _, ok := got[want]; !ok {
 			t.Errorf("schema lacks %q", want)
 		}
 	}
 	if d := got["dashboards list"]; d.API == nil || d.API.Scope != "Site24x7.Reports.Read" {
 		t.Errorf("dashboards list api %+v", d.API)
+	}
+	if u := got["users list"]; u.API == nil || u.API.Scope != "Site24x7.Account.Read" {
+		t.Errorf("users list api %+v", u.API)
+	}
+	if m := got["msp counts"]; m.API == nil || m.API.Scope != "Site24x7.Msp.Read" || m.API.Version != "2.1" {
+		t.Errorf("msp counts api %+v", m.API)
 	}
 	if !strings.Contains(got["logs search"].Note, "EXPERIMENTAL") {
 		t.Error("logs search should be marked experimental")

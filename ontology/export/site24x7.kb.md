@@ -568,6 +568,38 @@ Note: s247cli prints it as summary.monitored and adds summary.note when it is mo
 
 Certification: draft.
 
+### MSP customer account (`msp_customer`)
+
+A customer account managed by an MSP account, identified by its user_id and its zaaid (account ID), with a name. The zaaid is what the customerZaaid request header takes to act on that account.
+
+Also called: msp customer, customer account, zaaid, customer_name, managed customer.
+
+Note: The msp commands need the scope Site24x7.Msp.Read, which is not in the default login: add it with auth login --scopes. Accounts that are not MSP accounts get an authorization error.
+
+Note: GET /short/msp/customers lists no scope in the API reference; Site24x7.Msp.Read is assumed and unverified.
+
+Note: Calls on behalf of one customer (the customerZaaid header) are not supported: the API client sends no custom headers.
+
+Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### MSP monitor status (`msp_monitor_status`)
+
+The status of one monitor in a customer account, with the time it was last polled and the reason it is down or in trouble, as seen from the MSP account.
+
+Also called: global monitor status, customer wise monitor status.
+
+Certification: draft.
+
+### MSP monitor counts (`msp_status_count`)
+
+The number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration error) and in total for one customer account. The report is paged with from and limit and uses API version 2.1.
+
+Also called: customer wise monitor count, monitor count based on status.
+
+Certification: draft.
+
 ### Network timeout (`network_timeout`)
 
 A connection to the Site24x7 API that times out. s247cli reports error code network_timeout with exit 5 (retry later).
@@ -1938,6 +1970,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 - `monitor_uses_location_profile`: Monitor to Location profile, many to one.
 - `monitor_uses_notification_profile`: Monitor to Notification profile, many to one.
 - `monitor_uses_threshold_profile`: Monitor to Threshold profile, many to one.
+- `msp_customer_has_monitors`: MSP customer account to MSP monitor status, one to many. s247cli msp status --customer <zaaid or name> lists the customer's monitors; s247cli msp counts gives totals.
 - `on_call_shift_alerts_user_group`: On-call shift to User group, many to many. s247cli oncall get <id> gives each shift's user_group_ids; s247cli users groups get <id> gives the members.
 - `outage_of_monitor`: Outage to Monitor, many to one. s247cli reports outages <monitor_id>
 - `performance_per_location`: Performance report to Monitoring location, one to many. s247cli reports performance <id> [--location <location_id>]
@@ -1985,6 +2018,10 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /maintenance` | 2.0 | Site24x7.Operations.Read | `maintenance list` | Scheduled maintenance |
 | read | `GET /monitors/{id}` | 2.1 | Site24x7.Admin.Read | `monitors get` | Monitor |
 | read | `GET /monitors` | 2.0 | Site24x7.Admin.Read | `monitors list` | Monitor |
+| read | `GET /msp/customers/monitors/status/count` | 2.1 | Site24x7.Msp.Read | `msp counts` | MSP monitor counts |
+| read | `GET /short/msp/customers` | 2.0 | Site24x7.Msp.Read | `msp customers` | MSP customer account |
+| read | `GET /msp/monitors/status` | 2.0 | Site24x7.Msp.Read | `msp monitors` | MSP monitor status |
+| read | `GET /msp/customers/monitors/status` | 2.0 | Site24x7.Msp.Read | `msp status` | MSP monitor status |
 | read | `GET /notification_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification get` | Notification profile |
 | read | `GET /notification_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification list` | Notification profile |
 | read | `GET /on_call_schedules/{id}` | 2.0 | Site24x7.Admin.Read | `oncall get` | On-call schedule |

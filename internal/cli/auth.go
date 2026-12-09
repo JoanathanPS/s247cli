@@ -29,6 +29,8 @@ Keychain, Linux Secret Service), or in <config dir>/s247cli/credentials.json
 (mode 0600) when no keyring exists. Set S247_TOKEN_STORE=file to force the file.
 
 Scopes requested (read): ` + strings.Join(auth.DefaultScopes, ", ") + `
+The msp commands also need Site24x7.Msp.Read, which is not requested by default:
+add it with --scopes (list every scope you want, the default list is replaced).
 
 Environment:
   S247_CLIENT_ID       OAuth client ID (overrides config and the built-in default)

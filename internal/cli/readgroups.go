@@ -18,5 +18,6 @@ func readGroupCmds(a *app) []*cobra.Command {
 		newAnomaliesCmd(a),
 		newAPMCmd(a),
 		newRUMCmd(a),
+		newMSPCmd(a),
 	}
 }

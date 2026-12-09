@@ -1,0 +1,132 @@
+domain: msp
+description: "Managed service provider (MSP) accounts, their customer accounts and the status of their monitors."
+
+concepts:
+  - id: msp_customer
+    name: MSP customer account
+    definition: >-
+      A customer account managed by an MSP account, identified by its user_id
+      and its zaaid (account ID), with a name. The zaaid is what the
+      customerZaaid request header takes to act on that account.
+    synonyms: [msp customer, customer account, zaaid, customer_name, managed customer]
+    notes:
+      - "The msp commands need the scope Site24x7.Msp.Read, which is not in the default login: add it with auth login --scopes. Accounts that are not MSP accounts get an authorization error."
+      - "GET /short/msp/customers lists no scope in the API reference; Site24x7.Msp.Read is assumed and unverified."
+      - "Calls on behalf of one customer (the customerZaaid header) are not supported: the API client sends no custom headers."
+    flags: [inferred]
+    lineage: [api.msp_customers, api.msp_status, fx.docs.msp_customers, code.t8]
+    certification: {status: draft}
+
+  - id: msp_monitor_status
+    name: MSP monitor status
+    definition: >-
+      The status of one monitor in a customer account, with the time it was
+      last polled and the reason it is down or in trouble, as seen from the
+      MSP account.
+    synonyms: [global monitor status, customer wise monitor status]
+    lineage: [api.msp_monitors, api.msp_status, fx.docs.msp_monitors_status, code.t8]
+    certification: {status: draft}
+
+  - id: msp_status_count
+    name: MSP monitor counts
+    definition: >-
+      The number of monitors in each status (up, down, trouble, critical,
+      maintenance, suspended, discovery, configuration error) and in total for
+      one customer account. The report is paged with from and limit and uses
+      API version 2.1.
+    synonyms: [customer wise monitor count, monitor count based on status]
+    lineage: [api.msp_counts, fx.docs.msp_customers_count, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.msp_customers
+    kind: read
+    concept: msp_customer
+    endpoint: GET /short/msp/customers
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    command: msp customers
+    fixture: docs/msp_customers.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].name", term: msp_customer, type: String, cli: name}
+      - {path: "data[].zaaid", type: String, cli: zaaid}
+    lineage: [api.msp_customers, fx.docs.msp_customers, code.t8]
+    certification: {status: draft}
+
+  - id: map.msp_monitors
+    kind: read
+    concept: msp_monitor_status
+    endpoint: GET /msp/monitors/status
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    command: msp monitors
+    fixture: docs/msp_monitors_status.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].customer_name", term: msp_customer, type: String, cli: customer}
+      - {path: "data[].monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data[].monitor_name", type: String, cli: monitor}
+      - {path: "data[].monitor_type", type: String, cli: type}
+      - {path: "data[].status", term: monitor_status_code, type: Integer, cli: status}
+      - {path: "data[].last_polled_time", type: String, cli: last_polled}
+      - {path: "data[].reason", type: String, cli: reason}
+    lineage: [api.msp_monitors, fx.docs.msp_monitors_status, code.t8]
+    certification: {status: draft}
+
+  - id: map.msp_status
+    kind: read
+    concept: msp_monitor_status
+    endpoint: GET /msp/customers/monitors/status
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    command: msp status
+    fixture: docs/msp_customers_status.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].customer_name", term: msp_customer, type: String, cli: customer}
+      - {path: "data[].zaaid", type: String, cli: zaaid}
+      - {path: "data[].monitors[].monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data[].monitors[].monitor_name", type: String, cli: monitor}
+      - {path: "data[].monitors[].monitor_type", type: String, cli: type}
+      - {path: "data[].monitors[].status", term: monitor_status_code, type: Integer, cli: status}
+      - {path: "data[].monitors[].last_polled_time", type: String, cli: last_polled}
+      - {path: "data[].monitors[].reason", type: String, cli: reason}
+    lineage: [api.msp_status, fx.docs.msp_customers_status, code.t8]
+    certification: {status: draft}
+
+  - id: map.msp_counts
+    kind: read
+    concept: msp_status_count
+    endpoint: GET /msp/customers/monitors/status/count
+    api_version: "2.1"
+    scope: Site24x7.Msp.Read
+    command: msp counts
+    fixture: docs/msp_customers_count.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.customers[].customer_name", term: msp_customer, type: String, cli: customer}
+      - {path: "data.customers[].zaaid", type: String, cli: zaaid}
+      - {path: "data.customers[].total.count", type: Integer, cli: total}
+      - {path: "data.customers[].up.count", type: Integer, cli: up}
+      - {path: "data.customers[].down.count", type: Integer, cli: down}
+      - {path: "data.customers[].trouble.count", type: Integer, cli: trouble}
+      - {path: "data.customers[].critical.count", type: Integer, cli: critical}
+      - {path: "data.customers[].maintenance.count", type: Integer, cli: maintenance}
+      - {path: "data.customers[].suspended.count", type: Integer, cli: suspended}
+      - {path: "data.customers[].discovery.count", type: Integer, cli: discovery}
+      - {path: "data.customers[].configuration_error.count", type: Integer, cli: configuration_error}
+    lineage: [api.msp_counts, fx.docs.msp_customers_count, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: msp_customer_has_monitors
+    from: msp_customer
+    to: msp_monitor_status
+    cardinality: one_to_many
+    via:
+      - {mapping: map.msp_status, path: "data[].monitors[].monitor_id"}
+    traverse: "s247cli msp status --customer <zaaid or name> lists the customer's monitors; s247cli msp counts gives totals."
+    flags: [not_recorded]
+    lineage: [api.msp_status, fx.docs.msp_customers_status]
+    certification: {status: draft}

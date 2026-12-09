@@ -2616,6 +2616,446 @@ datasets:
                 - fx.rec.location_template
                 - code.logs
             scope: Site24x7.Reports.Read
+    - name: msp_customers
+      source: GET /short/msp/customers
+      description: A customer account managed by an MSP account, identified by its user_id and its zaaid (account ID), with a name. The zaaid is what the customerZaaid request header takes to act on that account.
+      ai_context:
+        instructions: 's247cli command: msp customers'
+      fields:
+        - name: name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+                term: msp_customer
+        - name: zaaid
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].zaaid
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: zaaid
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: msp customers
+            concept: msp_customer
+            fixture: docs/msp_customers.json
+            flags:
+                - not_recorded
+            id: map.msp_customers
+            kind: read
+            lineage:
+                - api.msp_customers
+                - fx.docs.msp_customers
+                - code.t8
+            scope: Site24x7.Msp.Read
+    - name: msp_monitors
+      source: GET /msp/monitors/status
+      description: The status of one monitor in a customer account, with the time it was last polled and the reason it is down or in trouble, as seen from the MSP account.
+      ai_context:
+        instructions: 's247cli command: msp monitors'
+      fields:
+        - name: customer_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].customer_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: customer
+                term: msp_customer
+        - name: monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: monitor_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitor_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+        - name: monitor_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitor_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: status
+                term: monitor_status_code
+        - name: last_polled_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].last_polled_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: last_polled
+        - name: reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: reason
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: msp monitors
+            concept: msp_monitor_status
+            fixture: docs/msp_monitors_status.json
+            flags:
+                - not_recorded
+            id: map.msp_monitors
+            kind: read
+            lineage:
+                - api.msp_monitors
+                - fx.docs.msp_monitors_status
+                - code.t8
+            scope: Site24x7.Msp.Read
+    - name: msp_status
+      source: GET /msp/customers/monitors/status
+      description: The status of one monitor in a customer account, with the time it was last polled and the reason it is down or in trouble, as seen from the MSP account.
+      ai_context:
+        instructions: 's247cli command: msp status'
+      fields:
+        - name: customer_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].customer_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: customer
+                term: msp_customer
+        - name: zaaid
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].zaaid
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: zaaid
+        - name: monitors_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: monitors_monitor_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[].monitor_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+        - name: monitors_monitor_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[].monitor_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: monitors_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[].status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: status
+                term: monitor_status_code
+        - name: monitors_last_polled_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[].last_polled_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: last_polled
+        - name: monitors_reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[].reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: reason
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: msp status
+            concept: msp_monitor_status
+            fixture: docs/msp_customers_status.json
+            flags:
+                - not_recorded
+            id: map.msp_status
+            kind: read
+            lineage:
+                - api.msp_status
+                - fx.docs.msp_customers_status
+                - code.t8
+            scope: Site24x7.Msp.Read
+    - name: msp_counts
+      source: GET /msp/customers/monitors/status/count
+      description: The number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration error) and in total for one customer account. The report is paged with from and limit and uses API version 2.1.
+      ai_context:
+        instructions: 's247cli command: msp counts'
+      fields:
+        - name: customers_customer_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].customer_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: customer
+                term: msp_customer
+        - name: customers_zaaid
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].zaaid
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: zaaid
+        - name: customers_total_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].total.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: total
+        - name: customers_up_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].up.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: up
+        - name: customers_down_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].down.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: down
+        - name: customers_trouble_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].trouble.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: trouble
+        - name: customers_critical_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].critical.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: critical
+        - name: customers_maintenance_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].maintenance.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: maintenance
+        - name: customers_suspended_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].suspended.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: suspended
+        - name: customers_discovery_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].discovery.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: discovery
+        - name: customers_configuration_error_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.customers[].configuration_error.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: configuration_error
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.1"
+            certification:
+                status: draft
+            command: msp counts
+            concept: msp_status_count
+            fixture: docs/msp_customers_count.json
+            flags:
+                - not_recorded
+            id: map.msp_counts
+            kind: read
+            lineage:
+                - api.msp_counts
+                - fx.docs.msp_customers_count
+                - code.t8
+            scope: Site24x7.Msp.Read
     - name: oncall_list
       source: GET /on_call_schedules
       description: A named schedule that says which user groups are alerted in which shift, with a timezone, an optional rotation and days excluded from it.
@@ -8147,6 +8587,54 @@ nonportable_extensions:
                 - alert contacts
             - certification:
                 status: draft
+              definition: A customer account managed by an MSP account, identified by its user_id and its zaaid (account ID), with a name. The zaaid is what the customerZaaid request header takes to act on that account.
+              flags:
+                - inferred
+              id: msp_customer
+              lineage:
+                - api.msp_customers
+                - api.msp_status
+                - fx.docs.msp_customers
+                - code.t8
+              name: MSP customer account
+              not_to_confuse: []
+              synonyms:
+                - msp customer
+                - customer account
+                - zaaid
+                - customer_name
+                - managed customer
+            - certification:
+                status: draft
+              definition: The status of one monitor in a customer account, with the time it was last polled and the reason it is down or in trouble, as seen from the MSP account.
+              flags: []
+              id: msp_monitor_status
+              lineage:
+                - api.msp_monitors
+                - api.msp_status
+                - fx.docs.msp_monitors_status
+                - code.t8
+              name: MSP monitor status
+              not_to_confuse: []
+              synonyms:
+                - global monitor status
+                - customer wise monitor status
+            - certification:
+                status: draft
+              definition: The number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration error) and in total for one customer account. The report is paged with from and limit and uses API version 2.1.
+              flags: []
+              id: msp_status_count
+              lineage:
+                - api.msp_counts
+                - fx.docs.msp_customers_count
+                - code.t8
+              name: MSP monitor counts
+              not_to_confuse: []
+              synonyms:
+                - customer wise monitor count
+                - monitor count based on status
+            - certification:
+                status: draft
               definition: A named schedule that says which user groups are alerted in which shift, with a timezone, an optional rotation and days excluded from it.
               flags: []
               id: on_call_schedule
@@ -9884,6 +10372,16 @@ nonportable_extensions:
                 - fx.rec.monitor
               to: user_group
               traverse: ""
+            - cardinality: one_to_many
+              certification:
+                status: draft
+              from: msp_customer
+              id: msp_customer_has_monitors
+              lineage:
+                - api.msp_status
+                - fx.docs.msp_customers_status
+              to: msp_monitor_status
+              traverse: s247cli msp status --customer <zaaid or name> lists the customer's monitors; s247cli msp counts gives totals.
             - cardinality: many_to_many
               certification:
                 status: draft
