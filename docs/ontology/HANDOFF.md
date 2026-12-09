@@ -1,12 +1,22 @@
 # Site24x7 ontology – handoff
 
-Written 2026-12-09 for the next coding sessions. Read this first.
+Written 2026-12-09 for the next coding sessions, updated the same day. Read this first.
 
 ## Goal (agreed with Jonny)
 Build a Site24x7 ontology modelled on NVIDIA/auto-ontology and ship it with s247cli,
 so AI agents get Site24x7 terms, fields and metrics right. The TL wants it complete:
-every step, every page, every known fact recorded. Scope is READ-ONLY for now.
-Write APIs only later, if the TL approves, as a separate clearly marked section.
+every step, every page, every known fact recorded.
+
+## Scope: reads now, writes planned
+- Now: read-only. Every command is a GET, using the four read scopes
+  (`Site24x7.Reports.Read`, `Site24x7.Admin.Read`, ...). `TestClientIsGETOnly` and
+  `TestEveryCommandIsGETOnly` enforce it, and `api` refuses side-effect GETs
+  (`monitor/poll_now`, `aws/external_id`).
+- Planned, not built: write commands, only after the TL's written sign-off. Each one must
+  - default to a dry run that prints the exact request (method, path, body) and changes nothing;
+  - send only with an explicit `--yes`;
+  - use separate write scopes in a separate login, so a read-only token can never write;
+  - live in its own clearly marked command group and ontology section, with its own tests.
 
 Motivating example: `reports availability` showed 0.03% available with 21h41m down in a
 24h window. Correct, because Site24x7 computes availability over *monitored* time only
@@ -42,7 +52,8 @@ read this as a contradiction. An ontology with exact metric definitions fixes th
 - Headers: Authorization: Zoho-oauthtoken; Accept: application/json; version=2.0
   (Retrieve Monitor and monitor groups need 2.1).
 - DCs: us, eu, cn, in, au, jp, ca, uk, ae, sa (see s247cli/internal/dc/dc.go).
-- /api/reports/availability_summary/{id}?period= exists.
+- /api/reports/availability_summary/{id}?period= exists; `reports availability` now uses it
+  (ontology: `map.availability`, which replaced `map.availability_summary`).
 - AppLogs /api/applog/search/... and /api/applog/saved_searches/download/... only in help/KB.
 - Error 1701 treated as zero results (guess, unverified).
 - Availability % is over monitored time; UI rounds to 3 decimals.
@@ -68,8 +79,10 @@ read this as a contradiction. An ontology with exact metric definitions fixes th
 - Log progress in notes/PROGRESS.md so the next session can resume.
 
 ## Plan
-1. Session A (crawl): build the knowledge base in crawl/. Docs + API reference by script,
-   UI by browser. Index everything in crawl/INDEX.md.
-2. Session B (ontology): read crawl/ + repo sources, propose format and v1 coverage,
-   get approval, then write s247cli/ontology/*.yaml, tests (every mapped field exists in a
-   fixture), `s247cli explain <term>`, SKILL.md section.
+1. Session A (crawl): DONE. Knowledge base in crawl/ (outside the repo): API reference 904
+   files, help docs 1997, KB 87, UI 357 screens, crawl/INDEX.md. Gaps: docs/ontology/CRAWL-GAPS.md.
+   Status and resume commands: docs/ontology/PROGRESS.md. Tools: tools/crawler/.
+2. Session B (ontology): v1 is in the repo: ontology/*.yaml, Ossie export
+   (ontology/ossie/site24x7.ossie.yaml, golden-tested), `s247cli explain <term>`, SKILL.md
+   section. Notes such as the groups pitfall are concept notes. Progress:
+   docs/ontology/ONTOLOGY_PROGRESS.md.
