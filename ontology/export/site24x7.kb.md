@@ -878,6 +878,20 @@ Note: The API docs sample has a location with 91 days unmanaged and still 93.36%
 
 Certification: draft.
 
+### User (`user`)
+
+A person with a login to the Site24x7 account, with a role, user group memberships and the alert mediums they are notified by.
+
+Also called: users, user_id, account user, contact.
+
+Not the same as user_group: A user group is a set of users that alerts and on-call shifts address; a user is one person.
+
+Note: Email addresses and phone numbers are personal data. s247cli users prints neither by default; --email adds the address and the mobile number is never printed. --full redacts mobile numbers.
+
+Note: GET /users needs Site24x7.Account.Read, not Admin.Read.
+
+Certification: draft.
+
 ### User group (`user_group`)
 
 A group of users who receive a monitor's alerts (user_group_ids).
@@ -885,6 +899,14 @@ A group of users who receive a monitor's alerts (user_group_ids).
 Also called: user_group_ids, alert contacts.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### User role (`user_role`)
+
+The access level of a user (user_role): no access, super administrator, administrator, operator, billing contact, spokesperson, hosting provider or read only. StatusIQ and CloudSpend roles are separate fields.
+
+Also called: user_role, role, access level.
 
 Certification: draft.
 
@@ -1221,6 +1243,18 @@ Codes for the concept Outage type. JSON keys: type.
 
 Certification: draft.
 
+### Product constants (`product_code`)
+
+Codes for the concept User group. JSON keys: product_id.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 0 | site24x7 |  |
+| 1 | statusiq |  |
+| 2 | cloudspend |  |
+
+Certification: draft.
+
 ### Report period constants (`report_period_id`)
 
 Codes for the concept Report period. JSON keys: period. CLI flag: `--period`.
@@ -1294,6 +1328,23 @@ Codes for the concept Granularity. JSON keys: unit_of_time. CLI flag: `--granula
 | 3 | daily |  |
 | 4 | weekly |  |
 | 5 | monthly |  |
+
+Certification: draft.
+
+### Site24x7 user access constants (`user_role_code`)
+
+Codes for the concept User role. JSON keys: user_role.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 0 | no_access |  |
+| 1 | super_admin | Super Administrator |
+| 2 | admin | Administrator |
+| 3 | operator |  |
+| 4 | billing_contact |  |
+| 5 | spokesperson |  |
+| 6 | hosting_provider |  |
+| 10 | read_only |  |
 
 Certification: draft.
 
@@ -1592,6 +1643,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 - `status_of_monitor`: Current status to Monitor, one to one. s247cli status <monitor_id> gives one monitor with its locations.
 - `status_per_location`: Current status to Monitoring location, one to many.
 - `tag_has_monitors`: Tag to Monitor, many to many. s247cli tags monitors <tag_id> gives monitor_ids; s247cli monitors get <id> shows each.
+- `user_in_group`: User to User group, many to many. s247cli users list --group <group_id> lists the members; s247cli users groups get <id> gives user_ids.
 
 ## Endpoints
 
@@ -1622,6 +1674,10 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /tags` | 2.0 | Site24x7.Admin.Read | `tags list` | Tag |
 | read | `GET /threshold_profiles/{id}` | 2.1 | Site24x7.Admin.Read | `monitor-profiles threshold get` | Threshold profile |
 | read | `GET /threshold_profiles` | 2.1 | Site24x7.Admin.Read | `monitor-profiles threshold list` | Threshold profile |
+| read | `GET /users/{id}` | 2.0 | Site24x7.Account.Read | `users get` | User |
+| read | `GET /user_groups/{id}` | 2.0 | Site24x7.Admin.Read | `users groups get` | User group |
+| read | `GET /user_groups` | 2.0 | Site24x7.Admin.Read | `users groups list` | User group |
+| read | `GET /users` | 2.0 | Site24x7.Account.Read | `users list` | User |
 | write | `POST /it_automation` | 2.0 | Site24x7.Operations.Create | `automations create` | IT automation |
 | write | `PUT /monitors/{monitor_id}` | 2.1 | Site24x7.Admin.Update | `automations map` | IT automation |
 | write | `PUT /it_automation/{action_id}` | 2.0 | Site24x7.Operations.Update | `automations update` | IT automation |

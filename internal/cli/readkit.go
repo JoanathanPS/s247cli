@@ -261,3 +261,13 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 	}
 	return apiDoc(cmd, g.Scope, version, g.Shape, g.Endpoints...)
 }
+
+// containsString reports whether list has s.
+func containsString(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}

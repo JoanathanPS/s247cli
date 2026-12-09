@@ -279,6 +279,19 @@ func TestEnumsMatchCode(t *testing.T) {
 			t.Errorf("alert medium %s: ontology %q, code %q", v.Code, v.Name, got)
 		}
 	}
+	for _, v := range enum("user_role_code").Values {
+		if got := site24x7.UserRoleName(atoi(v.Code)); got != v.Name {
+			t.Errorf("user role %s: ontology %q, code %q", v.Code, v.Name, got)
+		}
+	}
+	if len(enum("user_role_code").Values) != len(site24x7.UserRoleNames()) {
+		t.Error("user roles: ontology and code differ in size")
+	}
+	for _, v := range enum("product_code").Values {
+		if got := site24x7.ProductName(atoi(v.Code)); got != v.Name {
+			t.Errorf("product %s: ontology %q, code %q", v.Code, v.Name, got)
+		}
+	}
 	exits := map[string]bool{}
 	for _, v := range enum("exit_code").Values {
 		exits[v.Code] = true

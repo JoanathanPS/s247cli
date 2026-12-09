@@ -61,6 +61,10 @@ tags:
       description: Tag
     - name: threshold_profile
       description: Threshold profile
+    - name: user
+      description: User
+    - name: user_group
+      description: User group
 paths:
     /applog/search/{start}/{end}/1-{limit}/{order}:
         get:
@@ -1550,6 +1554,192 @@ paths:
             x-s247cli-flags:
                 - not_recorded
             x-s247cli-certification: draft
+    /user_groups:
+        get:
+            operationId: user_groups_list
+            summary: User group (users groups list)
+            description: |-
+                A group of users who receive a monitor's alerts (user_group_ids).
+
+                s247cli command: `users groups list`. Mapping: map.user_groups_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - user_group
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: users groups list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.user_groups_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /user_groups/{id}:
+        get:
+            operationId: user_group_get
+            summary: User group (users groups get)
+            description: |-
+                A group of users who receive a monitor's alerts (user_group_ids).
+
+                s247cli command: `users groups get`. Mapping: map.user_group_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - user_group
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: users groups get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.user_group_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /users:
+        get:
+            operationId: users_list
+            summary: User (users list)
+            description: |-
+                A person with a login to the Site24x7 account, with a role, user group memberships and the alert mediums they are notified by.
+
+                s247cli command: `users list`. Mapping: map.users_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - user
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Account.Read
+            x-s247cli-kind: read
+            x-s247cli-command: users list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.users_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /users/{id}:
+        get:
+            operationId: user_get
+            summary: User (users get)
+            description: |-
+                A person with a login to the Site24x7 account, with a role, user group memberships and the alert mediums they are notified by.
+
+                s247cli command: `users get`. Mapping: map.user_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - user
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Account.Read
+            x-s247cli-kind: read
+            x-s247cli-command: users get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.user_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
 components:
     securitySchemes:
         zohoOAuth:
@@ -1559,6 +1749,7 @@ components:
                     authorizationUrl: https://accounts.zoho.com/oauth/v2/auth
                     refreshUrl: https://accounts.zoho.com/oauth/v2/token
                     scopes:
+                        Site24x7.Account.Read: Read Site24x7 data.
                         Site24x7.Admin.Read: Read Site24x7 data.
                         Site24x7.Admin.Update: Changes Site24x7 data (write).
                         Site24x7.Operations.Create: Changes Site24x7 data (write).

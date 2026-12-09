@@ -3505,6 +3505,364 @@ datasets:
                 - api.tags_monitors
                 - fx.docs.tag_monitors
             scope: Site24x7.Admin.Read
+    - name: users_list
+      source: GET /users
+      description: A person with a login to the Site24x7 account, with a role, user group memberships and the alert mediums they are notified by.
+      ai_context:
+        instructions: 's247cli command: users list'
+      fields:
+        - name: user_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].user_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: user
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: user_role
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].user_role
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: role
+                term: user_role_code
+        - name: user_groups
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].user_groups[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: user_groups
+                term: user_group
+        - name: notify_medium
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].notify_medium[]
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: notify_by
+                term: alert_medium_code
+        - name: is_contact
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].is_contact
+          dimension:
+            is_time: false
+          datatype: Boolean
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: is_contact
+        - name: is_invited
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].is_invited
+          dimension:
+            is_time: false
+          datatype: Boolean
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: invited
+        - name: email_address
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].email_address
+          dimension:
+            is_time: false
+          description: personal data; printed only with --email
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: email
+        - name: mobile_settings_mobile_number
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].mobile_settings.mobile_number
+          dimension:
+            is_time: false
+          description: personal data; never printed, redacted in --full
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: users list
+            concept: user
+            fixture: docs/users.json
+            flags:
+                - not_recorded
+            id: map.users_list
+            kind: read
+            lineage:
+                - api.users_list
+                - fx.docs.users
+                - code.t8
+            scope: Site24x7.Account.Read
+    - name: user_get
+      source: GET /users/{id}
+      description: A person with a login to the Site24x7 account, with a role, user group memberships and the alert mediums they are notified by.
+      ai_context:
+        instructions: 's247cli command: users get'
+      fields:
+        - name: user_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.user_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: user
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: user_role
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.user_role
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: role
+                term: user_role_code
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: users get
+            concept: user
+            fixture: docs/user.json
+            flags:
+                - not_recorded
+            id: map.user_get
+            kind: read
+            lineage:
+                - api.users_get
+                - fx.docs.user
+                - code.t8
+            scope: Site24x7.Account.Read
+    - name: user_groups_list
+      source: GET /user_groups
+      description: A group of users who receive a monitor's alerts (user_group_ids).
+      ai_context:
+        instructions: 's247cli command: users groups list'
+      fields:
+        - name: user_group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].user_group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: user_group
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: product_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].product_id
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: product
+                term: product_code
+        - name: users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].users[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: user_ids
+                term: user
+        - name: attribute_group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].attribute_group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: attribute_group_id
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: users groups list
+            concept: user_group
+            fixture: docs/user_groups.json
+            flags:
+                - not_recorded
+            id: map.user_groups_list
+            kind: read
+            lineage:
+                - api.user_groups_list
+                - fx.docs.user_groups
+                - code.t8
+            scope: Site24x7.Admin.Read
+    - name: user_group_get
+      source: GET /user_groups/{id}
+      description: A group of users who receive a monitor's alerts (user_group_ids).
+      ai_context:
+        instructions: 's247cli command: users groups get'
+      fields:
+        - name: user_group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.user_group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: user_group
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: product_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.product_id
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: product
+                term: product_code
+        - name: users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.users[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: user_ids
+                term: user
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: users groups get
+            concept: user_group
+            fixture: docs/user_group.json
+            flags:
+                - not_recorded
+            id: map.user_group_get
+            kind: read
+            lineage:
+                - api.user_groups_get
+                - fx.docs.user_group
+                - code.t8
+            scope: Site24x7.Admin.Read
 relationships:
     - name: poll_at_location
       from: log_report
@@ -5401,6 +5759,38 @@ nonportable_extensions:
                 - zia
                 - guardrail profiles
                 - zia tasks
+            - certification:
+                status: draft
+              definition: A person with a login to the Site24x7 account, with a role, user group memberships and the alert mediums they are notified by.
+              flags: []
+              id: user
+              lineage:
+                - api.users_list
+                - fx.docs.users
+                - code.t8
+              name: User
+              not_to_confuse:
+                - term: user_group
+                  difference: A user group is a set of users that alerts and on-call shifts address; a user is one person.
+              synonyms:
+                - users
+                - user_id
+                - account user
+                - contact
+            - certification:
+                status: draft
+              definition: 'The access level of a user (user_role): no access, super administrator, administrator, operator, billing contact, spokesperson, hosting provider or read only. StatusIQ and CloudSpend roles are separate fields.'
+              flags: []
+              id: user_role
+              lineage:
+                - api.constants.user_access
+                - code.t8
+              name: User role
+              not_to_confuse: []
+              synonyms:
+                - user_role
+                - role
+                - access level
         enums:
             - certification:
                 status: draft
@@ -5905,6 +6295,52 @@ nonportable_extensions:
                 - code: "2"
                   name: aws
                   meaning: AWS system generated tag
+            - certification:
+                status: draft
+              concept: user_role
+              id: user_role_code
+              json_keys:
+                - user_role
+              lineage:
+                - api.constants.user_access
+                - code.t8
+              name: Site24x7 user access constants
+              values:
+                - code: "0"
+                  name: no_access
+                - code: "1"
+                  name: super_admin
+                  meaning: Super Administrator
+                - code: "2"
+                  name: admin
+                  meaning: Administrator
+                - code: "3"
+                  name: operator
+                - code: "4"
+                  name: billing_contact
+                - code: "5"
+                  name: spokesperson
+                - code: "6"
+                  name: hosting_provider
+                - code: "10"
+                  name: read_only
+            - certification:
+                status: draft
+              concept: user_group
+              id: product_code
+              json_keys:
+                - product_id
+              lineage:
+                - api.constants.user_access
+                - code.t8
+              name: Product constants
+              values:
+                - code: "0"
+                  name: site24x7
+                - code: "1"
+                  name: statusiq
+                - code: "2"
+                  name: cloudspend
         ontology_version: 0.1.0
         relationships:
             - cardinality: many_to_many
@@ -6100,6 +6536,18 @@ nonportable_extensions:
                 - fx.docs.tag_monitors
               to: monitor
               traverse: s247cli tags monitors <tag_id> gives monitor_ids; s247cli monitors get <id> shows each.
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: user
+              id: user_in_group
+              lineage:
+                - api.users_list
+                - api.user_groups_list
+                - fx.docs.users
+                - fx.docs.user_groups
+              to: user_group
+              traverse: s247cli users list --group <group_id> lists the members; s247cli users groups get <id> gives user_ids.
         sources:
             - id: api.maintenance.write
               kind: api_doc
