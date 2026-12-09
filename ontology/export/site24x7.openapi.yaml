@@ -29,6 +29,10 @@ tags:
       description: Alarm
     - name: anomaly
       description: Anomaly
+    - name: apm_application
+      description: APM Insight application
+    - name: apm_instance
+      description: APM Insight instance
     - name: applog
       description: AppLogs entry
     - name: audit_log
@@ -61,6 +65,8 @@ tags:
       description: Performance report
     - name: poll
       description: Poll
+    - name: rum_application
+      description: RUM application
     - name: scheduled_maintenance
       description: Scheduled maintenance
     - name: sla_report
@@ -127,6 +133,157 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.status_page_announcements
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /apminsight/app/{id}/{time_window}:
+        get:
+            operationId: apm_app
+            summary: APM Insight application (apm app)
+            description: |-
+                An application (for example a Java or .NET service) monitored by Site24x7 APM Insight through an agent, with its response time, throughput, errors and Apdex over a time window. It groups instances.
+
+                s247cli command: `apm app`. Mapping: map.apm_app. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - apm_application
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+                - name: time_window
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: apm app
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.apm_app
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /apminsight/app/{time_window}:
+        get:
+            operationId: apm_apps
+            summary: APM Insight application (apm apps)
+            description: |-
+                An application (for example a Java or .NET service) monitored by Site24x7 APM Insight through an agent, with its response time, throughput, errors and Apdex over a time window. It groups instances.
+
+                s247cli command: `apm apps`. Mapping: map.apm_apps. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - apm_application
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: time_window
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: apm apps
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.apm_apps
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /apminsight/ins/{time_window}:
+        get:
+            operationId: apm_instances
+            summary: APM Insight instance (apm instances)
+            description: |-
+                One agent (host and port) of an APM Insight application, with its type (java, dotnet, ...), agent version and performance.
+
+                s247cli command: `apm instances`. Mapping: map.apm_instances. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - apm_instance
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: time_window
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: apm instances
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.apm_instances
             x-s247cli-flags:
                 - not_recorded
             x-s247cli-certification: draft
@@ -2100,6 +2257,109 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.sla_response
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /rum/web/view/{id}/{time_window}:
+        get:
+            operationId: rum_app
+            summary: RUM application (rum app)
+            description: |-
+                A web or mobile application (type web, android, ios...) monitored by Real User Monitoring through a script or SDK. It reports unique users, sessions, errors, load time parts and how many users were satisfied, tolerating or frustrated against its Apdex threshold.
+
+                s247cli command: `rum app`. Mapping: map.rum_app. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - rum_application
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+                - name: time_window
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: rum app
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.rum_app
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /rum/web/view/userapps/{time_window}:
+        get:
+            operationId: rum_apps
+            summary: RUM application (rum apps)
+            description: |-
+                A web or mobile application (type web, android, ios...) monitored by Real User Monitoring through a script or SDK. It reports unique users, sessions, errors, load time parts and how many users were satisfied, tolerating or frustrated against its Apdex threshold.
+
+                s247cli command: `rum apps`. Mapping: map.rum_apps. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - rum_application
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: time_window
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Reports.Read
+            x-s247cli-kind: read
+            x-s247cli-command: rum apps
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.rum_apps
             x-s247cli-flags:
                 - not_recorded
             x-s247cli-certification: draft

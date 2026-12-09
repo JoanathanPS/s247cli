@@ -1,0 +1,130 @@
+domain: apm
+description: APM Insight applications and instances.
+
+concepts:
+  - id: apm_application
+    name: APM Insight application
+    definition: >-
+      An application (for example a Java or .NET service) monitored by
+      Site24x7 APM Insight through an agent, with its response time,
+      throughput, errors and Apdex over a time window. It groups instances.
+    synonyms: [apm, apm insight, apm application, apminsight]
+    not_to_confuse:
+      - {term: monitor, difference: "A monitor is a configured check (monitor_id); an APM application is reported by an agent and has its own application_id."}
+    notes:
+      - "The record has rum_info with a rumAppKey (a key of the linked RUM application) and report URLs; s247cli leaves them out and redacts the key in --full."
+      - "response_time is milliseconds in the example values; throughput is per minute as the API reports it (not documented)."
+    lineage: [api.apm_apps, api.apm_app, fx.docs.apm_apps, code.t8]
+    certification: {status: draft}
+
+  - id: apm_instance
+    name: APM Insight instance
+    definition: >-
+      One agent (host and port) of an APM Insight application, with its type
+      (java, dotnet, ...), agent version and performance.
+    synonyms: [instance, apm instance, ins, instance_id]
+    lineage: [api.apm_instances, fx.docs.apm_instances, code.t8]
+    certification: {status: draft}
+
+  - id: apm_time_window
+    name: APM and RUM time window
+    definition: >-
+      The time_window path segment of APM Insight and RUM requests: H (last
+      hour), H3, H6, hD (12 hours) or D (1 day), or SD/dd.mm.yyyy for one day.
+    synonyms: [time_window, time window]
+    notes:
+      - "Not the report period constants of other reports (period=...). s247cli sends --window as given and --date as SD/dd.mm.yyyy; any other value is refused before a request."
+    lineage: [api.apm_apps, code.t8]
+    certification: {status: draft}
+
+enums:
+  - id: apm_time_window_code
+    name: APM and RUM time windows
+    concept: apm_time_window
+    json_keys: [time_window]
+    values:
+      - {code: H, name: last_hour}
+      - {code: H3, name: last_3_hours}
+      - {code: H6, name: last_6_hours}
+      - {code: hD, name: last_12_hours}
+      - {code: D, name: last_day}
+    lineage: [api.apm_apps, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.apm_apps
+    kind: read
+    concept: apm_application
+    endpoint: GET /apminsight/app/{time_window}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: apm apps
+    fixture: docs/apm_apps.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].application_info.application_id", term: apm_application, type: String, cli: id}
+      - {path: "data[].application_info.application_name", type: String, cli: name}
+      - {path: "data[].availability_health_info.availability", type: String, cli: availability}
+      - {path: "data[].response_time_data.response_time", type: Number, cli: response_ms}
+      - {path: "data[].response_time_data.throughput", type: Number, cli: throughput}
+      - {path: "data[].response_time_data.request_count", type: Integer, cli: requests}
+      - {path: "data[].response_time_data.error_count", type: Integer, cli: errors}
+      - {path: "data[].apdex_data.apdex", type: Number, cli: apdex}
+      - {path: "data[].application_info.instance_count", type: Integer, cli: instance_count}
+      - {path: "data[].application_info.host_count", type: Integer, cli: host_count}
+      - {path: "data[].application_info.rum_info.rumAppKey", type: String, meaning: "key of the linked RUM application; never printed, redacted in --full"}
+    lineage: [api.apm_apps, fx.docs.apm_apps, code.t8]
+    certification: {status: draft}
+
+  - id: map.apm_app
+    kind: read
+    concept: apm_application
+    endpoint: GET /apminsight/app/{id}/{time_window}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: apm app
+    fixture: docs/apm_app.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.application_info.application_id, term: apm_application, type: String, cli: id}
+      - {path: data.application_info.application_name, type: String, cli: name}
+      - {path: "data.application_info.instance_ids[]", term: apm_instance, type: String, cli: instance_ids}
+    lineage: [api.apm_app, fx.docs.apm_app, code.t8]
+    certification: {status: draft}
+
+  - id: map.apm_instances
+    kind: read
+    concept: apm_instance
+    endpoint: GET /apminsight/ins/{time_window}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: apm instances
+    fixture: docs/apm_instances.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].instance_info.instance_id", term: apm_instance, type: String, cli: id}
+      - {path: "data[].instance_info.instance_name", type: String, cli: name}
+      - {path: "data[].instance_info.application_id", term: apm_application, type: String, cli: app_id}
+      - {path: "data[].instance_info.application_name", type: String, cli: app}
+      - {path: "data[].instance_info.ins_type", type: String, cli: type}
+      - {path: "data[].instance_info.agent_version", type: Number, cli: agent_version}
+      - {path: "data[].availability_health_info.availability", type: String, cli: availability}
+      - {path: "data[].response_time_data.response_time", type: Number, cli: response_ms}
+      - {path: "data[].response_time_data.request_count", type: Integer, cli: requests}
+      - {path: "data[].response_time_data.error_count", type: Integer, cli: errors}
+      - {path: "data[].cpu_time", type: Number, cli: cpu_time}
+    lineage: [api.apm_instances, fx.docs.apm_instances, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: apm_application_has_instances
+    from: apm_application
+    to: apm_instance
+    cardinality: one_to_many
+    via:
+      - {mapping: map.apm_app, path: "data.application_info.instance_ids[]"}
+      - {mapping: map.apm_instances, path: "data[].instance_info.application_id"}
+    traverse: "s247cli apm app <id> gives instance_ids; s247cli apm instances --app <id> lists them."
+    flags: [not_recorded]
+    lineage: [api.apm_app, api.apm_instances, fx.docs.apm_app, fx.docs.apm_instances]
+    certification: {status: draft}

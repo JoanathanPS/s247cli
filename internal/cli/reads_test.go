@@ -201,6 +201,8 @@ func t8Runs() [][]string {
 		{"reports", "sla", "availability"}, {"reports", "sla", "response"}, {"reports", "sla", "composite"},
 		{"reports", "sla", "summary", "165519000011756001"},
 		{"anomalies", "list"}, {"anomalies", "monitor", "113770000055242275"}, {"anomalies", "group", "113770000055242217"},
+		{"apm", "apps"}, {"apm", "app", "101071000000034001"}, {"apm", "instances"},
+		{"rum", "apps"}, {"rum", "app", "1000000005003"},
 		{"status-pages", "list"}, {"status-pages", "get", "113770000041403071"}, {"status-pages", "announcements", "113770000041403071"},
 		{"oncall", "list"}, {"oncall", "get", "113770000041197744"},
 	}

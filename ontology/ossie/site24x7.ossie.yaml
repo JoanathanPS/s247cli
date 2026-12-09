@@ -372,6 +372,380 @@ datasets:
                 - fx.docs.anomaly_group
                 - code.t8
             scope: Site24x7.Reports.Read
+    - name: apm_apps
+      source: GET /apminsight/app/{time_window}
+      description: An application (for example a Java or .NET service) monitored by Site24x7 APM Insight through an agent, with its response time, throughput, errors and Apdex over a time window. It groups instances.
+      ai_context:
+        instructions: 's247cli command: apm apps'
+      fields:
+        - name: application_info_application_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].application_info.application_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: apm_application
+        - name: application_info_application_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].application_info.application_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: availability_health_info_availability
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].availability_health_info.availability
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: availability
+        - name: response_time_data_response_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].response_time_data.response_time
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: response_ms
+        - name: response_time_data_throughput
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].response_time_data.throughput
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: throughput
+        - name: response_time_data_request_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].response_time_data.request_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: requests
+        - name: response_time_data_error_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].response_time_data.error_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: errors
+        - name: apdex_data_apdex
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].apdex_data.apdex
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: apdex
+        - name: application_info_instance_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].application_info.instance_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: instance_count
+        - name: application_info_host_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].application_info.host_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: host_count
+        - name: application_info_rum_info_rumappkey
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].application_info.rum_info.rumAppKey
+          dimension:
+            is_time: false
+          description: key of the linked RUM application; never printed, redacted in --full
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: apm apps
+            concept: apm_application
+            fixture: docs/apm_apps.json
+            flags:
+                - not_recorded
+            id: map.apm_apps
+            kind: read
+            lineage:
+                - api.apm_apps
+                - fx.docs.apm_apps
+                - code.t8
+            scope: Site24x7.Reports.Read
+    - name: apm_app
+      source: GET /apminsight/app/{id}/{time_window}
+      description: An application (for example a Java or .NET service) monitored by Site24x7 APM Insight through an agent, with its response time, throughput, errors and Apdex over a time window. It groups instances.
+      ai_context:
+        instructions: 's247cli command: apm app'
+      fields:
+        - name: application_info_application_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.application_info.application_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: apm_application
+        - name: application_info_application_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.application_info.application_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: application_info_instance_ids
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.application_info.instance_ids[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: instance_ids
+                term: apm_instance
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: apm app
+            concept: apm_application
+            fixture: docs/apm_app.json
+            flags:
+                - not_recorded
+            id: map.apm_app
+            kind: read
+            lineage:
+                - api.apm_app
+                - fx.docs.apm_app
+                - code.t8
+            scope: Site24x7.Reports.Read
+    - name: apm_instances
+      source: GET /apminsight/ins/{time_window}
+      description: One agent (host and port) of an APM Insight application, with its type (java, dotnet, ...), agent version and performance.
+      ai_context:
+        instructions: 's247cli command: apm instances'
+      fields:
+        - name: instance_info_instance_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].instance_info.instance_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: apm_instance
+        - name: instance_info_instance_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].instance_info.instance_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: instance_info_application_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].instance_info.application_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: app_id
+                term: apm_application
+        - name: instance_info_application_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].instance_info.application_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: app
+        - name: instance_info_ins_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].instance_info.ins_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: instance_info_agent_version
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].instance_info.agent_version
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: agent_version
+        - name: availability_health_info_availability
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].availability_health_info.availability
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: availability
+        - name: response_time_data_response_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].response_time_data.response_time
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: response_ms
+        - name: response_time_data_request_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].response_time_data.request_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: requests
+        - name: response_time_data_error_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].response_time_data.error_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: errors
+        - name: cpu_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].cpu_time
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: cpu_time
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: apm instances
+            concept: apm_instance
+            fixture: docs/apm_instances.json
+            flags:
+                - not_recorded
+            id: map.apm_instances
+            kind: read
+            lineage:
+                - api.apm_instances
+                - fx.docs.apm_instances
+                - code.t8
+            scope: Site24x7.Reports.Read
     - name: audit_list
       source: GET /audit_logs
       description: 'A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.'
@@ -4077,6 +4451,371 @@ datasets:
                 - code.reports
                 - live.m3
             scope: Site24x7.Reports.Read
+    - name: rum_apps
+      source: GET /rum/web/view/userapps/{time_window}
+      description: A web or mobile application (type web, android, ios...) monitored by Real User Monitoring through a script or SDK. It reports unique users, sessions, errors, load time parts and how many users were satisfied, tolerating or frustrated against its Apdex threshold.
+      ai_context:
+        instructions: 's247cli command: rum apps'
+      fields:
+        - name: app_list_app_info_application_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_info.application_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: rum_application
+        - name: app_list_app_info_application_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_info.application_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: app_list_app_info_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_info.type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: app_list_app_info_apdex_threshold
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_info.apdex_threshold
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: apdex_threshold_ms
+        - name: app_list_uniq_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].uniq_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: users
+        - name: app_list_sessions_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].sessions_count
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: sessions
+        - name: app_list_app_data_error_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_data.error_count
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: errors
+        - name: app_list_app_data_total_response_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_data.total_response_time
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: response_ms
+        - name: app_list_app_data_satisfied_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_data.satisfied_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: satisfied
+        - name: app_list_app_data_tolerated_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_data.tolerated_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: tolerated
+        - name: app_list_app_data_frustrated_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_data.frustrated_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: frustrated
+        - name: app_list_app_info_application_key
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_info.application_key
+          dimension:
+            is_time: false
+          description: secret; never printed, redacted in --full
+          datatype: String
+        - name: app_list_app_info_license_key
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_info.license_key
+          dimension:
+            is_time: false
+          description: secret; never printed, redacted in --full
+          datatype: String
+        - name: app_list_app_info_rum_config
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_list[].app_info.rum_config
+          dimension:
+            is_time: false
+          description: secret; never printed, redacted in --full
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: rum apps
+            concept: rum_application
+            fixture: docs/rum_apps.json
+            flags:
+                - not_recorded
+            id: map.rum_apps
+            kind: read
+            lineage:
+                - api.rum_apps
+                - fx.docs.rum_apps
+                - code.t8
+            scope: Site24x7.Reports.Read
+    - name: rum_app
+      source: GET /rum/web/view/{id}/{time_window}
+      description: A web or mobile application (type web, android, ios...) monitored by Real User Monitoring through a script or SDK. It reports unique users, sessions, errors, load time parts and how many users were satisfied, tolerating or frustrated against its Apdex threshold.
+      ai_context:
+        instructions: 's247cli command: rum app'
+      fields:
+        - name: app_info_application_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_info.application_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: rum_application
+        - name: app_info_application_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_info.application_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: app_info_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_info.type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+        - name: app_info_apdex_threshold
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_info.apdex_threshold
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: apdex_threshold_ms
+        - name: uniq_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.uniq_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: users
+        - name: page_views
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.page_views
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: page_views
+        - name: app_data_error_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_data.error_count
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: errors
+        - name: app_data_total_response_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_data.total_response_time
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: response_ms
+        - name: app_data_min_rt
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_data.min_rt
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: min_response_ms
+        - name: app_data_max_rt
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_data.max_rt
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: max_response_ms
+        - name: app_data_satisfied_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_data.satisfied_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: satisfied
+        - name: app_data_tolerated_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_data.tolerated_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: tolerated
+        - name: app_data_frustrated_users
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.app_data.frustrated_users
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: frustrated
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: rum app
+            concept: rum_application
+            fixture: docs/rum_app.json
+            flags:
+                - not_recorded
+            id: map.rum_app
+            kind: read
+            lineage:
+                - api.rum_app
+                - fx.docs.rum_app
+                - code.t8
+            scope: Site24x7.Reports.Read
     - name: sla_availability
       source: GET /reports/sla_reports/availability
       description: 'The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only.'
@@ -6522,6 +7261,54 @@ nonportable_extensions:
                 - anomaly_severity_types
             - certification:
                 status: draft
+              definition: An application (for example a Java or .NET service) monitored by Site24x7 APM Insight through an agent, with its response time, throughput, errors and Apdex over a time window. It groups instances.
+              flags: []
+              id: apm_application
+              lineage:
+                - api.apm_apps
+                - api.apm_app
+                - fx.docs.apm_apps
+                - code.t8
+              name: APM Insight application
+              not_to_confuse:
+                - term: monitor
+                  difference: A monitor is a configured check (monitor_id); an APM application is reported by an agent and has its own application_id.
+              synonyms:
+                - apm
+                - apm insight
+                - apm application
+                - apminsight
+            - certification:
+                status: draft
+              definition: One agent (host and port) of an APM Insight application, with its type (java, dotnet, ...), agent version and performance.
+              flags: []
+              id: apm_instance
+              lineage:
+                - api.apm_instances
+                - fx.docs.apm_instances
+                - code.t8
+              name: APM Insight instance
+              not_to_confuse: []
+              synonyms:
+                - instance
+                - apm instance
+                - ins
+                - instance_id
+            - certification:
+                status: draft
+              definition: 'The time_window path segment of APM Insight and RUM requests: H (last hour), H3, H6, hD (12 hours) or D (1 day), or SD/dd.mm.yyyy for one day.'
+              flags: []
+              id: apm_time_window
+              lineage:
+                - api.apm_apps
+                - code.t8
+              name: APM and RUM time window
+              not_to_confuse: []
+              synonyms:
+                - time_window
+                - time window
+            - certification:
+                status: draft
               definition: 'A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.'
               flags: []
               id: audit_log
@@ -7746,6 +8533,26 @@ nonportable_extensions:
                 - resolution
             - certification:
                 status: draft
+              definition: A web or mobile application (type web, android, ios...) monitored by Real User Monitoring through a script or SDK. It reports unique users, sessions, errors, load time parts and how many users were satisfied, tolerating or frustrated against its Apdex threshold.
+              flags:
+                - inferred
+              id: rum_application
+              lineage:
+                - api.rum_apps
+                - api.rum_app
+                - fx.docs.rum_apps
+                - code.t8
+              name: RUM application
+              not_to_confuse:
+                - term: apm_application
+                  difference: An APM application is measured on the server by an agent; a RUM application is measured in the user's browser or device.
+              synonyms:
+                - rum
+                - real user monitoring
+                - rum app
+                - real user monitor
+            - certification:
+                status: draft
               definition: 'The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only.'
               flags: []
               id: sla_report
@@ -8185,6 +8992,27 @@ nonportable_extensions:
                 - code: "3"
                   name: info
                   meaning: INFO
+            - certification:
+                status: draft
+              concept: apm_time_window
+              id: apm_time_window_code
+              json_keys:
+                - time_window
+              lineage:
+                - api.apm_apps
+                - code.t8
+              name: APM and RUM time windows
+              values:
+                - code: H
+                  name: last_hour
+                - code: H3
+                  name: last_3_hours
+                - code: H6
+                  name: last_6_hours
+                - code: hD
+                  name: last_12_hours
+                - code: D
+                  name: last_day
             - certification:
                 status: draft
               concept: it_automation
@@ -8895,6 +9723,18 @@ nonportable_extensions:
                 - fx.docs.anomaly_monitor
               to: monitor
               traverse: s247cli anomalies monitor <monitor_id>; s247cli anomalies list names the monitors that have any.
+            - cardinality: one_to_many
+              certification:
+                status: draft
+              from: apm_application
+              id: apm_application_has_instances
+              lineage:
+                - api.apm_app
+                - api.apm_instances
+                - fx.docs.apm_app
+                - fx.docs.apm_instances
+              to: apm_instance
+              traverse: s247cli apm app <id> gives instance_ids; s247cli apm instances --app <id> lists them.
             - cardinality: many_to_one
               certification:
                 status: draft

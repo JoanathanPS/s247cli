@@ -63,6 +63,32 @@ func apmWindow(window, date string) (string, error) {
 	return window, nil
 }
 
+// windowFlags are the --window and --date flags of the APM Insight and RUM
+// commands.
+type windowFlags struct{ window, date string }
+
+const windowHelp = `Time window: --window H (last hour, default), H3 (3 hours), H6 (6 hours), hD (12
+hours) or D (1 day); or --date YYYY-MM-DD for that whole day (--date wins).`
+
+func (w *windowFlags) add(cmd *cobra.Command) {
+	cmd.Flags().StringVar(&w.window, "window", "H", "time window: H, H3, H6, hD or D")
+	cmd.Flags().StringVar(&w.date, "date", "", "a whole day, YYYY-MM-DD (overrides --window)")
+}
+
+// suffix returns the time_window path segment, with a leading slash if lead.
+func (w *windowFlags) suffix(lead bool) func() (string, error) {
+	return func() (string, error) {
+		tw, err := apmWindow(w.window, w.date)
+		if err != nil {
+			return "", err
+		}
+		if lead {
+			return "/" + tw, nil
+		}
+		return tw, nil
+	}
+}
+
 // getV is a.get with an explicit API version header.
 func (a *app) getV(ctx context.Context, path string, q url.Values, version string) (json.RawMessage, error) {
 	c, err := a.client()
@@ -134,9 +160,10 @@ type listCmd[T any] struct {
 	Prepare                   func(ctx context.Context) // runs after the fetch, before Conv (extra lookups)
 	Keep                      func(T) bool
 	Flags                     func(cmd *cobra.Command)
-	Redact                    bool   // --full runs site24x7.Redact over every record
-	IDName                    string // when set, the command takes one numeric ID and Path holds a %s for it
-	IDParam                   string // with IDName: send the ID as this query parameter instead of in Path
+	Redact                    bool                   // --full runs site24x7.Redact over every record
+	IDName                    string                 // when set, the command takes one numeric ID and Path holds a %s for it
+	IDParam                   string                 // with IDName: send the ID as this query parameter instead of in Path
+	Suffix                    func() (string, error) // appended to the path at run time (a time window)
 }
 
 func (l listCmd[T]) build(a *app) *cobra.Command {
@@ -164,6 +191,13 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 				if l.IDParam == "" {
 					path = fmt.Sprintf(l.Path, args[0])
 				}
+			}
+			if l.Suffix != nil {
+				sfx, err := l.Suffix()
+				if err != nil {
+					return err
+				}
+				path += sfx
 			}
 			var q url.Values
 			if l.Query != nil {
@@ -238,7 +272,8 @@ type getCmd[T any] struct {
 	Redact                    bool
 	Query                     func() (url.Values, error) // optional query parameters
 	Flags                     func(cmd *cobra.Command)
-	Table                     func(T) any // what -o table shows, when not the record itself
+	Table                     func(T) any            // what -o table shows, when not the record itself
+	Suffix                    func() (string, error) // appended to the path at run time (a time window)
 }
 
 func (g getCmd[T]) build(a *app) *cobra.Command {
@@ -257,6 +292,14 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 			if err := checkID(g.IDName, args[0]); err != nil {
 				return err
 			}
+			path := fmt.Sprintf(g.Path, args[0])
+			if g.Suffix != nil {
+				sfx, err := g.Suffix()
+				if err != nil {
+					return err
+				}
+				path += sfx
+			}
 			var q url.Values
 			if g.Query != nil {
 				var err error
@@ -264,7 +307,7 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 					return err
 				}
 			}
-			raw, err := a.getV(cmd.Context(), fmt.Sprintf(g.Path, args[0]), q, version)
+			raw, err := a.getV(cmd.Context(), path, q, version)
 			if err != nil {
 				return err
 			}

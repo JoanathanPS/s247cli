@@ -1,0 +1,75 @@
+domain: rum
+description: Real User Monitoring applications.
+
+concepts:
+  - id: rum_application
+    name: RUM application
+    definition: >-
+      A web or mobile application (type web, android, ios...) monitored by
+      Real User Monitoring through a script or SDK. It reports unique users,
+      sessions, errors, load time parts and how many users were satisfied,
+      tolerating or frustrated against its Apdex threshold.
+    synonyms: [rum, real user monitoring, rum app, real user monitor]
+    not_to_confuse:
+      - {term: apm_application, difference: "An APM application is measured on the server by an agent; a RUM application is measured in the user's browser or device."}
+    notes:
+      - "The API sends counts and times as strings, and the application key, license key and rum_config are secrets: s247cli converts the numbers, never prints the keys and redacts them in --full."
+      - "total_response_time has no documented unit; in the examples it equals frontend, backend and network time added up, so it reads as an average in milliseconds."
+      - "In the apps list, page_views and the limits belong to the account, not to each application."
+    flags: [inferred]
+    lineage: [api.rum_apps, api.rum_app, fx.docs.rum_apps, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.rum_apps
+    kind: read
+    concept: rum_application
+    endpoint: GET /rum/web/view/userapps/{time_window}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: rum apps
+    fixture: docs/rum_apps.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data.app_list[].app_info.application_id", term: rum_application, type: String, cli: id}
+      - {path: "data.app_list[].app_info.application_name", type: String, cli: name}
+      - {path: "data.app_list[].app_info.type", type: String, cli: type}
+      - {path: "data.app_list[].app_info.apdex_threshold", type: String, cli: apdex_threshold_ms}
+      - {path: "data.app_list[].uniq_users", type: String, cli: users}
+      - {path: "data.app_list[].sessions_count", type: String, cli: sessions}
+      - {path: "data.app_list[].app_data.error_count", type: String, cli: errors}
+      - {path: "data.app_list[].app_data.total_response_time", type: Integer, cli: response_ms}
+      - {path: "data.app_list[].app_data.satisfied_users", type: String, cli: satisfied}
+      - {path: "data.app_list[].app_data.tolerated_users", type: String, cli: tolerated}
+      - {path: "data.app_list[].app_data.frustrated_users", type: String, cli: frustrated}
+      - {path: "data.app_list[].app_info.application_key", type: String, meaning: "secret; never printed, redacted in --full"}
+      - {path: "data.app_list[].app_info.license_key", type: String, meaning: "secret; never printed, redacted in --full"}
+      - {path: "data.app_list[].app_info.rum_config", type: String, meaning: "secret; never printed, redacted in --full"}
+    lineage: [api.rum_apps, fx.docs.rum_apps, code.t8]
+    certification: {status: draft}
+
+  - id: map.rum_app
+    kind: read
+    concept: rum_application
+    endpoint: GET /rum/web/view/{id}/{time_window}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: rum app
+    fixture: docs/rum_app.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.app_info.application_id, term: rum_application, type: String, cli: id}
+      - {path: data.app_info.application_name, type: String, cli: name}
+      - {path: data.app_info.type, type: String, cli: type}
+      - {path: data.app_info.apdex_threshold, type: String, cli: apdex_threshold_ms}
+      - {path: data.uniq_users, type: String, cli: users}
+      - {path: data.page_views, type: String, cli: page_views}
+      - {path: data.app_data.error_count, type: String, cli: errors}
+      - {path: data.app_data.total_response_time, type: Integer, cli: response_ms}
+      - {path: data.app_data.min_rt, type: Integer, cli: min_response_ms}
+      - {path: data.app_data.max_rt, type: Integer, cli: max_response_ms}
+      - {path: data.app_data.satisfied_users, type: String, cli: satisfied}
+      - {path: data.app_data.tolerated_users, type: String, cli: tolerated}
+      - {path: data.app_data.frustrated_users, type: String, cli: frustrated}
+    lineage: [api.rum_app, fx.docs.rum_app, code.t8]
+    certification: {status: draft}

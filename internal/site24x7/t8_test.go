@@ -115,3 +115,14 @@ func TestAnomalyFrom(t *testing.T) {
 		t.Error("severity names")
 	}
 }
+
+func TestAPMRUMStringsAndGaps(t *testing.T) {
+	a := RUMAppFrom(rec(t, `{"uniq_users":"7","sessions_count":"3","app_info":{"application_id":"9","application_name":"x","apdex_threshold":"500","application_key":"K"},"app_data":{"error_count":"2","satisfied_users":"4","total_response_time":120}}`))
+	if a.Users != 7 || a.Sessions != 3 || a.ApdexThresholdMs != 500 || a.Errors != 2 || a.Satisfied != 4 || a.ResponseMs == nil || *a.ResponseMs != 120 || a.MinResponseMs != nil {
+		t.Errorf("%+v", a)
+	}
+	p := APMAppFrom(rec(t, `{"application_info":{"application_id":"1","application_name":"n","instance_count":2},"response_time_data":{"response_time":"12.5"}}`))
+	if p.ResponseMs == nil || *p.ResponseMs != 12.5 || p.Apdex != nil || p.Availability != "" || p.InstanceCount != 2 {
+		t.Errorf("%+v", p)
+	}
+}

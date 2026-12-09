@@ -94,6 +94,38 @@ Also called: version header, Accept header.
 
 Certification: draft.
 
+### APM Insight application (`apm_application`)
+
+An application (for example a Java or .NET service) monitored by Site24x7 APM Insight through an agent, with its response time, throughput, errors and Apdex over a time window. It groups instances.
+
+Also called: apm, apm insight, apm application, apminsight.
+
+Not the same as monitor: A monitor is a configured check (monitor_id); an APM application is reported by an agent and has its own application_id.
+
+Note: The record has rum_info with a rumAppKey (a key of the linked RUM application) and report URLs; s247cli leaves them out and redacts the key in --full.
+
+Note: response_time is milliseconds in the example values; throughput is per minute as the API reports it (not documented).
+
+Certification: draft.
+
+### APM Insight instance (`apm_instance`)
+
+One agent (host and port) of an APM Insight application, with its type (java, dotnet, ...), agent version and performance.
+
+Also called: instance, apm instance, ins, instance_id.
+
+Certification: draft.
+
+### APM and RUM time window (`apm_time_window`)
+
+The time_window path segment of APM Insight and RUM requests: H (last hour), H3, H6, hD (12 hours) or D (1 day), or SD/dd.mm.yyyy for one day.
+
+Also called: time_window, time window.
+
+Note: Not the report period constants of other reports (period=...). s247cli sends --window as given and --date as SD/dd.mm.yyyy; any other value is refused before a request.
+
+Certification: draft.
+
 ### AppLogs entry (`applog`)
 
 One log line stored in Site24x7 AppLogs (log management), with a log type, severity, timestamp, message and type-specific fields. Searched with GET /applog/search/... and the AppLogs query language.
@@ -856,6 +888,24 @@ Note: Report data may stop at info.generated_time if that is before end_time.
 
 Certification: draft.
 
+### RUM application (`rum_application`)
+
+A web or mobile application (type web, android, ios...) monitored by Real User Monitoring through a script or SDK. It reports unique users, sessions, errors, load time parts and how many users were satisfied, tolerating or frustrated against its Apdex threshold.
+
+Also called: rum, real user monitoring, rum app, real user monitor.
+
+Not the same as apm_application: An APM application is measured on the server by an agent; a RUM application is measured in the user's browser or device.
+
+Note: The API sends counts and times as strings, and the application key, license key and rum_config are secrets: s247cli converts the numbers, never prints the keys and redacts them in --full.
+
+Note: total_response_time has no documented unit; in the examples it equals frontend, backend and network time added up, so it reads as an average in milliseconds.
+
+Note: In the apps list, page_views and the limits belong to the account, not to each application.
+
+Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
 ### Scheduled maintenance (`scheduled_maintenance`)
 
 A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.
@@ -1219,6 +1269,20 @@ Codes for the concept Gap. JSON keys: what.
 | alert_logs | Alert logs (no API) |  |
 | infrastructure_events | Infrastructure events (AppLogs only) |  |
 | azure_activity_logs | Azure activity logs (AppLogs only) |  |
+
+Certification: draft.
+
+### APM and RUM time windows (`apm_time_window_code`)
+
+Codes for the concept APM and RUM time window. JSON keys: time_window.
+
+| Code | Name | Meaning |
+|---|---|---|
+| H | last_hour |  |
+| H3 | last_3_hours |  |
+| H6 | last_6_hours |  |
+| hD | last_12_hours |  |
+| D | last_day |  |
 
 Certification: draft.
 
@@ -1857,6 +1921,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 
 - `alarm_of_monitor`: Alarm to Monitor, many to one. s247cli reports alarms [monitor_id]
 - `anomaly_of_monitor`: Anomaly to Monitor, many to one. s247cli anomalies monitor <monitor_id>; s247cli anomalies list names the monitors that have any.
+- `apm_application_has_instances`: APM Insight application to APM Insight instance, one to many. s247cli apm app <id> gives instance_ids; s247cli apm instances --app <id> lists them.
 - `applog_of_monitor`: AppLogs entry to Monitor, many to one.
 - `automation_log_of_automation`: Automation log to IT automation, many to one. s247cli automations logs --action <action_id> lists one automation's runs for a day
 - `availability_per_location`: Availability report to Monitoring location, one to many. s247cli reports availability <id> --locations
@@ -1897,6 +1962,9 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /reports/anomaly/monitor_groups` | 2.0 | Site24x7.Reports.Read | `anomalies group` | Anomaly |
 | read | `GET /reports/anomaly` | 2.0 | Site24x7.Reports.Read | `anomalies list` | Anomaly |
 | read | `GET /reports/anomaly/monitors/type` | 2.0 | Site24x7.Reports.Read | `anomalies monitor` | Anomaly |
+| read | `GET /apminsight/app/{id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `apm app` | APM Insight application |
+| read | `GET /apminsight/app/{time_window}` | 2.0 | Site24x7.Reports.Read | `apm apps` | APM Insight application |
+| read | `GET /apminsight/ins/{time_window}` | 2.0 | Site24x7.Reports.Read | `apm instances` | APM Insight instance |
 | read | `GET /applog/search/{start}/{end}/1-{limit}/{desc\|asc}?query=` | 2.0 | Site24x7.Reports.Read | `logs search` | AppLogs entry |
 | read | `GET /audit_logs` | 2.0 | Site24x7.Operations.Read | `audit list` | Audit log entry |
 | read | `GET /it_automation/{id}` | 2.0 | Site24x7.Operations.Read | `automations get` | IT automation |
@@ -1923,6 +1991,8 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /on_call_schedules` | 2.0 | Site24x7.Admin.Read | `oncall list` | On-call schedule |
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
+| read | `GET /rum/web/view/{id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `rum app` | RUM application |
+| read | `GET /rum/web/view/userapps/{time_window}` | 2.0 | Site24x7.Reports.Read | `rum apps` | RUM application |
 | read | `GET /reports/sla_reports/availability` | 2.0 | Site24x7.Reports.Read | `reports sla availability` | SLA report |
 | read | `GET /reports/sla_reports/composite` | 2.0 | Site24x7.Reports.Read | `reports sla composite` | SLA report |
 | read | `GET /reports/sla_reports/response` | 2.0 | Site24x7.Reports.Read | `reports sla response` | SLA report |
