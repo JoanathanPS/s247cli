@@ -5,13 +5,14 @@
 - 2026-12-09: s247cli moved to https://github.com/JoanathanPS/s247cli (main). HANDOFF, notes and
   tools/crawl.py copied to the repo (docs/ontology/, tools/crawler/). Crawl output never committed.
 - 2026-12-09: crawl finished. crawl/INDEX.md built.
+- 2026-12-09: docs cap raised; all of /help/ crawled (2003 URLs). INDEX.md rebuilt: api 904, docs 1997, kb 87, ui 357.
 
 ## Step status
 | Step | Status | Resume / rebuild |
 |---|---|---|
 | 1 API reference | DONE: 904 files in crawl/api/ (86 groups) from the single /help/api/ page | `tools/.venv/Scripts/python tools/crawl.py resplit` |
-| 2 Help docs | DONE: 800 pages in crawl/docs/ (cap reached). 2 failed, both 404: /kb/ and nsx-manager.html | `tools/.venv/Scripts/python -u tools/crawl.py docs` (raise DOC_CAP to go further) |
-| 2b KB | DONE: 87 saved in crawl/kb/, 546 skipped (no /api/ or applog in the article body), 1 failed, out of 638 links. 1 rename redirect noted in INDEX | `tools/.venv/Scripts/python -u tools/crawl.py kb` |
+| 2 Help docs | DONE: all of /help/. 2003 URLs fetched, 1997 files in crawl/docs/ (some URLs share a file name). 25 failed: broken links on the site (24 x 404, 1 x 403). The first run stopped at 800; a resume bug dropped capped URLs, fixed (seen-but-unfetched URLs are re-queued) | `tools/.venv/Scripts/python -u tools/crawl.py docs` (DOC_CAP 5000) |
+| 2b KB | DONE (links from the first 800 help pages): 87 saved in crawl/kb/, 546 skipped (no /api/ or applog in the article body), 1 failed, out of 638 links. 1 rename redirect noted in INDEX | `tools/.venv/Scripts/python -u tools/crawl.py kb` |
 | 3 UI walkthrough | DONE: 357 screen files in crawl/ui/ from 25 scan parts (crawl/ui/_scans/part-00..22 + _done) | `tools/.venv/Scripts/python tools/ui_render.py` |
 | 4 INDEX.md | DONE: crawl/INDEX.md (every file + one-line summary, gaps, redirects) | `tools/.venv/Scripts/python tools/build_index.py` |
 

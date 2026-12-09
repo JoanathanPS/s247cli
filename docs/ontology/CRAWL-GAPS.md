@@ -1,0 +1,245 @@
+# Site24x7 crawl: gaps
+
+Gaps section of the crawl index (crawl/INDEX.md, built 2026-12-09 by tools/build_index.py in the ontology workspace). Paths refer to the crawl output, which is not in this repo. Counts: api 904 files, docs 1997, kb 87, ui 357.
+
+
+
+### UI features with no API
+
+- APM business-transaction config and request attributes have no API. (e.g. `ui/admin-apm-insight-apm-business-txn-rules-configuration.md`)
+- No API section. (e.g. `ui/admin-apm-insight-auto-profiler-rule.md`)
+- Saved searches/alerts/log tags have no section in /help/api (saved_searches/download only in KB). (e.g. `ui/admin-applog-alerts.md`)
+- Notification templates have no API section. (e.g. `ui/admin-configuration-profiles-notification-template.md`)
+- Device key documented only in Introduction > Device Key. (e.g. `ui/admin-developer-device-key.md`)
+- Downloads page (agents, pollers) has no API. (e.g. `ui/admin-downloads-downloads.md`)
+- Form fields map to Monitor Parameters (POST); read-only scope only reads them back via Retrieve Monitor. (e.g. `ui/admin-inventory-add-monitor.md`)
+- ADDM flow map has no API. (e.g. `ui/admin-inventory-addm-flow-map.md`)
+- Import/export are UI-only (CSV). (e.g. `ui/admin-inventory-export-monitors.md`)
+- Group-by and Active/Suspended counts computed client-side. (e.g. `ui/admin-inventory-monitors.md`)
+- Smart Groups have no API section. (e.g. `ui/admin-inventory-smart-groups-list.md`)
+- Workflows (circuits) have no API section. (e.g. `ui/admin-it-automation-circuit-executions.md`)
+- Scheduled IT automation list/form not a separate API section. (e.g. `ui/admin-it-automation-schedule-it-automations.md`)
+- Account settings have no read API in /help/api. (e.g. `ui/admin-my-account-my-account.md`)
+- Latency, HA, health and inventory dashboards have no API. (e.g. `ui/admin-onpremise-poller-healthdashboard.md`)
+- Alert Logs (sent notifications) have no API section. (e.g. `ui/admin-operations-alert-logs.md`)
+- Help assistant page; no API. (e.g. `ui/admin-quick-links.md`)
+- Public reports have no API section. (e.g. `ui/admin-share-public-reports.md`)
+- AI integrations and log forwarding have no API section. (e.g. `ui/admin-third-party-integration-ai-integration.md`)
+- Alarm categories have no API section. (e.g. `ui/admin-user-management-alarms-category.md`)
+- Custom roles have no API section. (e.g. `ui/admin-user-management-user-roles.md`)
+- Zia agents/tasks/guardrails have no API section. (e.g. `ui/admin-zia-guardrail-profiles.md`)
+- Alarm acknowledge/assign state and alarm categories not in the read APIs. (e.g. `ui/alarms-main.md`)
+- Flow map, custom attributes and host license views have no API. (e.g. `ui/apm-apm-custom-attributes.md`)
+- LLM Observability (beta) has no API section. (e.g. `ui/apm-llm-details-dashboard-d.md`)
+- Mobile APM has no API section. (e.g. `ui/apm-mobile-list.md`)
+- AppLogs search API (/api/applog/search) is only in help/KB pages, not in /help/api. (e.g. `ui/applog-search.md`)
+- Only Azure has its own API section; AWS/GCP views go through monitors. (e.g. `ui/cloud-main.md`)
+- Confirmed-vs-detected anomaly toggle not documented in API. (e.g. `ui/home-anomaly-summary.md`)
+- Capacity Planning has no API section. (e.g. `ui/home-capacity.md`)
+- Dashboard widgets and custom dashboards have no documented read API (s247cli uses an undocumented endpoint; see STATUS.md). (e.g. `ui/home-dashboards.md`)
+- In-app assistant/onboarding checklist; no API. (e.g. `ui/home-help-assistant.md`)
+- Group health roll-up view composed client-side. (e.g. `ui/home-monitor-groups.md`)
+- Reanalyze (rerun RCA) is UI-only; API only reads the RCA report. DNS/traceroute tables come from the RCA report body. (e.g. `ui/home-monitors-id-rca.md`)
+- Lighthouse, CDN Report, Web Vitals, Apdex and industry rank tiles have no documented API; Trigger Test Alert and Add Outage are writes. (e.g. `ui/home-monitors-id-summary.md`)
+- License usage tiles (Basic/Host/Advanced) and 'Confirmed anomalies' counter not in current_status. (e.g. `ui/home-monitors.md`)
+- NOC view layout is UI-only. (e.g. `ui/home-noc-view.md`)
+- Outage comments/RCA links only partly exposed (see 26-rca-report). (e.g. `ui/home-outages.md`)
+- SLO (service level objectives) have no API section. (e.g. `ui/home-slos-list.md`)
+- Platform-specific views have no API section. (e.g. `ui/hpe_morpheus-hpe-morpheus.md`)
+- Kubernetes dashboards have no API section. (e.g. `ui/kubernetes-kubernetes-infrastructure-dashboard.md`)
+- Meraki org discovery wizard is UI-only; discovered devices read back as monitors. (e.g. `ui/meraki-meraki-discovery-merakiorg.md`)
+- Flow export configuration and NetFlow traffic views have no API section. (e.g. `ui/netflow-flow-export-form.md`)
+- Network device discovery/inventory have no API section. (e.g. `ui/network-agentless-discovery-hp.md`)
+- Plugin catalogue has no API. (e.g. `ui/plugins-plugin.md`)
+- CDN report has no API section. (e.g. `ui/reports-cdn-reports-list.md`)
+- Global benchmark report has no API. (e.g. `ui/reports-global-benchmark-report-reports-list.md`)
+- Advanced Analytics (Zoho Analytics) has no API. (e.g. `ui/reports-zanalytics-reports-list.md`)
+- SDN integrations have no API section. (e.g. `ui/sdn-arista-cloudvision-cloudvision.md`)
+- Server inventory views have no dedicated API beyond monitors/current_status. (e.g. `ui/server-server-list-all.md`)
+- Health dashboard and child-type lists (datastore, resource pool...) not documented as APIs. (e.g. `ui/vmware-bulk-update.md`)
+- List view columns (performance, last polled) partly derived; no list-by-type endpoint beyond current_status filters. (e.g. `ui/web-bgp.md`)
+- Discovered resources have no API. (e.g. `ui/web-discovered-resources.md`)
+
+### API fields with no mention in help or KB pages
+
+Exact attribute names from API parameter tables that no crawled help/KB page contains. Heuristic: a field may be documented under a different label.
+
+- **02-getting-started** (5): `certauth`, `expt`, `prtcl`, `rcvd`, `ttlo`
+- **03-monitor-parameters** (185): `action_ids`, `ad_domain`, `ad_forest`, `ajax_enabled`, `apdex_threshold`, `api_id`, `api_type`, `application_type`, `async_dc_enabled`, `attachment_file_name`, `auth_method`, `auth_pass`, `auth_user`, `authentication_required`, `auto_discover_ebssnapshots`, `auto_discovery_ds`, `aws_access_key`, `aws_account_id`, `aws_arn`, `aws_child_type`, `aws_discover_services`, `aws_discovery_frequency`, `aws_exclude_discovery_type`, `aws_exclude_tags`, `aws_external_id` ...
+- **04-monitors** (9): `aws_external_id`, `extend_mute`, `instance_id`, `monitor_ids`, `mute_time`, `mute_time_iso`, `muted_resource_list`, `resource_group_list`, `resource_state`
+- **05-vmware-esx-esxi-server-metric-details** (1): `collectiontime`
+- **06-current-status** (10): `apm_required`, `configuration_error`, `group_required`, `locations_required`, `monitor_type_name`, `parent_info`, `plugin_info`, `status_name`, `status_required`, `suspended_required`
+- **07-basic-availability** (11): `availability_duration`, `down_count`, `downtime_duration`, `downtime_percentage`, `maintenance_duration`, `maintenance_percentage`, `maintenance_required`, `subgroup_monitors`, `summary_details`, `unmanaged_duration`, `unmanaged_percentage`
+- **08-msp** (25): `advanced_additional_checks`, `advanced_additional_checks_used`, `advanced_monitor_count`, `advanced_monitors`, `alert_credits`, `all_monitor_count`, `app_log_size`, `applog_details`, `basic_additional_checks`, `basic_additional_checks_used`, `basic_monitors`, `configuration_error`, `customer_name`, `enabled_products`, `free_alert_credits`, `hourly_pricing`, `interfaces_details`, `mobileapm_details`, `network_interfaces`, `package_id`, `rum_details`, `rum_page_views`, `status_name`, `technician_zuid`, `total_monitors`
+- **09-business-units** (25): `advanced_additional_checks`, `advanced_additional_checks_used`, `advanced_monitor_count`, `advanced_monitors`, `advanced_monitors_multiple`, `alert_credits`, `all_monitor_count`, `app_log_size`, `app_logs_multiple`, `applog_details`, `basic_additional_checks`, `basic_additional_checks_used`, `basic_monitors`, `basic_monitors_multiple`, `enabled_products`, `free_alert_credits`, `interfaces_details`, `mobileapm_details`, `mobileapm_multiple`, `network_interfaces`, `network_interfaces_multiple`, `rum_details`, `rum_page_views`, `rum_page_views_multiple`, `total_monitors`
+- **10-summary-reports** (13): `availability_details`, `availability_duration`, `business_hours_id`, `down_count`, `downtime_duration`, `downtime_percentage`, `maintenance_duration`, `maintenance_percentage`, `subgroup_monitors`, `summary_details`, `unit_of_time`, `unmanaged_duration`, `unmanaged_percentage`
+- **11-availability-summary-reports** (12): `availability_details`, `availability_duration`, `business_hours_id`, `down_count`, `downtime_duration`, `downtime_percentage`, `maintenance_duration`, `maintenance_percentage`, `subgroup_monitors`, `summary_details`, `unmanaged_duration`, `unmanaged_percentage`
+- **12-step-summary-reports** (2): `maintainance_required`, `subgroup_monitors`
+- **13-busy-hours-report** (2): `segment_type`, `segment_type_name`
+- **14-health-trend-report** (3): `alarm_count`, `down_count`, `subgroup_monitors`
+- **15-forecast-reports** (8): `child_name`, `current_value`, `forcast_value_by_day`, `forcast_value_by_percent`, `is_percentage`, `is_percentage_required`, `no_forecast`, `report_attribute`
+- **19-performance-reports** (9): `business_hours_id`, `child_id`, `is_forecast_required`, `metric_aggregation`, `moving_average`, `report_attribute`, `subgroup_monitors`, `table_data`, `unit_of_time`
+- **20-custom-reports** (2): `attribute_title`, `selection_type_name`
+- **22-outage-and-alarms** (6): `business_hours_id`, `comment_id`, `comment_time`, `latest_comment`, `parent_id`, `technician_zuid`
+- **23-sla-reports** (9): `best_response_time`, `sla_achieved`, `sla_availability_percentage`, `sla_colour`, `sla_expected`, `sla_id`, `sla_name`, `sla_response_time_percentage`, `sla_targetname`
+- **24-security-reports** (14): `collection_time`, `defaced_links_count`, `expiry_date`, `gsb_threat_info`, `ip_address`, `is_malware`, `is_phishing`, `is_unwanted_software`, `issued_date`, `links_count`, `malware_time`, `phishing_time`, `report_details`, `unwanted_software_time`
+- **25-log-report** (7): `collection_time`, `content_length`, `data_collection_type`, `dns_time`, `resolved_ip`, `response_code`, `ssl_time`
+- **26-rca-report** (10): `dig_output`, `down_duration`, `downtime_end`, `downtime_start`, `ideal_mtr_net_path`, `image_file`, `is_raw_data`, `location_name`, `mtr_net_path`, `prev_dig_output`
+- **27-monitor-groups** (10): `dependency_resource_ids`, `group_type`, `health_threshold_count`, `healthcheck_profile_id`, `monitor_ids`, `monitor_names`, `on_call_schedule_id`, `subgroup_required`, `suppress_alert`, `third_party_services`
+- **28-subgroups** (7): `group_type`, `health_threshold_count`, `healthcheck_profile_id`, `on_call_schedule_id`, `parent_group_id`, `third_party_services`, `top_group_id`
+- **29-business-view** (1): `group_status`
+- **30-users** (5): `alert_settings`, `cloudspend_role`, `consent_for_non_eu_alerts`, `job_title`, `statusiq_role`
+- **31-user-groups** (2): `attribute_group_id`, `product_id`
+- **32-attribute-alert-groups** (1): `attribute_list`
+- **33-on-call-schedules** (3): `excluded_days`, `on_call_schedule_id`, `schedule_name`
+- **34-location-profiles** (10): `city_name`, `city_short`, `country_name`, `outer_regions_location_consent`, `primary_location`, `probe_info`, `restrict_alt_loc`, `secondary_check_frequency`, `secondary_locations`, `use_ipv6`
+- **35-threshold-parameters** (2348): `aborted_clients`, `accelerator_health_check`, `accelerator_memory_usage`, `accelerator_utilization`, `accepted_requests`, `accepted_route`, `access_failed_delete_req_per_sec`, `access_failed_insert_req_per_sec`, `accnt_delivery_errors`, `accnt_delivery_throttling`, `accnt_forwarded_bytes`, `accnt_forwarded_log_events`, `accnt_subscription_filter`, `accnt_transformer`, `account_disabled`, `account_region_events_closed`, `account_region_events_open`, `account_region_events_total`, `account_region_events_upcoming`, `account_service_events_closed`, `account_service_events_open`, `account_service_events_total`, `account_service_events_upcoming`, `acknowledge_rate`, `active_connection_count` ...
+- **37-time-based-threshold-profiles** (3): `default_threshold_profile_id`, `profile_type`, `time_based_threshold`
+- **38-enhanced-notification-profiles** (10): `business_hours_id`, `escalation_automations`, `escalation_wait_time`, `notification_delay`, `notification_medium`, `notify_after_executing_actions`, `notify_every`, `outside_business_hours`, `rca_needed`, `suppress_automation`
+- **40-resource-checks-parameters** (5): `checkid`, `checkname`, `checktype`, `configjson`, `parentdir`
+- **41-oauth-providers** (11): `access_token_uri`, `auth_method`, `auth_pass`, `auth_user`, `authorization_uri`, `auto_reauthorize`, `expiry_time`, `oauth2_flow`, `provider_name`, `request_body`, `send_token_as`
+- **42-web-tokens** (10): `auth_pass`, `auth_user`, `request_content_type`, `request_param`, `send_token_as`, `token_fetch_expression`, `token_id`, `token_name`, `token_refresh_time`, `token_uri`
+- **44-global-parameters** (6): `function_type`, `function_value`, `member_id`, `parameter_id`, `parameter_name`, `parameter_value`
+- **45-audit-logs** (3): `previous_params`, `time_greater_than`, `time_less_than`
+- **46-it-automation-parameters** (32): `action_message`, `action_method`, `action_subject`, `action_timeout`, `action_type`, `action_url`, `auth_method`, `aws_action_type`, `aws_emr_monitors`, `aws_fsx_monitor`, `conf_set`, `custom_parameters`, `destination_monitor`, `explicit_hash_key`, `hyperv_action_type`, `hyperv_monitor`, `iis_action_type`, `iis_monitor`, `oauth2_provider`, `os_type`, `partition_key`, `report_path`, `request_body`, `script_type`, `send_custom_parameters` ...
+- **47-it-automation** (2): `action_id`, `action_id_id`
+- **48-it-automation-logs** (5): `action_id`, `action_reason`, `action_status`, `action_type`, `executed_time`
+- **49-third-party-integrations** (43): `action_on_availability`, `alert_tags_id`, `amazon_monitor`, `auth_method`, `channel_url`, `close_custom_parameters`, `close_method`, `close_send_custom_parameters`, `close_send_incident_parameters`, `close_status`, `close_url`, `company_id`, `created_time`, `critical_alert`, `custom_parameters`, `event_bus_arn`, `event_source_arn`, `event_source_name`, `event_source_state`, `event_sources`, `gcp_monitor_id`, `hookurl`, `instance_url`, `is_poller_webhook`, `manage_tickets` ...
+- **50-tags** (4): `tag_color`, `tag_name`, `tag_type`, `tag_value`
+- **51-configuration-rules** (5): `rule_id`, `rule_monitor_type`, `rule_type`, `rule_type_name`, `stop_executing_other_rules`
+- **52-bulk-action** (14): `alert_required`, `apm_agent_config_profile_id`, `bulk_action_type`, `failed_monitors`, `failure_count`, `inprogress_count`, `logneeded`, `operation_type`, `poll_interval`, `statsd_enabled`, `stop_allowed`, `success_count`, `suppress_alert`, `total_count`
+- **53-schedule-maintenances** (18): `end_day`, `execute_every`, `maintenance_end_after_times`, `maintenance_end_on`, `maintenance_end_type`, `maintenance_start_on`, `maintenance_start_time`, `maintenance_type`, `monitor_group_names`, `monitor_names`, `monthly_start_date`, `perform_monitoring`, `start_after`, `start_day`, `start_week`, `subgroup_monitors`, `tag_name_values`, `week_days`
+- **54-business-hours** (2): `business_hours_id`, `time_config`
+- **55-schedule-reports** (19): `aws_monitor_type`, `best_response_time`, `business_hours_id`, `days_to_expiry`, `meta_info`, `monitor_group_id`, `plugin_id`, `report_criteria`, `report_frequency`, `report_period_id`, `report_periods`, `report_resource_type`, `schedule_execution_time`, `scheduled_date`, `scheduled_day`, `scheduled_month`, `scheduled_time`, `sla_required`, `subgroup_monitors`
+- **56-milestone-markers** (3): `marker_time`, `milestone_type`, `new_marker_time`
+- **57-sla-settings** (5): `business_hours_id`, `sla_id`, `slo_availability`, `slo_responsetime`, `target_id`
+- **58-status-pages** (10): `announcement_id`, `embed_code`, `expiry_time`, `layout_type`, `public_viewid`, `show_maintenance`, `show_on_top`, `show_performance`, `show_transaction_time`, `status_viewid`
+- **59-operations-dashboards** (5): `dashboard_viewid`, `embed_code`, `layout_type`, `subgroup_monitors`, `visited_user`
+- **60-uptime-buttons** (5): `button_type`, `picked_color`, `time_period`, `uptime_embed_code`, `uptime_value`
+- **61-subscriptions** (13): `advanced_additional_checks`, `advanced_additional_checks_used`, `advanced_monitor_count`, `advanced_monitors`, `alert_credits`, `all_monitor_count`, `basic_additional_checks`, `basic_additional_checks_used`, `basic_monitors`, `free_alert_credits`, `rum_details`, `rum_page_views`, `total_monitors`
+- **62-anomaly** (17): `anomaly_chart_data`, `anomaly_comment`, `anomaly_count`, `anomaly_data`, `anomaly_info`, `anomaly_summary`, `anomaly_table_data`, `attribute_group_id`, `attribute_unit`, `base_value`, `enable_scoring`, `formatted_attribute`, `location_comments`, `location_name`, `occurred_time`, `parent_id`, `present_value`
+- **63-apm-insight-applications** (31): `agent_version`, `apdex_data`, `application_id`, `application_info`, `availability_health_info`, `availability_url`, `avalability`, `cpu_time`, `error_count`, `exception_info`, `fatal_count`, `frustrated_count`, `has_health_attribute`, `health_url`, `host_count`, `ins_type`, `instance_count`, `last_communication_time`, `managed_state`, `max_response_time`, `min_response_time`, `request_count`, `response_time_data`, `rum_info`, `satisfied_count` ...
+- **64-apm-insight-instances** (41): `agent_upgrade_status`, `agent_version`, `alert_message`, `apdex_data`, `app_config`, `application_id`, `application_info`, `availability_health_info`, `availability_url`, `avalability`, `cloud_type`, `cpu_time`, `error_count`, `exception_info`, `fatal_count`, `frustrated_count`, `has_health_attribute`, `health_url`, `host_count`, `host_license`, `ins_type`, `instance_count`, `instance_id`, `instance_info`, `is_cloud_app` ...
+- **65-apm-insight-metrics** (26): `apdex_data`, `application_id`, `attribute_type`, `cpu_time`, `db_name`, `db_operation_info`, `error_count`, `exception_info`, `fatal_count`, `frustrated_count`, `max_response_time`, `min_response_time`, `operation_id`, `operation_name`, `request_count`, `response_time_data`, `satisfied_count`, `table_name`, `time_window`, `tolerating_count`, `total_response_time`, `transaction_id`, `transaction_info`, `txn_id`, `txn_type` ...
+- **66-apm-insight-traces** (26): `agent_version`, `application_id`, `attr_trc_constant`, `collection_time`, `components_break_up`, `cpu_time`, `exception_count`, `external_count`, `ins_type`, `instance_id`, `is_error`, `memory_allocated`, `response_bytes`, `response_code`, `slowest_components`, `sql_time`, `thread_id`, `thread_name`, `time_window`, `trace_data`, `trace_details`, `trace_info`, `transaction_id`, `transaction_info`, `txn_id` ...
+- **67-apm-insight-reports** (8): `apdexgraph`, `attribute_type`, `avgresponsetimethroughputgraph`, `graph_constant`, `responsetimegraph`, `time_window`, `txn_id`, `txn_type`
+- **68-apm-insight-jvm-iis-metrics** (24): `appresponsedata`, `boot_classpath`, `cachedata`, `classes_info`, `classesloaded`, `classesunloaded`, `cpu_and_user_time`, `cpu_util_graph_data`, `current_collections_count_and_time`, `heap_memory`, `java_arguments`, `jit_time`, `jittime`, `jvm_config_info`, `jvm_metrics`, `live_and_deamon_threads`, `networkstatistics`, `run_time_memory_info`, `runtimefreememory`, `runtimetotalmemory`, `sessiondata`, `status_message`, `time_window`, `total_collections_count_and_time`
+- **69-apm-insight-agent-configurations** (1): `is_default`
+- **70-rum-applications** (35): `ajax_page_views`, `apdex_threshold`, `app_data`, `app_info`, `app_list`, `application_id`, `application_key`, `backend_time`, `dns_time`, `document_download_time`, `document_processing_time`, `document_rendering_time`, `error_count`, `first_byte_time`, `frontend_time`, `frustrated_users`, `last_archieved_time`, `max_rt`, `min_rt`, `network_time`, `new_users`, `page_rendering_time`, `page_views`, `page_views_limit`, `pageviews_limit` ...
+- **71-rum-application-metrics** (14): `apdex_threshold`, `app_info`, `application_id`, `application_key`, `average_response_time`, `browserslist`, `count_graph`, `devices_list`, `map_data`, `rt_graph`, `rt_list`, `time_window`, `total_count`, `total_response_time`
+- **72-rum-application-filterable-performance** (7): `application_id`, `average_response_time`, `device_connection`, `device_memory`, `device_view_port`, `time_window`, `total_count`
+- **73-rum-application-top-10-report** (9): `apdex_threshold`, `app_info`, `application_id`, `application_key`, `beacon_type`, `isps_graph`, `map_data`, `rum_config`, `time_window`
+- **74-rum-application-top-n-report** (9): `apdex_threshold`, `app_info`, `application_id`, `application_key`, `beacon_type`, `isps_graph`, `map_data`, `rum_config`, `time_window`
+- **75-rum-application-graph-data** (9): `apdex_threshold`, `app_info`, `application_id`, `application_key`, `gantt_chart_data`, `responsetimegraph`, `rt_graph`, `throughputgraph`, `time_window`
+- **76-rum-application-individual-transaction-d** (28): `apdex_threshold`, `app_data`, `app_info`, `application_id`, `application_key`, `backend_time`, `beacon_type`, `dns_time`, `document_download_time`, `document_processing_time`, `document_rendering_time`, `error_count`, `first_byte_time`, `frontend_time`, `frustrated_users`, `last_archieved_time`, `max_rt`, `min_rt`, `network_time`, `page_rendering_time`, `redirection_time`, `rum_config`, `satisfied_users`, `time_window`, `tolerated_users` ...
+- **77-rum-application-individual-transaction-g** (6): `application_id`, `avgresponsetimethroughputgraph`, `responsetimegraph`, `spilitupgraph`, `throughputgraph`, `time_window`
+- **78-rum-js-errors** (3): `application_id`, `error_list`, `time_window`
+- **79-rum-resources** (4): `application_id`, `domain_location`, `resource_types`, `time_window`
+- **80-azure** (1): `inventory_details`
+- **82-applog-log-types** (5): `api_upload`, `logtype_id`, `max_upload_limit`, `saved_search`, `searchable_days`
+- **83-applog-log-profiles** (5): `created_time`, `exclude_filenames`, `include_filenames`, `logtype_display_name`, `monitors_count`
+- **84-credential-profiles** (4): `associated_monitor_count`, `credential_profile_id`, `credential_type`, `is_credential_associated`
+- **85-on-premise-poller** (2): `failover_poller_id`, `primary_poller_id`
+- **86-on-premise-poller-group** (10): `action_type`, `is_redistribute_monitors`, `poller_group_id`, `pollergroup_id`, `primary_poller_list`, `primarylist`, `remove_poller`, `standby_poller_list`, `standbylist`, `takeover_poller`
+
+### Endpoints named in help/KB pages but not in the API reference
+
+- `/api/Navigator/deviceMemory` - help__apm__rum__data-collected-in-rum.md
+- `/api/PerformanceResourceTiming` - help__apm__rum__waterfall-analysis.md
+- `/api/Performance_API/Resource_timing` - help__apm__rum__waterfall-analysis.md
+- `/api/Site24x7-API.html` - help__admin.md
+- `/api/Window/screen` - help__apm__rum__data-collected-in-rum.md
+- `/api/aaaLogin.json` - kb/apis-used-for-vmware-sdwan.md, kb/what-are-the-meraki-apis-used-for-monitoring-in-site24x7.md
+- `/api/add_new_access_tokn.htm` - help__sdn__aruba-central.md
+- `/api/applog/search/{}/{}/{}-1000/desc` - help__log-management__export-logs.md
+- `/api/applog/search/{}/{}/{}-{}/desc` - help__log-management__export-logs.md
+- `/api/current_status/type/RESTAPISEQ` - help__admin__adding-a-monitor__rest-api-transaction.md
+- `/api/custom_tracker` - help__apm__ruby-agent__custom-instrumentation-and-exception-tracking-via-Ruby-agent-API.md
+- `/api/docs/guides/error-codes` - kb/how-to-integrate-site24x7-with-openai-chatgpt.md
+- `/api/errors` - kb/how-to-integrate-site24x7-with-openai-chatgpt.md
+- `/api/getting-started.html` - help__apm__nodejs-agent__rum-script-injection.md
+- `/api/index.html` - help__admin__developer__api.md, help__msp__getting-started-with-site24x7-api.md, kb/the-outgoing-ips-from-your-network-that-have-to-be-whitelisted-for-api-access.md
+- `/api/location` - help__admin__developer__terraform.md
+- `/api/monitor_groups/status` - help__msp__getting-started-with-site24x7-api.md
+- `/api/msp/customers/portals` - help__msp__getting-started-with-site24x7-api.md
+- `/api/oauth/token` - help__admin__adding-a-monitor__cloud-applications__mongodb-atlas-monitoring.md
+- `/api/one` - help__admin__operations__infrastructure-events.md
+- `/api/overview` - kb/api-exceeded-error.md, kb/authentication-failed-error-child-databases.md, kb/troubleshoot-error111-conection-refused-for-rabbitmq.md (+3)
+- `/api/products` - help__apm__dotnet-agent__view-method-type-in-web-service-calls.md
+- `/api/rest-api.html` - help__admin__third-party-integration__servicedesk-plus.md
+- `/api/rest-api.html$key` - help__admin__third-party-integration__servicedesk-plus.md
+- `/api/rest/webhook-only-app` - help__log-management__zoom-monitoring.md
+- `/api/rest/webhook-reference` - help__log-management__zoom-monitoring.md
+- `/api/rest/zoom-events-api` - help__log-management__zoom-monitoring.md
+- `/api/rest/{}` - help__admin__third-party-integration__webhooks.md
+- `/api/sessionMngr` - help__admin__adding-a-monitor__veeam-enterprise-manager-monitor.md
+- `/api/short/bu/business` - help__statusiq__api.md
+- `/api/short/thirdparty_services` - help__statusiq__api.md
+- `/api/sig-v4-authenticating-requests.html` - help__admin__adding-a-monitor__rest-api-monitor.md, help__admin__adding-a-monitor__rest-api-transaction.md, help__metrics__data-lake__rest-api-metric-monitor.md
+- `/api/signals/statuspages/{}/component_status/{}` - help__statusiq__api.md
+- `/api/statuspages` - help__statusiq__api.md
+- `/api/statuspages/components` - help__statusiq__api.md
+- `/api/statuspages/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/component_groups` - help__statusiq__api.md
+- `/api/statuspages/{}/component_groups/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/component_status/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/components` - help__statusiq__api.md
+- `/api/statuspages/{}/components/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/cookie_consent` - help__statusiq__api.md
+- `/api/statuspages/{}/email_customization/advanced/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/email_customization/send_email_preview` - help__statusiq__api.md
+- `/api/statuspages/{}/email_customization/simple` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/active` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/active/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/active/{}/incident_status_updates` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/active/{}/incident_status_updates/VTVS1VPMH0U4bxEqwjOqfmVhBQeRiUmLF2qTvQcRV_sTWQ-AJbCBw8jNyktheW38cUKw` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/resolved` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/resolved/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/resolved/{}/incident_status_updates/VTVS1VPMH0U4bxEqwjOqfmVhBQeRiUmLF2qTvQcRV_sTWQ-AJbCBw8jNyktheW38cUKw` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/resolved/{}/postmortem` - help__statusiq__api.md
+- `/api/statuspages/{}/incidents/resolved/{}/postmortem_attachments` - help__statusiq__api.md
+- `/api/statuspages/{}/license` - help__statusiq__api.md
+- `/api/statuspages/{}/maintenance` - help__statusiq__api.md
+- `/api/statuspages/{}/maintenance/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/metrics` - help__statusiq__api.md
+- `/api/statuspages/{}/metrics/data_source_config` - help__statusiq__api.md
+- `/api/statuspages/{}/metrics/data_source_config/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/metrics/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/metrics/{}/data` - help__statusiq__api.md
+- `/api/statuspages/{}/metrics/{}/reset` - help__statusiq__api.md
+- `/api/statuspages/{}/rebrand/custom_domain` - help__statusiq__api.md
+- `/api/statuspages/{}/resolved/incidents/{}/postmortem/attachments` - help__statusiq__api.md
+- `/api/statuspages/{}/security/ip_ranges` - help__statusiq__api.md
+- `/api/statuspages/{}/security/page_password` - help__statusiq__api.md
+- `/api/statuspages/{}/security/search_engine_crawling` - help__statusiq__api.md
+- `/api/statuspages/{}/short/thirdparty_services` - help__statusiq__api.md
+- `/api/statuspages/{}/site24x7_maintenance_notification/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/subscribers` - help__statusiq__api.md
+- `/api/statuspages/{}/template_groups` - help__statusiq__api.md
+- `/api/statuspages/{}/template_groups/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/templates` - help__statusiq__api.md
+- `/api/statuspages/{}/templates/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/templates_groups/{}` - help__statusiq__api.md
+- `/api/statuspages/{}/thirdparty_services/usage_stats` - help__statusiq__api.md
+- `/api/statuspages/{}/thirdparty_services/{}/thirdparty_components` - help__statusiq__api.md
+- `/api/statuspages/{}/thirdparty_services/{}/usage_stats` - help__statusiq__api.md
+- `/api/statuspages/{}maintenance` - help__statusiq__api.md
+- `/api/statuspages/{}maintenance/{}` - help__statusiq__api.md
+- `/api/subscribers/email` - help__statusiq__api.md
+- `/api/subscribers/sms` - help__statusiq__api.md
+- `/api/subscriptions/statuspages_license` - help__statusiq__api.md
+- `/api/thirdparty_services/{}/thirdparty_components` - help__statusiq__api.md
+- `/api/upload` - help__log-management__field-explorer.md
+- `/api/user_groups` - help__statusiq__api.md
+- `/api/user_groups/{}` - help__statusiq__api.md
+- `/api/v1/locations` - help__log-management__envoy-proxy-logs.md
+- `/api/v1/private/company/Generic` - help__log-management__codeigniter-logs.md
+- `/api/v2/download` - help__admin__adding-a-monitor__ssl-certificate-monitor.md
+
+### Crawl coverage gaps
+
+- Help docs: every page reachable from /help/ was fetched (2003 URLs; a few share a file name, e.g. a folder URL and its index.html). 25 links failed (broken links on the site, mostly 404); listed in crawl/_state/docs.json.
+- Failed fetches: https://www.site24x7.com/kb/ (HTTP 404), https://www.site24x7.com/help/admin/adding-a-monitor/nsx-manager.html (HTTP 404), https://www.site24x7.com/help/admin/adding-a-monitor/advanced-web-script-editing.html/help/admin/adding-a-monitor/advanced-web-script-editing.html (HTTP 404), https://www.site24x7.com/help/it-automation/mark-as-maintenance.html_2094163925.html (HTTP 404), https://www.site24x7.com/help/kubernetes/control-plane.html (HTTP 404), https://www.site24x7.com/help/server-metrics/ (HTTP 403), https://www.site24x7.com/help/virtualization-metrics/nsx-t-manager.html (HTTP 404), https://www.site24x7.com/help/admin/user-management/role-based-access-permissions.html_2094163925.html (HTTP 404), https://www.site24x7.com/help/azure/host-pool.html (HTTP 404), https://www.site24x7.com/help/azure/virtual-network.html (HTTP 404), https://www.site24x7.com/help/azure/azure-services.html/ (HTTP 404), https://www.site24x7.com/help/server-metrics/postgresql-server-metrics.html (HTTP 404), https://www.site24x7.com/help/digitalocean/digital-ocean-services-monitoring.html (HTTP 404), https://www.site24x7.com/help/reports/ (HTTP 403), https://www.site24x7.com/help/admin/general/monitor-groups.html (HTTP 404), https://www.site24x7.com/help/sdn/juniper-mist/performance-metrics.html (HTTP 404), https://www.site24x7.com/help/admin/it-automation-templates/ (HTTP 404), https://www.site24x7.com/help/admin/configuration-rules/ (HTTP 404), https://www.site24x7.com/help/database-monitoring/ndb-clsuter-monitor.html (HTTP 404), https://www.site24x7.com/help/digital-ocean/ (HTTP 404), https://www.site24x7.com/help/digitalocean/adding-a-new-digitalocean-monitor.html (HTTP 404), https://www.site24x7.com/help/digital-ocean/adding-a-new-digitalocean-monitor.html (HTTP 404), https://www.site24x7.com/help/huawei/authenticate.html (HTTP 404), https://www.site24x7.com/help/getting-started/mobile-network-poller-app.html (HTTP 404), https://www.site24x7.com/help/performance-metrics/application-performance-monitor/index.html (HTTP 404)
+- KB: 87 saved, 546 checked without a match, 1 failed. `https://www.site24x7.com/kb/` is 404; the KB lives on support.site24x7.com.
+- UI: the evaluation account has no APM, RUM, server, VMware, cloud or network monitors, so those areas show add/help pages, not live views.
+

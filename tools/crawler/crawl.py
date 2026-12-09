@@ -31,7 +31,7 @@ STATE = CRAWL / "_state"
 BASE = "https://www.site24x7.com"
 UA = "s247-kb-crawler/1.0 (read-only research; one request at a time)"
 DELAY = (1.0, 2.0)
-DOC_CAP = 800
+DOC_CAP = 5000
 KB_CAP = 700
 TODAY = datetime.date.today().isoformat()
 
@@ -279,6 +279,9 @@ def run_docs():
     st = load("docs.json", None) or {"queue": [BASE + "/help/", BASE + "/help/home.html", BASE + "/kb/"],
                                      "seen": [], "done": {}, "failed": {}, "kb_done": {}, "kb_skipped": []}
     seen = set(st["seen"]) | set(st["queue"])
+    # resume: re-queue pages seen but never fetched (older runs dropped them once the cap was hit)
+    handled = set(st["done"]) | set(st["failed"]) | set(st["kb_done"]) | set(st["kb_skipped"])
+    st["queue"] += [u for u in sorted(seen) if u not in handled and u not in st["queue"] and is_help(u)]
     n = 0
     while st["queue"]:
         doc_count = sum(1 for v in st["done"].values() if v)
@@ -287,7 +290,10 @@ def run_docs():
         kb = is_kb(url)
         if url in st["done"] or url in st["failed"] or url in st["kb_done"] or url in st["kb_skipped"]:
             continue
-        if (not kb and doc_count >= DOC_CAP) or (kb and kb_count >= KB_CAP):
+        if not kb and doc_count >= DOC_CAP:
+            st["queue"].insert(0, url)  # keep it for the next run
+            break
+        if kb and kb_count >= KB_CAP:
             continue
         try:
             final, html = fetch(url)
