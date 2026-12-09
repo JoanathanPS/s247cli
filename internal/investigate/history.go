@@ -45,6 +45,9 @@ const (
 	flapGap      = 10 * time.Minute
 	sameMoment   = 5 * time.Minute
 	upstreamLead = 30 * time.Minute
+	// startNear: a related outage counts as overlapping one of the target's
+	// only if it started this close to the target outage's start.
+	startNear = 10 * time.Minute
 )
 
 // history builds section 2.
@@ -64,7 +67,13 @@ func (s *state) history(ctx context.Context, deps *Dependencies) *History {
 			break
 		}
 		o := own[i].o
-		h.Outages = append(h.Outages, Outage{Type: o.Type, Start: o.Start, End: o.End, Duration: o.Duration, Reason: o.Reason})
+		// Our own duration text, so "1 day" reads the same everywhere (the
+		// API writes "1 days").
+		dur := fmtDur(own[i].dur())
+		if dur == "" {
+			dur = o.Duration
+		}
+		h.Outages = append(h.Outages, Outage{Type: o.Type, Start: o.Start, End: o.End, Duration: dur, Reason: o.Reason})
 	}
 
 	// The incident outage: the one containing (or last starting before) "at".
@@ -74,11 +83,21 @@ func (s *state) history(ctx context.Context, deps *Dependencies) *History {
 			inc = &own[i]
 		}
 	}
+	if inc != nil {
+		c := *inc
+		s.inc = &c
+	}
 
-	// Related monitors' outages, upstream first.
+	// Related monitors' outages: relevant ones (upstream first), then peers.
 	var rel []Related
 	if deps != nil {
-		rel = append(append(append(rel, deps.Upstream...), deps.Downstream...), deps.Peers...)
+		seen := map[string]bool{}
+		for _, r := range append(append([]Related{}, deps.Relevant...), deps.Peers...) {
+			if !seen[r.ID] {
+				seen[r.ID] = true
+				rel = append(rel, r)
+			}
+		}
 	}
 	h.RelatedTotal = len(rel)
 	if len(rel) > s.opt.MaxRelated {
@@ -107,7 +126,7 @@ func (s *state) history(ctx context.Context, deps *Dependencies) *History {
 			rh.Outages, rh.Downtime = len(sp), fmtDur(total)
 			for _, a := range own {
 				for _, b := range sp {
-					if a.start.Before(b.end) && b.start.Before(a.end) {
+					if absDur(b.start.Sub(a.start)) <= startNear {
 						rh.Overlap++
 						break
 					}
@@ -194,7 +213,7 @@ var reasonRules = []struct {
 }{
 	{"dns", "DNS resolution failed", []string{"dns", "unknown host", "nxdomain", "could not resolve"}},
 	{"ssl", "SSL/TLS certificate or handshake problem", []string{"ssl", "certificate", "tls", "handshake"}},
-	{"timeout", "the target did not respond in time", []string{"timed out", "timeout", "time out"}},
+	{"timeout", "the target did not respond in time", []string{"timed out", "timeout", "time out", "did not respond", "not responding", "no response"}},
 	{"connection", "the target refused or dropped the connection", []string{"unable to connect", "connection refused", "connection reset", "no route", "unreachable"}},
 	{"http_5xx", "the server returned an error (5xx)", []string{"500", "502", "503", "504", "internal server error", "bad gateway", "service unavailable", "gateway timeout"}},
 	{"http_4xx", "the URL returned a client error (4xx)", []string{"404", "403", "401", "not found", "forbidden"}},

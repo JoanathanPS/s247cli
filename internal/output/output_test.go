@@ -155,3 +155,28 @@ func TestPrettyJSON(t *testing.T) {
 		t.Errorf("pretty output:\n%s\nwant:\n%s", b.String(), want)
 	}
 }
+
+func TestJSONNotHTMLEscaped(t *testing.T) {
+	var out bytes.Buffer
+	r := &Renderer{Format: JSON, Out: &out}
+	if err := r.Write(map[string]string{"s": "a < b && c > d"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := out.String(); !strings.Contains(got, `"a < b && c > d"`) || strings.Contains(got, `\u003c`) || !strings.HasSuffix(got, "}}\n") {
+		t.Errorf("got %q", got)
+	}
+	out.Reset()
+	r.Pretty = true
+	_ = r.Write(map[string]string{"s": "<x>"}, nil)
+	if !strings.Contains(out.String(), "\n  \"data\": {\n    \"s\": \"<x>\"") {
+		t.Errorf("pretty %q", out.String())
+	}
+	var errBuf bytes.Buffer
+	(&Renderer{Format: JSON, Err: &errBuf}).WriteError(&Error{Code: "x", Message: "a&b"})
+	if !strings.Contains(errBuf.String(), "a&b") {
+		t.Errorf("error %q", errBuf.String())
+	}
+	if f, err := Resolve("md", func(string) string { return "" }, true, ""); err != nil || f != Markdown {
+		t.Errorf("md -> %q %v", f, err)
+	}
+}

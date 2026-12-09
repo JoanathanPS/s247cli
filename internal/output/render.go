@@ -3,6 +3,7 @@
 package output
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -18,10 +19,16 @@ const (
 	JSON  = "json"
 	YAML  = "yaml"
 	Table = "table"
+	// Markdown is a human report format. Only commands that carry
+	// MarkdownAnnotation accept it (investigate).
+	Markdown = "markdown"
 )
 
+// MarkdownAnnotation marks a command that renders -o markdown itself.
+const MarkdownAnnotation = "s247cli/markdown"
+
 // Formats lists the valid -o values.
-var Formats = []string{JSON, YAML, Table}
+var Formats = []string{JSON, YAML, Table, Markdown}
 
 // Resolve picks the output format: explicit flag, then S247_OUTPUT, then
 // JSON for agents and pipes, table for an interactive terminal.
@@ -31,8 +38,10 @@ func Resolve(flag string, env func(string) string, isTTY bool, agent string) (st
 		f = strings.ToLower(env("S247_OUTPUT"))
 	}
 	switch f {
-	case JSON, YAML, Table:
+	case JSON, YAML, Table, Markdown:
 		return f, nil
+	case "md":
+		return Markdown, nil
 	case "":
 	default:
 		return "", Usage("unknown output format %q (valid: %s)", f, strings.Join(Formats, ", "))
@@ -112,13 +121,7 @@ func (r *Renderer) Write(data any, meta *Meta, columns ...string) error {
 		}
 		return nil
 	default:
-		var b []byte
-		var err error
-		if r.Pretty {
-			b, err = json.MarshalIndent(Envelope{Data: data, Meta: meta}, "", "  ")
-		} else {
-			b, err = json.Marshal(Envelope{Data: data, Meta: meta})
-		}
+		b, err := Marshal(Envelope{Data: data, Meta: meta}, r.Pretty)
 		if err != nil {
 			return err
 		}
@@ -131,7 +134,7 @@ func (r *Renderer) Write(data any, meta *Meta, columns ...string) error {
 // plain text otherwise.
 func (r *Renderer) WriteError(e *Error) {
 	if r.Format != Table || r.Agent != "" {
-		b, _ := json.Marshal(map[string]*Error{"error": e})
+		b, _ := Marshal(map[string]*Error{"error": e}, false)
 		fmt.Fprintf(r.Err, "%s\n", b)
 		return
 	}
@@ -144,7 +147,7 @@ func (r *Renderer) WriteError(e *Error) {
 // Notice writes a progress message to stderr. Agents get one JSON line.
 func (r *Renderer) Notice(v any, human string) {
 	if r.Agent != "" || r.Format != Table {
-		b, _ := json.Marshal(v)
+		b, _ := Marshal(v, false)
 		fmt.Fprintf(r.Err, "%s\n", b)
 		return
 	}
@@ -238,4 +241,19 @@ func cell(v any) string {
 	default:
 		return fmt.Sprint(x)
 	}
+}
+
+// Marshal encodes v as JSON without HTML escaping, so "<", ">" and "&" stay
+// readable; indented by 2 spaces when indent is set. No trailing newline.
+func Marshal(v any, indent bool) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if indent {
+		enc.SetIndent("", "  ")
+	}
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return bytes.TrimRight(buf.Bytes(), "\n"), nil
 }

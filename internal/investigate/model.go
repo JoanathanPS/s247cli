@@ -26,6 +26,7 @@ type Report struct {
 	Target          Target           `json:"target" yaml:"target"`
 	Window          Window           `json:"window" yaml:"window"`
 	Summary         []string         `json:"summary" yaml:"summary"`
+	Conclusion      *Conclusion      `json:"conclusion,omitempty" yaml:"conclusion,omitempty"`
 	Sections        Sections         `json:"sections" yaml:"sections"`
 	Recommendations []Recommendation `json:"recommendations" yaml:"recommendations"`
 	Gaps            []Gap            `json:"gaps" yaml:"gaps"`
@@ -104,6 +105,8 @@ type Related struct {
 	// group_dependency, same_group.
 	Edge string `json:"edge" yaml:"edge"`
 	Via  string `json:"via,omitempty" yaml:"via,omitempty"` // group name for group edges
+	// Why says why this monitor matters for the target.
+	Why string `json:"why,omitempty" yaml:"why,omitempty"`
 }
 
 // Dependencies is section 1.
@@ -111,12 +114,18 @@ type Dependencies struct {
 	Base       `yaml:",inline"`
 	Upstream   []Related `json:"upstream" yaml:"upstream"`
 	Downstream []Related `json:"downstream" yaml:"downstream"`
-	Peers      []Related `json:"peers" yaml:"peers"`
-	Affected   []Related `json:"affected" yaml:"affected"`
-	Groups     []string  `json:"groups,omitempty" yaml:"groups,omitempty"`
-	// Totals before --limit; affected and upstream are never cut.
-	DownstreamTotal int `json:"downstream_total" yaml:"downstream_total"`
-	PeersTotal      int `json:"peers_total" yaml:"peers_total"`
+	// Relevant: upstream, downstream and monitors of the same host or
+	// domain (DNS, SSL certificate, domain expiry, other checks of the host),
+	// each with why it matters.
+	Relevant []Related `json:"relevant" yaml:"relevant"`
+	// Peers: every monitor in the target's groups (full list).
+	Peers       []Related      `json:"peers" yaml:"peers"`
+	PeersByType map[string]int `json:"peers_by_type" yaml:"peers_by_type"`
+	Affected    []Related      `json:"affected" yaml:"affected"`
+	Groups      []string       `json:"groups,omitempty" yaml:"groups,omitempty"`
+	// StatusLegend explains statuses that are not poll results
+	// (suspended, not_polled), for those present.
+	StatusLegend map[string]string `json:"status_legend,omitempty" yaml:"status_legend,omitempty"`
 }
 
 // Outage is one outage in the history section.
@@ -135,7 +144,8 @@ type RelatedHistory struct {
 	Edge     string `json:"edge" yaml:"edge"`
 	Outages  int    `json:"outages" yaml:"outages"`
 	Downtime string `json:"downtime,omitempty" yaml:"downtime,omitempty"`
-	// Overlap is how many target outages overlapped one of this monitor's.
+	// Overlap is how many target outages had an outage of this monitor
+	// starting within 10 minutes of their start.
 	Overlap int    `json:"overlap,omitempty" yaml:"overlap,omitempty"`
 	Error   string `json:"error,omitempty" yaml:"error,omitempty"`
 }
@@ -160,6 +170,24 @@ type Cause struct {
 	Cause      string   `json:"cause" yaml:"cause"`
 	Confidence string   `json:"confidence" yaml:"confidence"` // likely, possible
 	Evidence   []string `json:"evidence" yaml:"evidence"`
+	// Inferred is always true: s247cli derives causes from rules over the
+	// data, not from a Site24x7 root cause analysis.
+	Inferred bool `json:"inferred" yaml:"inferred"`
+}
+
+// Conclusion is the one-line answer: the top probable cause with its evidence.
+type Conclusion struct {
+	Text       string   `json:"text" yaml:"text"`
+	Confidence string   `json:"confidence" yaml:"confidence"`
+	Inferred   bool     `json:"inferred" yaml:"inferred"`
+	Evidence   []string `json:"evidence" yaml:"evidence"`
+}
+
+// Locations is how many monitoring locations report the target down now.
+type Locations struct {
+	Down  int      `json:"down" yaml:"down"`
+	Total int      `json:"total" yaml:"total"`
+	Names []string `json:"down_names,omitempty" yaml:"down_names,omitempty"`
 }
 
 // History is section 2.
@@ -171,9 +199,12 @@ type History struct {
 	Related   []RelatedHistory `json:"related" yaml:"related"`
 	// RelatedChecked of RelatedTotal related monitors had their outages
 	// fetched (--max-related caps it; upstream first).
-	RelatedChecked int     `json:"related_checked" yaml:"related_checked"`
-	RelatedTotal   int     `json:"related_total" yaml:"related_total"`
-	ProbableCauses []Cause `json:"probable_causes" yaml:"probable_causes"`
+	RelatedChecked int `json:"related_checked" yaml:"related_checked"`
+	RelatedTotal   int `json:"related_total" yaml:"related_total"`
+	// Locations comes from the current status. Set only while the incident
+	// is ongoing, since it says nothing about a past outage.
+	Locations      *Locations `json:"locations,omitempty" yaml:"locations,omitempty"`
+	ProbableCauses []Cause    `json:"probable_causes" yaml:"probable_causes"`
 }
 
 // Finding is one alerting gap or other rule hit.
@@ -226,7 +257,12 @@ type Event struct {
 	ResourceID    string   `json:"resource_id,omitempty" yaml:"resource_id,omitempty"`
 	Changed       []string `json:"changed,omitempty" yaml:"changed,omitempty"`
 	MinutesBefore int      `json:"minutes_before" yaml:"minutes_before"` // negative: after the incident
-	Relevant      bool     `json:"relevant" yaml:"relevant"`
+	When          string   `json:"when" yaml:"when"`                     // "15 min before", "4 min after"
+	// Touches: the event changed the target or one of its related objects.
+	Touches bool `json:"touches_target" yaml:"touches_target"`
+	// Relevant: touches the target AND happened before the incident, so it
+	// could have caused it.
+	Relevant bool `json:"relevant" yaml:"relevant"`
 }
 
 // Activity is section 4.
@@ -238,9 +274,12 @@ type Activity struct {
 	External []Event `json:"external" yaml:"external"`
 	// OtherChanges counts audit entries in the window that touch none of
 	// the target's related objects.
-	OtherChanges int    `json:"other_changes" yaml:"other_changes"`
-	Closest      *Event `json:"closest,omitempty" yaml:"closest,omitempty"`
-	Verdict      string `json:"verdict" yaml:"verdict"`
+	OtherChanges int `json:"other_changes" yaml:"other_changes"`
+	// ChangesBefore counts relevant audit changes before the incident;
+	// -1 when the audit log could not be read.
+	ChangesBefore int    `json:"changes_before" yaml:"changes_before"`
+	Closest       *Event `json:"closest,omitempty" yaml:"closest,omitempty"`
+	Verdict       string `json:"verdict" yaml:"verdict"`
 }
 
 // MaintenanceWindow is a maintenance that covers the target.

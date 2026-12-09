@@ -39,19 +39,26 @@ func (a *app) get(ctx context.Context, path string, q url.Values) (json.RawMessa
 // winPath matches a leading "/" that MSYS (Git Bash) turned into a drive path.
 var winPath = regexp.MustCompile(`^[A-Za-z]:[/\\]`)
 
-// sideEffectGETs are documented GET endpoints that change something in
-// Site24x7. `api` refuses them. Keys are path prefixes relative to the API
-// base, without a leading slash. Source: the API reference
-// (https://www.site24x7.com/help/api/), checked section by section.
-var sideEffectGETs = map[string]string{
-	"monitor/poll_now": "starts a poll of the monitor (Poll Monitor)",
-	"aws/external_id":  "generates a new AWS external ID (Generate AWS External ID)",
+// refusedGET is a documented GET endpoint that `api` will not call.
+type refusedGET struct {
+	code, why, hint string
 }
 
-// sideEffect reports why path is a side-effect GET, or "" if it is not.
-// It decodes the path and ignores case, slashes and an "api/" prefix, so
-// spellings such as /API//monitor/poll_now/1 or monitor%2Fpoll_now are caught.
-func sideEffect(path string) string {
+// refusedGETs are keyed by path prefix relative to the API base, without a
+// leading slash. Source: the API reference (https://www.site24x7.com/help/api/),
+// checked section by section.
+var refusedGETs = map[string]refusedGET{
+	// GETs that change something in Site24x7.
+	"monitor/poll_now": {"side_effect_get", "starts a poll of the monitor (Poll Monitor)", "s247cli is read-only; use the Site24x7 web console for this"},
+	"aws/external_id":  {"side_effect_get", "generates a new AWS external ID (Generate AWS External ID)", "s247cli is read-only; use the Site24x7 web console for this"},
+	// GETs that return an account secret.
+	"device_key": {"secret_get", "returns the account's device key, a secret used to install agents (Device Key)", "get it from the Site24x7 web console (Admin > Developer > Device Key); s247cli never prints secrets"},
+}
+
+// refused returns the refusal for path, or nil. It decodes the path and
+// ignores case, slashes and leading "api/" segments, so spellings such as
+// /API//monitor/poll_now/1, monitor%2Fpoll_now or api/device_key are caught.
+func refused(path string) *refusedGET {
 	p := path
 	for range 3 { // undo double encoding
 		u, err := url.PathUnescape(p)
@@ -68,16 +75,16 @@ func sideEffect(path string) string {
 			segs = append(segs, s)
 		}
 	}
-	if len(segs) > 0 && segs[0] == "api" {
+	for len(segs) > 0 && segs[0] == "api" {
 		segs = segs[1:]
 	}
 	norm := strings.Join(segs, "/")
-	for prefix, why := range sideEffectGETs {
+	for prefix, r := range refusedGETs {
 		if norm == prefix || strings.HasPrefix(norm, prefix+"/") {
-			return why
+			return &r
 		}
 	}
-	return ""
+	return nil
 }
 
 func newAPICmd(a *app) *cobra.Command {
@@ -90,7 +97,8 @@ print the response's "data" unchanged, as {"data":...}.
 
 Use this when no dedicated command covers an endpoint. Only GET is supported;
 s247cli never changes anything in Site24x7. GET endpoints that act anyway
-(monitor/poll_now, aws/external_id) are refused with exit 2. Paths are relative to the API base
+(monitor/poll_now, aws/external_id) or return a secret (device_key) are
+refused with exit 2. Paths are relative to the API base
 (for example https://www.site24x7.in/api), with or without a leading slash.
 
 Endpoint reference: https://www.site24x7.com/help/api/`,
@@ -114,9 +122,8 @@ Endpoint reference: https://www.site24x7.com/help/api/`,
 			if strings.Contains(path, "://") || strings.Contains(path, "..") {
 				return output.Usage("path must be relative to the API base, like /monitors")
 			}
-			if why := sideEffect(path); why != "" {
-				return output.Errorf(output.ExitUsage, "side_effect_get", "s247cli is read-only; use the Site24x7 web console for this",
-					"refused: GET %s %s", path, why)
+			if r := refused(path); r != nil {
+				return output.Errorf(output.ExitUsage, r.code, r.hint, "refused: GET %s %s", path, r.why)
 			}
 			raw, err := a.get(cmd.Context(), path, q)
 			if err != nil {

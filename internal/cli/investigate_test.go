@@ -112,3 +112,40 @@ func TestInvestigateErrors(t *testing.T) {
 		t.Errorf("activity %v", act)
 	}
 }
+
+func TestInvestigateMarkdown(t *testing.T) {
+	h := investigateHarness(t)
+	if code := h.run("investigate", "123412341234123411", "-o", "markdown"); code != 0 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	out := h.stdout.String()
+	for _, want := range []string{"# Investigation: DNS", "## Summary", "## 1. Dependencies [ok]", "## 2. Outage history [ok]",
+		"| Type | Start | Duration | Reason |", "## Not covered by the API", "- **dependency_tree**:", "`123412341234123411`"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("markdown lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "== ") || strings.HasPrefix(out, "{") {
+		t.Errorf("not markdown:\n%s", out)
+	}
+	// md is an alias; other commands refuse markdown.
+	if code := h.run("investigate", "123412341234123411", "-o", "md", "--sections", "deps"); code != 0 || !strings.Contains(h.stdout.String(), "# Investigation") {
+		t.Errorf("-o md exit %d", code)
+	}
+	if code := h.run("monitors", "list", "-o", "markdown"); code != 2 || !strings.Contains(h.stderr.String(), "only supported by investigate") {
+		t.Errorf("monitors list -o markdown exit %d: %s", code, h.stderr.String())
+	}
+}
+
+func TestInvestigateTextPlurals(t *testing.T) {
+	h := investigateHarness(t)
+	if code := h.run("investigate", "123412341234123411", "-o", "table"); code != 0 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	out := h.stdout.String()
+	for _, bad := range []string{"1 outages", "1 days", "1 members", "1 recommendations", "1 monitors", "1 changes", "min before  audit"} {
+		if strings.Contains(out, bad) {
+			t.Errorf("output has %q:\n%s", bad, out)
+		}
+	}
+}

@@ -83,7 +83,7 @@ func (s *state) alerting(ctx context.Context) *Alerting {
 		a.NotificationProfile = &Ref{ID: npID, Name: str(np["profile_name"])}
 		delayPolls = notificationDelay(np)
 		if delayPolls > 0 {
-			add("notification_delay", "low", fmt.Sprintf("alerts wait for %d more failed polls before they are sent", delayPolls),
+			add("notification_delay", "low", fmt.Sprintf("alerts wait for %s before they are sent", plural(delayPolls, "more failed poll")),
 				"notification_delay in notification_delay_configuration", "lower the delay if outages shorter than that matter")
 		}
 		if b, ok := np["suppress_automation"].(bool); ok && b {
@@ -248,8 +248,12 @@ var percentKeys = []string{"cpu", "memory", "mem_", "disk", "swap", "utilization
 // fire on normal load (e.g. cpu > 5 instead of 95). It walks the profile
 // generically: Site24x7 has many shapes per monitor type.
 //
-// comparison_operator 1 is read as ">" and 3 as ">=" (inferred from the
-// docs examples; the constant table is not in the API reference).
+// comparison_operator 1 is read as ">" and 3 as ">=". Inferred: the API
+// reference has no constant table and the UI crawl did not capture the
+// threshold form. Checked 2026-12-09 against 72 live threshold profiles
+// (read-only): 1 goes with response_time 2000 and sku_util_high 80 (">"),
+// 3 with no_of_critical 1 (">= 1"), and 2 with DAYS_TO_EXPIRE 30 and
+// apdex 0.5 ("<"). Consistent, but still a reading, so findings say "inferred".
 func thresholdChecks(tp rec) []Finding {
 	var out []Finding
 	var walk func(key string, v any)

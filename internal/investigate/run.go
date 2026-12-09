@@ -64,6 +64,9 @@ type state struct {
 
 	oMu     sync.Mutex
 	outages map[string]outageResult
+
+	host string // host the target checks (set by dependencies)
+	inc  *span  // the incident outage (set by history)
 }
 
 type outageResult struct {
@@ -160,7 +163,7 @@ func Run(ctx context.Context, g Getter, opt Options) (*Report, error) {
 	run(SecAutomation, func() { rep.Sections.Automation = st.automation(ctx) })
 	wg.Wait()
 
-	st.combine(rep, deps)
+	st.combine(ctx, rep, deps)
 	rep.Stats = Stats{Calls: int(st.f.calls.Load()), Errors: int(st.f.fails.Load())}
 	return rep, nil
 }
@@ -239,15 +242,15 @@ func (s *state) monitorByID(ctx context.Context) map[string]rec {
 }
 
 // combine adds the cross-section summary, causes, gaps and recommendations.
-func (s *state) combine(rep *Report, deps *Dependencies) {
+func (s *state) combine(ctx context.Context, rep *Report, deps *Dependencies) {
 	sec := rep.Sections
 	if h := sec.History; h != nil {
-		if a := sec.Activity; a != nil && a.Closest != nil && a.Closest.MinutesBefore >= 0 && a.Closest.Relevant {
+		if a := sec.Activity; a != nil && a.Closest != nil && a.Closest.Relevant {
 			c := a.Closest
 			h.ProbableCauses = append(h.ProbableCauses, Cause{
 				Cause:      "a configuration change shortly before the incident",
 				Confidence: "possible",
-				Evidence:   []string{fmt.Sprintf("%s %s on %s %s, %d min before", c.Source, c.Action, c.ResourceType, c.Resource, c.MinutesBefore)},
+				Evidence:   []string{fmt.Sprintf("%s %s on %s %s, %s", c.Source, c.Action, c.ResourceType, c.Resource, c.When)},
 			})
 		}
 		if al := sec.Alerting; al != nil {
@@ -259,13 +262,17 @@ func (s *state) combine(rep *Report, deps *Dependencies) {
 		}
 		sortCauses(h.ProbableCauses)
 	}
+	s.conclude(ctx, rep, deps)
 
-	// Summary lines.
+	// Summary lines; the conclusion comes first.
 	t := rep.Target
+	if c := rep.Conclusion; c != nil {
+		rep.Summary = append(rep.Summary, fmt.Sprintf("Probable cause (inferred, %s): %s.", c.Confidence, c.Text))
+	}
 	rep.Summary = append(rep.Summary, fmt.Sprintf("%s (%s) is %s.", t.Name, t.Type, orDash(t.Status)))
 	if h := sec.History; h != nil {
 		p := h.Patterns
-		line := fmt.Sprintf("%d outages in %d days", p.Outages, rep.Window.Days)
+		line := fmt.Sprintf("%s in %s", plural(p.Outages, "outage"), plural(rep.Window.Days, "day"))
 		if p.Downtime != "" {
 			line += ", " + p.Downtime + " down, MTTR " + orDash(p.MTTR)
 		}
@@ -273,13 +280,9 @@ func (s *state) combine(rep *Report, deps *Dependencies) {
 			line += "; recurring " + p.Recurring
 		}
 		rep.Summary = append(rep.Summary, line+".")
-		if len(h.ProbableCauses) > 0 {
-			c := h.ProbableCauses[0]
-			rep.Summary = append(rep.Summary, fmt.Sprintf("Probable cause (%s): %s.", c.Confidence, c.Cause))
-		}
 	}
 	if deps != nil && sec.Dependencies != nil && len(deps.Affected) > 0 {
-		rep.Summary = append(rep.Summary, fmt.Sprintf("%d related monitors are not up now.", len(deps.Affected)))
+		rep.Summary = append(rep.Summary, fmt.Sprintf("%s not up now.", plural(len(deps.Affected), "related monitor")))
 	}
 	if al := sec.Alerting; al != nil {
 		high := 0
@@ -289,7 +292,7 @@ func (s *state) combine(rep *Report, deps *Dependencies) {
 			}
 		}
 		if high > 0 {
-			rep.Summary = append(rep.Summary, fmt.Sprintf("%d high-severity alerting gaps.", high))
+			rep.Summary = append(rep.Summary, fmt.Sprintf("%s.", plural(high, "high-severity alerting gap")))
 		}
 	}
 	if a := sec.Activity; a != nil && a.Verdict != "" {
@@ -315,7 +318,7 @@ func (s *state) combine(rep *Report, deps *Dependencies) {
 	}
 	rep.Recommendations = append(rep.Recommendations, recs...)
 	if len(recs) > 0 {
-		rep.Summary = append(rep.Summary, fmt.Sprintf("%d recommendations (not applied; s247cli is read-only).", len(recs)))
+		rep.Summary = append(rep.Summary, fmt.Sprintf("%s (not applied; s247cli is read-only).", plural(len(recs), "recommendation")))
 	}
 
 	want := map[string]bool{}

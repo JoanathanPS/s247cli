@@ -69,17 +69,22 @@ If the user asks for a change, tell them to make it in the Site24x7 web console.
 `history`, `alerting`, `activity`, `maintenance`, `automation`. Defaults: 30 days
 (`--days` up to 90), incident time = start of the latest outage (`--at` to set it).
 
-1. Lead with `data.summary`. Then the top `history.probable_causes` entry with its evidence.
-   Causes are `likely` or `possible`, never certain: say "probably".
-2. Name `dependencies.affected` (related monitors not up now) and high-severity
-   `alerting.gaps`.
-3. `activity.verdict` says whether a Site24x7 change came shortly before. External events
+1. Lead with `data.summary`; its first line is `data.conclusion`, the top probable cause with its
+   evidence. Causes are inferred by rules, `likely` or `possible`, never certain: say
+   "probably". Then other `history.probable_causes`.
+2. Name `dependencies.affected` (related monitors not up now), `dependencies.relevant`
+   (dependencies and same-host DNS/SSL/domain checks, with `why`) and high-severity
+   `alerting.gaps`. `dependencies.peers` is every group member; don't list them all.
+3. `activity.verdict` says whether a Site24x7 change came before the incident. Events with
+   `relevant: false` happened after it and cannot be the cause. External events
    (cloud provider, infrastructure events) are not in the API.
 4. List `recommendations` as suggestions with their `how`. s247cli does not apply them;
    the user makes the change in the web console.
 5. Mention `gaps` that matter for the question (dependency tree, service map, alert logs,
    ...) with their `console_path`.
 6. A section with status `partial` or `failed` has `errors`: say that part is incomplete.
+
+For a person, `-o markdown` gives the same report as Markdown, ready to share.
 
 ## Meaning of numbers
 

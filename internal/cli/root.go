@@ -129,7 +129,7 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return output.Usage("%s", err.Error()) })
 
 	pf := root.PersistentFlags()
-	pf.StringVarP(&a.flags.output, "output", "o", "", "output format: json, yaml, table (default: json when piped or run by an agent, else table)")
+	pf.StringVarP(&a.flags.output, "output", "o", "", "output format: json, yaml, table, markdown (investigate only) (default: json when piped or run by an agent, else table)")
 	pf.StringVar(&a.flags.profile, "profile", "", "named profile from the config file (env S247_PROFILE)")
 	pf.BoolVar(&a.flags.pretty, "pretty", false, "indent JSON by 2 spaces (default: indented on a terminal, compact when piped or run by an agent)")
 	pf.StringVar(&a.flags.dc, "dc", "", "data center: "+strings.Join(dc.Codes(), ", ")+" (env S247_DC)")
@@ -145,6 +145,9 @@ func (a *app) init(cmd *cobra.Command) error {
 		Pretty: output.PrettyJSON(a.flags.pretty, a.deps.IsTTY(), a.agent)}
 	if err != nil {
 		return err
+	}
+	if format == output.Markdown && cmd.Annotations[output.MarkdownAnnotation] == "" {
+		return output.Usage("-o markdown is only supported by investigate; use json, yaml or table")
 	}
 	a.render.Format = format
 	if a.flags.dc != "" {

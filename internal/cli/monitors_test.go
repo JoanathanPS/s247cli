@@ -315,7 +315,30 @@ func TestAPIRefusesSideEffectGETs(t *testing.T) {
 		t.Fatalf("%d side-effect requests reached the server", n-before)
 	}
 	// The read-only neighbour of poll_now stays allowed.
-	if why := sideEffect("/monitor/status_poll_now/123"); why != "" {
-		t.Errorf("status_poll_now refused: %s", why)
+	if r := refused("/monitor/status_poll_now/123"); r != nil {
+		t.Errorf("status_poll_now refused: %s", r.why)
+	}
+}
+
+// TestAPIRefusesDeviceKey: GET device_key returns the account's secret
+// device key; `api` must never fetch or print it.
+func TestAPIRefusesDeviceKey(t *testing.T) {
+	h := loggedIn(t)
+	h.routes["/device_key"] = `{"code":0,"message":"success","data":{"device_key":"ab_secret"}}`
+	h.routes["/api/device_key"] = h.routes["/device_key"]
+	before := len(h.requests())
+	for _, p := range []string{"/device_key", "device_key", "/api/device_key", "api/api/device_key", "/Device_Key/", "device%5Fkey", "device%255Fkey", "/device_key?x=1"} {
+		if code := h.run("api", p, "-o", "json"); code != 2 {
+			t.Errorf("%s: exit %d, want 2", p, code)
+		}
+		if !strings.Contains(h.stderr.String(), "secret_get") || strings.Contains(h.stdout.String()+h.stderr.String(), "ab_secret") {
+			t.Errorf("%s: stdout %q stderr %q", p, h.stdout.String(), h.stderr.String())
+		}
+	}
+	if n := len(h.requests()); n != before {
+		t.Fatalf("%d device_key requests reached the server", n-before)
+	}
+	if r := refused("/device_keys_report"); r != nil {
+		t.Error("prefix must match whole path segments")
 	}
 }

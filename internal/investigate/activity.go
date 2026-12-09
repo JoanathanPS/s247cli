@@ -3,6 +3,7 @@ package investigate
 import (
 	"context"
 	"fmt"
+	"math"
 	"net/url"
 	"sort"
 	"strings"
@@ -51,11 +52,11 @@ func (s *state) activity(ctx context.Context, deps *Dependencies) *Activity {
 			ResourceType: strings.TrimSpace(str(e["resource_type"])), Resource: str(e["resource_name"]),
 			ResourceID: str(e["resource_id"]), Changed: changedKeys(str(e["params"]), str(e["previous_params"])),
 		}
-		ev.Relevant = relevant[ev.ResourceID]
+		ev.Touches = relevant[ev.ResourceID]
 		if strings.EqualFold(ev.Action, "login") || strings.EqualFold(ev.Action, "logout") {
 			continue
 		}
-		if !ev.Relevant {
+		if !ev.Touches {
 			a.OtherChanges++
 			continue
 		}
@@ -77,19 +78,24 @@ func (s *state) activity(ctx context.Context, deps *Dependencies) *Activity {
 		}
 		events = append(events, Event{
 			Time: str(r["executed_time"]), Source: "it_automation", Action: str(r["incident_reason"]) + " (" + status + ")",
-			ResourceType: "IT automation", Resource: str(r["action_name"]), ResourceID: str(r["action_id"]), Relevant: true,
+			ResourceType: "IT automation", Resource: str(r["action_name"]), ResourceID: str(r["action_id"]), Touches: true,
 		})
 	}
 
+	// Only a change made before the incident can have caused it.
 	for i := range events {
-		if tm, ok := parseTime(events[i].Time); ok {
-			events[i].MinutesBefore = int(s.at.Sub(tm).Minutes())
+		e := &events[i]
+		if tm, ok := parseTime(e.Time); ok {
+			d := s.at.Sub(tm)
+			e.MinutesBefore = int(math.Round(d.Minutes()))
+			e.When = relWhen(d)
+			e.Relevant = e.Touches && d >= 0
 		}
 	}
-	sort.Slice(events, func(i, j int) bool { return events[i].MinutesBefore < events[j].MinutesBefore })
+	sort.SliceStable(events, func(i, j int) bool { return events[i].MinutesBefore < events[j].MinutesBefore })
 	for i := range events {
 		e := events[i]
-		if e.MinutesBefore >= 0 && e.Source == "audit_log" && (a.Closest == nil || e.MinutesBefore < a.Closest.MinutesBefore) {
+		if e.Relevant && e.Source == "audit_log" && (a.Closest == nil || e.MinutesBefore < a.Closest.MinutesBefore) {
 			a.Closest = &e
 		}
 	}
@@ -98,19 +104,30 @@ func (s *state) activity(ctx context.Context, deps *Dependencies) *Activity {
 	}
 	a.Internal = append(a.Internal, events...)
 
-	before := 0
+	before, after := 0, 0
 	for _, e := range a.Internal {
-		if e.MinutesBefore >= 0 && e.Source == "audit_log" {
-			before++
+		if e.Source != "audit_log" {
+			continue
 		}
+		if e.Relevant {
+			before++
+		} else {
+			after++
+		}
+	}
+	a.ChangesBefore = before
+	afterNote := ""
+	if after > 0 {
+		afterNote = fmt.Sprintf(" %s after it (not a cause).", plural(after, "change"))
 	}
 	switch {
 	case len(a.Errors) > 0 && len(audit) == 0:
 		a.Verdict = "Activity: the audit log could not be read, so changes on our side are unknown."
+		a.ChangesBefore = -1
 	case before > 0:
-		a.Verdict = fmt.Sprintf("Activity: %d change(s) to this monitor or its profiles in Site24x7 before the incident; closest %d min before.", before, a.Closest.MinutesBefore)
+		a.Verdict = fmt.Sprintf("Activity: %s to this monitor or its profiles in Site24x7 before the incident; closest %s.%s", plural(before, "change"), a.Closest.When, afterNote)
 	default:
-		a.Verdict = "Activity: no change to this monitor or its profiles in Site24x7 in the lookback window; the cause is more likely outside Site24x7 (external events are not in the API)."
+		a.Verdict = "Activity: no change to this monitor or its profiles in Site24x7 before the incident; the cause is more likely outside Site24x7 (external events are not in the API)." + afterNote
 	}
 	a.finish()
 	return a
@@ -147,4 +164,18 @@ func kv(s string) map[string]string {
 		}
 	}
 	return m
+}
+
+// relWhen writes d (incident time minus event time) as "15 min before" or
+// "4 min after".
+func relWhen(d time.Duration) string {
+	m := int(math.Round(d.Minutes()))
+	switch {
+	case d < 0:
+		return fmt.Sprintf("%d min after", -m)
+	case m == 0:
+		return "at the incident start"
+	default:
+		return fmt.Sprintf("%d min before", m)
+	}
 }

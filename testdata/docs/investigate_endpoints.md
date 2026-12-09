@@ -30,14 +30,24 @@ with the default read scopes: two monitors (DNS), every call below answered,
 - `/audit_logs` `modified_by` is a person's name. The report leaves it out.
 - Audit `params`/`previous_params` are `k=v, k=v` strings; the report lists changed
   keys only, not values.
-- Threshold `comparison_operator`: the constant table is not in the API reference.
-  1 is read as ">" and 3 as ">=" from the docs examples (response time 1000 ms with
-  operator 1). Inferred.
+- Threshold `comparison_operator`: the constant table is not in the API reference,
+  and the UI crawl (`crawl/ui/admin-configuration-profiles-threshold-and-availability.md`)
+  only captured the profile list, not the form with the operator choice.
+  Checked 2026-12-09 against all 72 threshold profiles of the live account
+  (`GET /threshold_profiles`, read-only, not recorded):
+  - 1 with `response_time_threshold_exceeds` 2000, `sku_util_high` 80,
+    `hb_availability*` 5 to 60: only sensible as ">";
+  - 2 with `DAYS_TO_EXPIRE` 30 and `apdex_threshold` 0.5: only sensible as "<";
+  - 3 with `no_of_critical` / `no_of_trouble` 1: ">=" (at least one).
+
+  So 1 = ">", 2 = "<", 3 = ">=" is consistent with every live value, but remains
+  an inference. `investigate` keeps marking these findings "inferred".
 - Maintenance status `I`/`C`/`V`, maintenance types and action rule constants come
   from Getting Started > Constants. IT automation action types come from
   IT Automation Parameters (1 Invoke URL, 2 Server Script, ... 48 Rotate Secret).
 - Side-effect GETs are never called: `monitor/poll_now` (starts a poll) and
-  `aws/external_id` (generates an ID) are refused by `s247cli api` too.
+  `aws/external_id` (generates an ID) are refused by `s247cli api` too, and so is
+  `device_key` (returns the account's secret device key).
 
 ## No public API (reported in `gaps`)
 
