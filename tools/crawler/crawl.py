@@ -32,7 +32,7 @@ BASE = "https://www.site24x7.com"
 UA = "s247-kb-crawler/1.0 (read-only research; one request at a time)"
 DELAY = (1.0, 2.0)
 DOC_CAP = 5000
-KB_CAP = 700
+KB_CAP = 2000
 TODAY = datetime.date.today().isoformat()
 
 for d in (RAW, STATE, CRAWL / "api", CRAWL / "docs", CRAWL / "kb"):
