@@ -3613,6 +3613,23 @@ nonportable_extensions:
                 - event
             - certification:
                 status: draft
+              definition: An outage still in progress. The outage report has no field for it; s247cli investigate treats an outage as open when the monitor is not up now and the outage has no end or ends within 15 minutes of now.
+              flags:
+                - inferred
+              id: open_outage
+              lineage:
+                - live.investigate
+                - code.investigate
+              name: Open outage
+              not_to_confuse:
+                - term: outage
+                  difference: Any outage in the window; an open one has not ended yet.
+              synonyms:
+                - ongoing outage
+                - current outage
+                - outage in progress
+            - certification:
+                status: draft
               definition: A down, trouble or critical event raised for a monitor in the window. GET /reports/alarm lists alarms of every monitor; GET /reports/alarm/{id} lists one monitor's and adds its availability summary.
               flags: []
               id: alarm
@@ -4797,6 +4814,9 @@ nonportable_extensions:
             - id: code.logs
               kind: code
               ref: internal/cli/logs.go
+            - id: code.investigate
+              kind: code
+              ref: internal/investigate/conclude.go
             - id: live.oauth_spike
               kind: live
               ref: testdata/docs/site24x7_constants.txt
@@ -4811,6 +4831,11 @@ nonportable_extensions:
               kind: live
               ref: testdata/docs/m4_endpoints.md
               checked: "2026-12-08"
+            - id: live.investigate
+              kind: live
+              ref: testdata/docs/investigate_endpoints.md
+              section: Notes and differences
+              checked: "2026-12-09"
             - id: live.availability_monitored
               kind: live
               ref: testdata/fixtures/recorded/report_availability.json

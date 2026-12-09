@@ -19,7 +19,7 @@ const scopeOperations = "Site24x7.Operations.Read"
 
 // investigateTerms are ontology terms the report uses; only those that
 // exist in the built-in ontology are listed in the output.
-var investigateTerms = []string{"outage", "alarm", "outage_type", "outage_reason", "mttr", "downtime",
+var investigateTerms = []string{"outage", "open_outage", "alarm", "outage_type", "outage_reason", "mttr", "downtime",
 	"maintenance_time", "monitor_group", "threshold_profile", "notification_profile", "user_group", "monitor_status"}
 
 func newInvestigateCmd(a *app) *cobra.Command {

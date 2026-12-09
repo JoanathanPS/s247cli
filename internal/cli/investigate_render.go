@@ -145,6 +145,7 @@ func writeInvestigation(w io.Writer, rep *investigate.Report, md bool) {
 	}
 	if dep := sec.Dependencies; dep != nil {
 		head("1. Dependencies", dep.Base)
+		shownStatus := map[string]bool{}
 		if len(dep.Groups) > 0 {
 			d.text("%s %s", d.strong("Groups:"), strings.Join(dep.Groups, ", "))
 		}
@@ -154,12 +155,15 @@ func writeInvestigation(w io.Writer, rep *investigate.Report, md bool) {
 			d.text("No dependency and no other monitor of the same host or domain.")
 		} else {
 			d.text("%s", d.strong("Relevant to this monitor:"))
+			shown := dep.Relevant
+			if len(shown) > maxHumanRows {
+				shown = shown[:maxHumanRows]
+			}
+			name := nameWithShortID(shown)
 			var rows [][]string
-			for i, r := range dep.Relevant {
-				if i == maxHumanRows {
-					break
-				}
-				rows = append(rows, []string{dash(r.Status), dash(r.Name), r.Type, r.Why})
+			for _, r := range shown {
+				rows = append(rows, []string{dash(r.Status), name(r.ID, r.Name), r.Type, r.Why})
+				shownStatus[r.Status] = true
 			}
 			d.table([]string{"Status", "Monitor", "Type", "Why it matters"}, rows)
 			if n := len(dep.Relevant); n > maxHumanRows {
@@ -167,11 +171,16 @@ func writeInvestigation(w io.Writer, rep *investigate.Report, md bool) {
 			}
 		}
 		d.text("%s %s.", d.strong("Not up now:"), pl(len(dep.Affected), "related monitor"))
+		name := nameWithShortID(dep.Affected)
 		for _, r := range dep.Affected {
-			d.item("%s %s (%s)", r.Status, dash(r.Name), r.Edge)
+			d.item("%s %s (%s)", r.Status, name(r.ID, r.Name), r.Edge)
+			shownStatus[r.Status] = true
 		}
+		// Explain only statuses printed above; the JSON legend covers peers too.
 		for _, k := range sortedKeys(dep.StatusLegend) {
-			d.item("status %q: %s", k, dep.StatusLegend[k])
+			if shownStatus[k] {
+				d.item("status %q: %s", k, dep.StatusLegend[k])
+			}
 		}
 	}
 	if h := sec.History; h != nil {
@@ -196,13 +205,29 @@ func writeInvestigation(w io.Writer, rep *investigate.Report, md bool) {
 			rows = append(rows, []string{o.Type, o.Start, dash(o.Duration), dash(o.Reason)})
 		}
 		d.table([]string{"Type", "Start", "Duration", "Reason"}, rows)
-		if len(h.Related) > 0 {
-			d.text("Related monitors with outages in the window (overlap: started within 10 min of one of this monitor's outages):")
-			rows = nil
-			for _, r := range h.Related {
-				rows = append(rows, []string{dash(r.Name), r.Edge, fmt.Sprint(r.Outages), fmt.Sprint(r.Overlap)})
+		var overlapping []investigate.RelatedHistory
+		for _, r := range h.Related {
+			if r.Overlap > 0 {
+				overlapping = append(overlapping, r)
 			}
-			d.table([]string{"Monitor", "Edge", "Outages", "Overlap"}, rows)
+		}
+		switch {
+		case len(overlapping) > 0:
+			d.text("Related monitors with an outage starting within 10 min of one of this monitor's (all %s with outages in JSON, sections.history.related):",
+				pl(len(h.Related), "monitor"))
+			ids := make([]investigate.Related, len(overlapping))
+			for i, r := range overlapping {
+				ids[i] = investigate.Related{ID: r.ID, Name: r.Name}
+			}
+			name := nameWithShortID(ids)
+			rows = nil
+			for _, r := range overlapping {
+				rows = append(rows, []string{name(r.ID, r.Name), r.Edge, fmt.Sprint(r.Outages), fmt.Sprint(r.Overlap)})
+			}
+			d.table([]string{"Monitor", "Edge", "Outages", "Overlapping"}, rows)
+		case len(h.Related) > 0:
+			d.text("%s had outages in the window; none started within 10 min of this monitor's (list in JSON, sections.history.related).",
+				pl(len(h.Related), "related monitor"))
 		}
 		if h.RelatedChecked < h.RelatedTotal {
 			d.text("Outages checked for %d of %s (--max-related).", h.RelatedChecked, pl(h.RelatedTotal, "related monitor"))
@@ -328,4 +353,23 @@ func joinParen(l []string) string {
 		return ""
 	}
 	return " (" + strings.Join(l, ", ") + ")"
+}
+
+// nameWithShortID returns a namer that adds the last 4 digits of the ID
+// when two monitors in l share a name.
+func nameWithShortID(l []investigate.Related) func(id, name string) string {
+	count := map[string]int{}
+	for _, r := range l {
+		count[r.Name]++
+	}
+	return func(id, name string) string {
+		if count[name] < 2 {
+			return dash(name)
+		}
+		short := id
+		if len(short) > 4 {
+			short = short[len(short)-4:]
+		}
+		return fmt.Sprintf("%s (…%s)", dash(name), short)
+	}
 }

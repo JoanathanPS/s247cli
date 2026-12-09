@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/JoanathanPS/s247cli/internal/investigate"
 )
 
 // investigateHarness routes every endpoint investigate reads to its docs fixture.
@@ -147,5 +149,53 @@ func TestInvestigateTextPlurals(t *testing.T) {
 		if strings.Contains(out, bad) {
 			t.Errorf("output has %q:\n%s", bad, out)
 		}
+	}
+}
+
+func TestInvestigateRenderPolish(t *testing.T) {
+	ok := investigate.Base{Status: investigate.StatusOK}
+	rep := &investigate.Report{
+		Target: investigate.Target{ID: "1", Name: "home", Type: "HOMEPAGE", Status: "down"},
+		Sections: investigate.Sections{
+			Dependencies: &investigate.Dependencies{Base: ok,
+				Relevant: []investigate.Related{
+					{ID: "79510000000004101", Name: "SSL - example.com", Type: "SSL_CERT", Status: "up", Edge: "same_host", Why: "cert"},
+					{ID: "79510000000004202", Name: "SSL - example.com", Type: "SSL_CERT", Status: "up", Edge: "same_host", Why: "cert"},
+					{ID: "3", Name: "DNS - example.com", Type: "DNS", Status: "up", Edge: "same_host", Why: "dns"},
+				},
+				PeersByType:  map[string]int{"BGP": 2},
+				StatusLegend: map[string]string{"suspended": "suspended legend", "not_polled": "not polled legend"},
+			},
+			History: &investigate.History{Base: ok, Related: []investigate.RelatedHistory{
+				{ID: "5", Name: "BGP near", Edge: "same_group", Outages: 2, Overlap: 1},
+				{ID: "6", Name: "BGP far", Edge: "same_group", Outages: 3},
+			}},
+		},
+	}
+	var b strings.Builder
+	writeInvestigation(&b, rep, false)
+	out := b.String()
+	for _, want := range []string{"SSL - example.com (…4101)", "SSL - example.com (…4202)", "Outages  Overlapping", "BGP near", "all 2 monitors with outages in JSON"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("lacks %q:\n%s", want, out)
+		}
+	}
+	for _, bad := range []string{"DNS - example.com (…", "BGP far", "suspended legend", "not polled legend"} {
+		if strings.Contains(out, bad) {
+			t.Errorf("has %q:\n%s", bad, out)
+		}
+	}
+	// A suspended monitor in the table brings its legend; none overlapping
+	// gives a one-line note instead of the table.
+	rep.Sections.Dependencies.Relevant[2].Status = "suspended"
+	rep.Sections.History.Related = rep.Sections.History.Related[1:]
+	b.Reset()
+	writeInvestigation(&b, rep, true)
+	out = b.String()
+	if !strings.Contains(out, "suspended legend") || strings.Contains(out, "not polled legend") {
+		t.Errorf("legend:\n%s", out)
+	}
+	if strings.Contains(out, "| Overlapping |") || !strings.Contains(out, "1 related monitor had outages in the window; none started within 10 min") {
+		t.Errorf("related:\n%s", out)
 	}
 }

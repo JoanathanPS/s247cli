@@ -18,6 +18,22 @@ concepts:
     lineage: [api.reports.outage, fx.docs.report_outage, code.reports]
     certification: {status: draft}
 
+  - id: open_outage
+    name: Open outage
+    definition: >-
+      An outage still in progress. The outage report has no field for it;
+      s247cli investigate treats an outage as open when the monitor is not up
+      now and the outage has no end or ends within 15 minutes of now.
+    synonyms: [ongoing outage, current outage, outage in progress]
+    not_to_confuse:
+      - {term: outage, difference: "Any outage in the window; an open one has not ended yet."}
+    notes:
+      - "Live, an outage in progress came back with end_time equal to the request's end_date, not empty."
+      - "Only while an outage is open does investigate count the locations that report the monitor down."
+    flags: [inferred]
+    lineage: [live.investigate, code.investigate]
+    certification: {status: draft}
+
   - id: alarm
     name: Alarm
     definition: >-

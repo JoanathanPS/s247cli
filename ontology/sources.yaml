@@ -87,10 +87,12 @@ sources:
   - {id: code.errors, kind: code, ref: internal/output/errors.go}
   - {id: code.auth, kind: code, ref: internal/auth}
   - {id: code.logs, kind: code, ref: internal/cli/logs.go}
+  - {id: code.investigate, kind: code, ref: internal/investigate/conclude.go}
 
   # Live observations (read-only calls, IN DC)
   - {id: live.oauth_spike, kind: live, ref: testdata/docs/site24x7_constants.txt, section: "OAuth spike results", checked: "2026-12-08"}
   - {id: live.m3, kind: live, ref: testdata/docs/m3_endpoints.md, section: "Response shapes (live); Docs vs live differences", checked: "2026-12-08"}
   - {id: live.m4, kind: live, ref: testdata/docs/m4_endpoints.md, checked: "2026-12-08"}
+  - {id: live.investigate, kind: live, ref: testdata/docs/investigate_endpoints.md, section: "Notes and differences", checked: "2026-12-09"}
   - {id: live.availability_monitored, kind: live, ref: testdata/fixtures/recorded/report_availability.json, checked: "2026-12-08", note: "monitor created inside the 24h window: availability_duration 3h8m, unmanaged 0, 100% available"}
   - {id: live.network_timeouts, kind: live, ref: docs/STATUS.md, checked: "2026-12-09", note: "about 1 in 4 calls to site24x7.in timed out after ~21s"}

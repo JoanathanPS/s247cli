@@ -25,6 +25,12 @@ with the default read scopes: two monitors (DNS), every call below answered,
 
 ## Notes and differences
 
+- Open outage (inferred): `/reports/outage/{id}` has no field saying an outage is still
+  in progress. Live (IN, 2026-12-09), an outage in progress came back with `end_time`
+  equal to the request's `end_date`, not empty. `investigate` treats an outage as open
+  when the monitor is not up now and its end is missing or within 15 minutes of now;
+  only then does it count locations down from `/current_status`. Ontology term
+  `open_outage` (flag `inferred`).
 - `/it_automation` list records carry `password`, `username` and `action_url`;
   `/third_party_services` carries `service_key`. The report never copies them.
 - `/audit_logs` `modified_by` is a person's name. The report leaves it out.

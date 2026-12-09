@@ -18,6 +18,10 @@ func Plural(n int, word string) string {
 func plural(n int, word string) string { return Plural(n, word) }
 
 // ongoingSlack: an outage ending this close to now is treated as open.
+// Inferred, not documented: the outage report has no "open" flag, and live
+// (IN, 2026-12-09) an outage still in progress came back with end_time equal
+// to the report's end_date. 15 minutes allows for clock skew and slow polls.
+// Ontology term: open_outage.
 const ongoingSlack = 15 * time.Minute
 
 // reasonCauses are the conclusion texts for outage reason classes.
