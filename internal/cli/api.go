@@ -52,7 +52,11 @@ var refusedGETs = map[string]refusedGET{
 	"monitor/poll_now": {"side_effect_get", "starts a poll of the monitor (Poll Monitor)", "s247cli api is GET-only and refuses side-effect GETs; use the Site24x7 web console for this"},
 	"aws/external_id":  {"side_effect_get", "generates a new AWS external ID (Generate AWS External ID)", "s247cli api is GET-only and refuses side-effect GETs; use the Site24x7 web console for this"},
 	// GETs that return an account secret.
-	"device_key": {"secret_get", "returns the account's device key, a secret used to install agents (Device Key)", "get it from the Site24x7 web console (Admin > Developer > Device Key); s247cli never prints secrets"},
+	"oauth2_providers": {"secret_get", "returns OAuth provider settings that include client secrets (OAuth Providers)", "view them in the Site24x7 web console (Admin > Developer > OAuth Providers); s247cli never prints secrets"},
+	"jwt":              {"secret_get", "returns web tokens and JWT credentials (Web Tokens)", "view them in the Site24x7 web console; s247cli never prints secrets"},
+	"integration":      {"secret_get", "returns third-party integration settings that include service keys and tokens (Third-Party Integrations)", "view them in the Site24x7 web console (Admin > Third-Party Integrations); s247cli never prints secrets"},
+	"msp/integration":  {"secret_get", "returns MSP third-party integration settings that include service keys and tokens (MSP Third-Party Integrations)", "view them in the Site24x7 web console; s247cli never prints secrets"},
+	"device_key":       {"secret_get", "returns the account's device key, a secret used to install agents (Device Key)", "get it from the Site24x7 web console (Admin > Developer > Device Key); s247cli never prints secrets"},
 }
 
 // refused returns the refusal for path, or nil. It decodes the path and
@@ -97,8 +101,8 @@ print the response's "data" unchanged, as {"data":...}.
 
 Use this when no dedicated command covers an endpoint. Only GET is supported;
 s247cli never changes anything in Site24x7. GET endpoints that act anyway
-(monitor/poll_now, aws/external_id) or return a secret (device_key) are
-refused with exit 2. Paths are relative to the API base
+(monitor/poll_now, aws/external_id) or return a secret (device_key, oauth2_providers,
+jwt, integration, msp/integration) are refused with exit 2. Paths are relative to the API base
 (for example https://www.site24x7.in/api), with or without a leading slash.
 
 Endpoint reference: https://www.site24x7.com/help/api/`,
