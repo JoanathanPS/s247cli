@@ -287,3 +287,35 @@ func TestDataCommandsNeedLogin(t *testing.T) {
 		}
 	}
 }
+
+// TestAPIRefusesSideEffectGETs: GET endpoints that change Site24x7 (Poll
+// Monitor starts a poll) must never reach the server through `api`.
+func TestAPIRefusesSideEffectGETs(t *testing.T) {
+	h := loggedIn(t)
+	before := len(h.requests())
+	for _, p := range []string{
+		"/monitor/poll_now/123",
+		"monitor/poll_now/123",
+		"/api/monitor/poll_now/123",
+		"//Monitor//Poll_Now/123/",
+		"monitor%2Fpoll_now%2F123",
+		"monitor%252Fpoll_now%252F123",
+		"./monitor/poll_now/123",
+		"/monitor/poll_now?monitor_id=123",
+		"/aws/external_id",
+	} {
+		if code := h.run("api", p, "-o", "json"); code != 2 {
+			t.Errorf("%s: exit %d, want 2", p, code)
+		}
+		if !strings.Contains(h.stderr.String(), "side_effect_get") {
+			t.Errorf("%s: stderr %s", p, h.stderr.String())
+		}
+	}
+	if n := len(h.requests()); n != before {
+		t.Fatalf("%d side-effect requests reached the server", n-before)
+	}
+	// The read-only neighbour of poll_now stays allowed.
+	if why := sideEffect("/monitor/status_poll_now/123"); why != "" {
+		t.Errorf("status_poll_now refused: %s", why)
+	}
+}
