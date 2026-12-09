@@ -1,0 +1,75 @@
+domain: oncall
+description: On-call schedules and their shifts.
+
+concepts:
+  - id: on_call_schedule
+    name: On-call schedule
+    definition: >-
+      A named schedule that says which user groups are alerted in which shift,
+      with a timezone, an optional rotation and days excluded from it.
+    synonyms: [on call, on-call, on_call_schedule_id, rota]
+    lineage: [api.on_call_list, fx.docs.on_call_schedules, code.t8]
+    certification: {status: draft}
+
+  - id: on_call_shift
+    name: On-call shift
+    definition: >-
+      One shift of an on-call schedule: a name, a start time of day, a
+      duration in hours and the user groups alerted during it.
+    synonyms: [shift, shifts]
+    notes:
+      - "The API reference does not state the unit of duration; the examples read as hours."
+    flags: [inferred]
+    lineage: [api.on_call_get, fx.docs.on_call_schedule, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.oncall_list
+    kind: read
+    concept: on_call_schedule
+    endpoint: GET /on_call_schedules
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: oncall list
+    fixture: docs/on_call_schedules.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].on_call_schedule_id", term: on_call_schedule, type: String, cli: id}
+      - {path: "data[].schedule_name", type: String, cli: name}
+      - {path: "data[].timezone", type: String, cli: timezone}
+      - {path: "data[].shifts[].user_group_ids[]", term: user_group, type: String, cli: user_group_ids}
+    lineage: [api.on_call_list, fx.docs.on_call_schedules, code.t8]
+    certification: {status: draft}
+
+  - id: map.oncall_get
+    kind: read
+    concept: on_call_schedule
+    endpoint: GET /on_call_schedules/{id}
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: oncall get
+    fixture: docs/on_call_schedule.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.on_call_schedule_id, term: on_call_schedule, type: String, cli: id}
+      - {path: data.schedule_name, type: String, cli: name}
+      - {path: "data.shifts[].shift_name", term: on_call_shift, type: String, cli: shifts.name}
+      - {path: "data.shifts[].start_time", type: String, cli: shifts.start}
+      - {path: "data.shifts[].duration", type: Integer, cli: shifts.duration_h}
+      - {path: "data.shifts[].user_group_ids[]", term: user_group, type: String, cli: shifts.user_group_ids}
+      - {path: data.rotation, type: Object, cli: rotation}
+      - {path: data.excluded_days, type: Object, cli: excluded_days}
+    lineage: [api.on_call_get, fx.docs.on_call_schedule, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: on_call_shift_alerts_user_group
+    from: on_call_shift
+    to: user_group
+    cardinality: many_to_many
+    via:
+      - {mapping: map.oncall_get, path: "data.shifts[].user_group_ids[]"}
+    traverse: "s247cli oncall get <id> gives each shift's user_group_ids; s247cli users groups get <id> gives the members."
+    flags: [not_recorded]
+    lineage: [api.on_call_get, fx.docs.on_call_schedule]
+    certification: {status: draft}

@@ -560,6 +560,26 @@ Also called: scope, permission.
 
 Certification: draft.
 
+### On-call schedule (`on_call_schedule`)
+
+A named schedule that says which user groups are alerted in which shift, with a timezone, an optional rotation and days excluded from it.
+
+Also called: on call, on-call, on_call_schedule_id, rota.
+
+Certification: draft.
+
+### On-call shift (`on_call_shift`)
+
+One shift of an on-call schedule: a name, a start time of day, a duration in hours and the user groups alerted during it.
+
+Also called: shift, shifts.
+
+Note: The API reference does not state the unit of duration; the examples read as hours.
+
+Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
 ### Open outage (`open_outage`)
 
 An outage still in progress. The outage report has no field for it; s247cli investigate treats an outage as open when the monitor is not up now and the outage has no end or ends within 15 minutes of now.
@@ -1752,6 +1772,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 - `monitor_uses_location_profile`: Monitor to Location profile, many to one.
 - `monitor_uses_notification_profile`: Monitor to Notification profile, many to one.
 - `monitor_uses_threshold_profile`: Monitor to Threshold profile, many to one.
+- `on_call_shift_alerts_user_group`: On-call shift to User group, many to many. s247cli oncall get <id> gives each shift's user_group_ids; s247cli users groups get <id> gives the members.
 - `outage_of_monitor`: Outage to Monitor, many to one. s247cli reports outages <monitor_id>
 - `performance_per_location`: Performance report to Monitoring location, one to many. s247cli reports performance <id> [--location <location_id>]
 - `poll_at_location`: Poll to Monitoring location, many to one. s247cli logs monitor <id> --by-location names each location.
@@ -1789,6 +1810,8 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /monitors` | 2.0 | Site24x7.Admin.Read | `monitors list` | Monitor |
 | read | `GET /notification_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification get` | Notification profile |
 | read | `GET /notification_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification list` | Notification profile |
+| read | `GET /on_call_schedules/{id}` | 2.0 | Site24x7.Admin.Read | `oncall get` | On-call schedule |
+| read | `GET /on_call_schedules` | 2.0 | Site24x7.Admin.Read | `oncall list` | On-call schedule |
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
 | read | `GET /monitors/status/count` | 2.0 | Site24x7.Reports.Read | `status` | Status count |

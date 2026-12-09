@@ -49,6 +49,8 @@ tags:
       description: Monitor group
     - name: notification_profile
       description: Notification profile
+    - name: on_call_schedule
+      description: On-call schedule
     - name: operations_dashboard
       description: Operations dashboard
     - name: outage
@@ -1308,6 +1310,99 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.notification_profile_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /on_call_schedules:
+        get:
+            operationId: oncall_list
+            summary: On-call schedule (oncall list)
+            description: |-
+                A named schedule that says which user groups are alerted in which shift, with a timezone, an optional rotation and days excluded from it.
+
+                s247cli command: `oncall list`. Mapping: map.oncall_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - on_call_schedule
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: oncall list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.oncall_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /on_call_schedules/{id}:
+        get:
+            operationId: oncall_get
+            summary: On-call schedule (oncall get)
+            description: |-
+                A named schedule that says which user groups are alerted in which shift, with a timezone, an optional rotation and days excluded from it.
+
+                s247cli command: `oncall get`. Mapping: map.oncall_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - on_call_schedule
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: oncall get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.oncall_get
             x-s247cli-flags:
                 - not_recorded
             x-s247cli-certification: draft
