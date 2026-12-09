@@ -100,6 +100,18 @@ Flags: undocumented (not in the official Site24x7 docs).
 
 Certification: draft.
 
+### Audit log entry (`audit_log`)
+
+A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.
+
+Also called: audit logs, audit trail, change log, audit_logs.
+
+Note: s247cli keeps only the names of the settings that changed (changed_keys), not their values or the user who made the change. --full has both.
+
+Note: The time window is sent as time_greater_than and time_less_than in Site24x7's date format.
+
+Certification: draft.
+
 ### Automation log (`automation_log`)
 
 One run of an IT automation: when it ran, which automation and monitor, why it ran (incident_reason, such as "Execute on Down"), whether it succeeded (action_status 1) or failed (0), and what it returned (action_reason).
@@ -1757,6 +1769,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /reports/alarm` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
 | read | `GET /reports/alarm/{id}` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
 | read | `GET /applog/search/{start}/{end}/1-{limit}/{desc\|asc}?query=` | 2.0 | Site24x7.Reports.Read | `logs search` | AppLogs entry |
+| read | `GET /audit_logs` | 2.0 | Site24x7.Operations.Read | `audit list` | Audit log entry |
 | read | `GET /it_automation/{id}` | 2.0 | Site24x7.Operations.Read | `automations get` | IT automation |
 | read | `GET /it_automation` | 2.0 | Site24x7.Operations.Read | `automations list` | IT automation |
 | read | `GET /it_automation/log_report` | 2.0 | Site24x7.Operations.Read | `automations logs` | Automation log |

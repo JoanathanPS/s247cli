@@ -4,6 +4,120 @@ description: Site24x7 REST API as read by s247cli (read-only). Everything is dra
 ai_context:
     instructions: Generated from s247cli ontology v0.1.0. Datasets are API responses and fields are JSON paths, not SQL tables and columns. Availability percentages are shares of monitored time, not of the report window. Run `s247cli explain <term>` for exact definitions.
 datasets:
+    - name: audit_list
+      source: GET /audit_logs
+      description: 'A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.'
+      ai_context:
+        instructions: 's247cli command: audit list'
+      fields:
+        - name: time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: time
+        - name: resource_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].resource_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: resource_type
+        - name: resource_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].resource_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: resource_id
+        - name: resource_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].resource_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: resource
+        - name: remarks
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].remarks
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: action
+        - name: params
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].params
+          dimension:
+            is_time: false
+          description: compared with previous_params; only the names of differing keys are printed
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: changed_keys
+        - name: previous_params
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].previous_params
+          dimension:
+            is_time: false
+          datatype: String
+        - name: modified_by
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].modified_by
+          dimension:
+            is_time: false
+          description: who made the change; not in compact output
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: audit list
+            concept: audit_log
+            fixture: docs/audit_logs.json
+            flags:
+                - not_recorded
+            id: map.audit_list
+            kind: read
+            lineage:
+                - api.audit_logs
+                - fx.docs.audit_logs
+                - code.t8
+            scope: Site24x7.Operations.Read
     - name: write_automation_create
       source: POST /it_automation
       description: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
@@ -4800,6 +4914,22 @@ nonportable_extensions:
     - vendor_name: s247cli
       data:
         concepts:
+            - certification:
+                status: draft
+              definition: 'A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.'
+              flags: []
+              id: audit_log
+              lineage:
+                - api.audit_logs
+                - fx.docs.audit_logs
+                - code.t8
+              name: Audit log entry
+              not_to_confuse: []
+              synonyms:
+                - audit logs
+                - audit trail
+                - change log
+                - audit_logs
             - certification:
                 status: draft
               definition: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).

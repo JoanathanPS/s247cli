@@ -29,6 +29,8 @@ tags:
       description: Alarm
     - name: applog
       description: AppLogs entry
+    - name: audit_log
+      description: Audit log entry
     - name: automation_log
       description: Automation log
     - name: availability_report
@@ -143,6 +145,49 @@ paths:
             x-s247cli-flags:
                 - not_recorded
                 - undocumented
+            x-s247cli-certification: draft
+    /audit_logs:
+        get:
+            operationId: audit_list
+            summary: Audit log entry (audit list)
+            description: |-
+                A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.
+
+                s247cli command: `audit list`. Mapping: map.audit_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - audit_log
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Read
+            x-s247cli-kind: read
+            x-s247cli-command: audit list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.audit_list
+            x-s247cli-flags:
+                - not_recorded
             x-s247cli-certification: draft
     /current_status:
         get:

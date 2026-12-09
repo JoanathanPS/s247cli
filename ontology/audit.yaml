@@ -1,0 +1,38 @@
+domain: audit
+description: The account audit log.
+
+concepts:
+  - id: audit_log
+    name: Audit log entry
+    definition: >-
+      A record of a change or login in the Site24x7 account: when it
+      happened, what kind of resource it touched, its ID and name, the
+      action (remarks) and the parameters before and after.
+    synonyms: [audit logs, audit trail, change log, audit_logs]
+    notes:
+      - "s247cli keeps only the names of the settings that changed (changed_keys), not their values or the user who made the change. --full has both."
+      - "The time window is sent as time_greater_than and time_less_than in Site24x7's date format."
+    lineage: [api.audit_logs, fx.docs.audit_logs, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.audit_list
+    kind: read
+    concept: audit_log
+    endpoint: GET /audit_logs
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    command: audit list
+    fixture: docs/audit_logs.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].time", type: String, cli: time}
+      - {path: "data[].resource_type", type: String, cli: resource_type}
+      - {path: "data[].resource_id", type: String, cli: resource_id}
+      - {path: "data[].resource_name", type: String, cli: resource}
+      - {path: "data[].remarks", type: String, cli: action}
+      - {path: "data[].params", type: String, cli: changed_keys, meaning: "compared with previous_params; only the names of differing keys are printed"}
+      - {path: "data[].previous_params", type: String}
+      - {path: "data[].modified_by", type: String, meaning: "who made the change; not in compact output"}
+    lineage: [api.audit_logs, fx.docs.audit_logs, code.t8]
+    certification: {status: draft}

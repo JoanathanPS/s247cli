@@ -12,5 +12,6 @@ func readGroupCmds(a *app) []*cobra.Command {
 		newTagsCmd(a),
 		newMonitorProfilesCmd(a),
 		newUsersCmd(a),
+		newAuditCmd(a),
 	}
 }
