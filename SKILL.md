@@ -62,6 +62,34 @@ If the user asks for a change, tell them to make it in the Site24x7 web console.
 | Which dashboards exist and what they cover | `s247cli dashboards list` |
 | An endpoint with no command | `s247cli api <path> -q key=value` (GET only) |
 
+## Meaning of numbers
+
+Run `s247cli explain <term>` before you interpret a number, field or code. It works
+offline and needs no login. It returns the definition, formula, what is excluded,
+rounding, pitfalls and sources. `s247cli schema <command>` lists the terms that
+command returns in `terms`. Elements marked `draft` have not been checked by a person;
+facts with the flag `inferred` or `undocumented` are not stated by Site24x7, so say so.
+
+| Example | What it explains |
+|---|---|
+| `s247cli explain availability_pct` | How availability is computed |
+| `s247cli explain status 2` | One code of a code table |
+| `s247cli explain summary.mttr` | A CLI output field |
+| `s247cli explain --search outage` | Every term that matches |
+
+Common mistakes:
+
+- Availability is a share of monitored time, not of the window. Unmanaged time and
+  time before the monitor existed are left out.
+- Status (up, down, trouble, critical, ...) is the last poll's result. State (active,
+  suspended) is whether the monitor is polled at all.
+- Outages (`reports outages`) are one monitor's events and include maintenance. Alarms
+  (`reports alarms`) are down, trouble and critical events only. Not every outage is
+  downtime.
+- Location `"0"` in per-location data means all locations combined.
+- The API gives durations to the minute, so percentages are only as exact as that.
+- AppLogs (`logs search`) is experimental and undocumented.
+
 ## Notes
 
 - IDs are long numeric strings. Pass them exactly as the `list` commands return them.
