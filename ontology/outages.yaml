@@ -1,0 +1,180 @@
+domain: outages
+description: Outages and alarms of monitors.
+
+concepts:
+  - id: outage
+    name: Outage
+    definition: >-
+      A period in which one monitor was down, in trouble, critical or in
+      maintenance, with start, end, duration and reason. Returned per monitor
+      by GET /reports/outage/{id}.
+    synonyms: [incident, downtime event, outage_id, event]
+    not_to_confuse:
+      - {term: alarm, difference: "Alarms (GET /reports/alarm) are down, trouble and critical events across all monitors or one; outages are one monitor's events and include maintenance."}
+      - {term: downtime, difference: "Downtime is the total down time in a window; an outage is one event, and not every outage is a down event."}
+    notes:
+      - "For an outage still in progress, end is the end of the window (s247cli)."
+      - "Without a window flag, s247cli reports outages uses the last 7 days up to now, so an outage in progress today is included; --period 7d would leave today out."
+    lineage: [api.reports.outage, fx.docs.report_outage, code.reports]
+    certification: {status: draft}
+
+  - id: alarm
+    name: Alarm
+    definition: >-
+      A down, trouble or critical event raised for a monitor in the window.
+      GET /reports/alarm lists alarms of every monitor; GET /reports/alarm/{id}
+      lists one monitor's and adds its availability summary.
+    synonyms: [alert, alarms]
+    lineage: [api.reports.alarms, fx.rec.report_alarms, fx.rec.report_alarm_monitor]
+    certification: {status: draft}
+
+  - id: outage_type
+    name: Outage type
+    definition: >-
+      What kind of event an outage or alarm is: 0 down, 2 trouble, 3 critical,
+      7 maintenance (same numbers as the monitor status constants).
+    synonyms: [type, event type]
+    lineage: [api.constants.outage_type, code.reports, doc.m3]
+    certification: {status: draft}
+
+  - id: outage_reason
+    name: Outage reason
+    definition: Site24x7's text for why the event happened, e.g. a BGP route error.
+    synonyms: [reason, cause]
+    lineage: [fx.rec.report_alarms]
+    certification: {status: draft}
+
+  - id: outage_comment
+    name: Outage comment
+    definition: >-
+      The latest comment a user added to the outage (latest_comment). "-"
+      means none; s247cli prints nothing then.
+    synonyms: [latest_comment, comment, note]
+    lineage: [fx.rec.report_alarms, code.reports]
+    certification: {status: draft}
+
+  - id: rca
+    name: Root cause analysis
+    definition: >-
+      An RCA report Site24x7 can attach to an outage (rca, image_file). The
+      compact output drops RCA file paths and screenshot URLs.
+    synonyms: [RCA, root cause, image_file]
+    flags: [not_recorded]
+    lineage: [doc.m3, code.reports]
+    certification: {status: draft}
+
+enums:
+  - id: outage_type_code
+    name: Outage and alarm type constants
+    concept: outage_type
+    json_keys: [type]
+    values:
+      - {code: "0", name: down, label: Down}
+      - {code: "2", name: trouble, label: Trouble}
+      - {code: "3", name: critical, label: Critical}
+      - {code: "7", name: maintenance, label: Maintenance}
+    lineage: [api.constants.outage_type, code.reports]
+    certification: {status: draft}
+
+mappings:
+  - id: map.outages
+    concept: outage
+    endpoint: GET /reports/outage/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports outages
+    fixture: recorded/report_outage.json
+    fields:
+      - {path: data.info.resource_id, term: monitor_id, type: String, cli: monitor_id}
+      - {path: data.info.period_name, term: report_window, type: String, cli: period}
+      - {path: data.info.start_time, term: report_window, type: DateTimeTz, cli: from}
+      - {path: data.info.end_time, term: report_window, type: DateTimeTz, cli: to}
+      - {path: "data.outage_details[].monitor_id", term: monitor_id, type: String, cli: monitor_id, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].display_name", term: monitor_name, type: String, cli: monitor, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].outages[].outage_id", term: outage, type: String, cli: id, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].outages[].type", term: outage_type, type: Integer, cli: type, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].outages[].start_time", term: outage, type: DateTimeTz, cli: start, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].outages[].end_time", term: outage, type: DateTimeTz, cli: end, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].outages[].duration", term: outage, type: String, cli: duration, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].outages[].reason", term: outage_reason, type: String, cli: reason, fixture: docs/report_outage.json, flags: [not_recorded]}
+      - {path: "data.outage_details[].outages[].latest_comment", term: outage_comment, type: String, cli: comment, fixture: docs/report_outage.json, flags: [not_recorded]}
+    notes:
+      - "The recorded window had no outages: the response has info only, no outage_details."
+    lineage: [api.reports.outage, fx.rec.report_outage, fx.docs.report_outage, code.reports]
+    certification: {status: draft}
+
+  - id: map.alarms
+    concept: alarm
+    endpoint: GET /reports/alarm
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports alarms
+    fixture: recorded/report_alarms.json
+    fields:
+      - {path: data.info.period_name, term: report_window, type: String, cli: period}
+      - {path: "data.outage_details[].monitor_id", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data.outage_details[].display_name", term: monitor_name, type: String, cli: monitor}
+      - {path: "data.outage_details[].outages[].outage_id", term: alarm, type: String, cli: id}
+      - {path: "data.outage_details[].outages[].type", term: outage_type, type: Integer, cli: type}
+      - {path: "data.outage_details[].outages[].start_time", term: alarm, type: DateTimeTz, cli: start}
+      - {path: "data.outage_details[].outages[].end_time", term: alarm, type: DateTimeTz, cli: end}
+      - {path: "data.outage_details[].outages[].duration", term: alarm, type: String, cli: duration}
+      - {path: "data.outage_details[].outages[].reason", term: outage_reason, type: String, cli: reason}
+      - {path: "data.outage_details[].outages[].latest_comment", term: outage_comment, type: String, cli: comment}
+      - {path: "data.outage_details[].outages[].outage_start_time", type: DateTimeTz, meaning: "same value as start_time in the recorded sample"}
+      - {path: "data.outage_details[].outages[].outage_end_time", type: DateTimeTz, meaning: "same value as end_time in the recorded sample"}
+      - {path: "data.outage_details[].outages[].outage_duration", type: String, meaning: "same value as duration in the recorded sample"}
+      - {path: "data.outage_details[].outages[].status", type: Integer, flags: [inferred], meaning: "not documented; 1 in the recorded sample"}
+      - {path: data.summary_details.down_count, term: down_count, type: Integer, meaning: "summed over all monitors"}
+    notes:
+      - "The docs heading says GET /reports/alarms, which returns \"Invalid URL\" live; the docs' own curl example /reports/alarm is correct."
+    flags: [docs_vs_live]
+    lineage: [api.reports.alarms, fx.rec.report_alarms, live.m3, code.reports]
+    certification: {status: draft}
+
+  - id: map.alarms_monitor
+    concept: alarm
+    endpoint: GET /reports/alarm/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports alarms
+    fixture: recorded/report_alarm_monitor.json
+    fields:
+      - {path: data.info.resource_id, term: monitor_id, type: String, cli: monitor_id}
+      - {path: data.summary_details.availability_percentage, term: availability_pct, type: Float}
+      - {path: data.summary_details.mtbf, term: mtbf, type: String}
+      - {path: "data.location_availability[].name", term: location, type: String}
+      - {path: "data.location_availability[].availability_percentage", term: availability_pct, type: Float}
+    lineage: [api.reports.alarms, fx.rec.report_alarm_monitor]
+    certification: {status: draft}
+
+relationships:
+  - id: outage_of_monitor
+    from: outage
+    to: monitor
+    cardinality: many_to_one
+    via:
+      - {mapping: map.outages, path: "data.outage_details[].monitor_id"}
+    traverse: "s247cli reports outages <monitor_id>"
+    lineage: [fx.docs.report_outage]
+    certification: {status: draft}
+
+  - id: alarm_of_monitor
+    from: alarm
+    to: monitor
+    cardinality: many_to_one
+    via:
+      - {mapping: map.alarms, path: "data.outage_details[].monitor_id"}
+    traverse: "s247cli reports alarms [monitor_id]"
+    lineage: [fx.rec.report_alarms]
+    certification: {status: draft}
+
+  - id: current_outage
+    from: current_status
+    to: outage
+    cardinality: many_to_one
+    via:
+      - {mapping: map.current_status, path: "data.monitor_groups[].monitors[].outage_id"}
+    flags: [inferred]
+    lineage: [fx.rec.current_status]
+    certification: {status: draft}

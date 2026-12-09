@@ -1,0 +1,183 @@
+domain: logs
+description: Monitor poll logs (log reports) and AppLogs search.
+
+concepts:
+  - id: poll
+    name: Poll
+    definition: >-
+      One check of a monitor from one location at one time, with its result
+      (up or down), response time, reason and per-type measurements.
+      GET /reports/log_reports/{id} returns polls; only the last 30 days are
+      kept.
+    synonyms: [poll log, check result, log report, collection]
+    not_to_confuse:
+      - {term: applog, difference: "AppLogs are ingested log lines (events, application logs), not monitor polls."}
+      - {term: outage, difference: "An outage spans many polls; one failed poll is not necessarily an outage."}
+    notes:
+      - "A date before the monitor existed gives \"Invalid data.\""
+      - "The response's \"report\" is an object for a single poll and an array otherwise."
+    lineage: [api.reports.log_reports, fx.rec.log_report, doc.m3, code.reports]
+    certification: {status: draft}
+
+  - id: collection_time
+    name: Collection time
+    definition: When a poll ran (collection_time; the docs spell it collectiontime).
+    synonyms: [collectiontime, poll time, time]
+    flags: [docs_vs_live]
+    lineage: [fx.rec.log_report, fx.docs.log_report_date, live.m3]
+    certification: {status: draft}
+
+  - id: poll_availability
+    name: Poll availability
+    definition: The result of one poll as a string, "1" up and "0" down.
+    synonyms: [availability, up, down]
+    not_to_confuse:
+      - {term: availability_pct, difference: "The report metric is a percentage over monitored time; this is one poll's 0/1 result."}
+    lineage: [fx.rec.log_report, code.reports]
+    certification: {status: draft}
+
+  - id: poll_response_time
+    name: Poll response time
+    definition: >-
+      The response time of one poll in milliseconds, as a string. Other timing
+      fields (dns_time, ssl_time, fb_time, con_time) break it down by phase.
+    synonyms: [response_time, response_ms, latency]
+    lineage: [fx.rec.log_report, doc.m3, code.reports]
+    certification: {status: draft}
+
+  - id: poll_group
+    name: Poll group (s247cli)
+    definition: >-
+      s247cli's default view of poll logs: one row per poll time across every
+      location that polled then. status is up, down (every location down) or
+      partial; down_at names the failing locations when partial; response_ms
+      is the mean over locations that reported one. --by-location gives the
+      raw per-location rows.
+    synonyms: [partial, down_at, grouped polls]
+    lineage: [code.logs]
+    certification: {status: draft}
+
+  - id: applog
+    name: AppLogs entry
+    definition: >-
+      One log line stored in Site24x7 AppLogs (log management), with a log
+      type, severity, timestamp, message and type-specific fields. Searched
+      with GET /applog/search/... and the AppLogs query language.
+    synonyms: [log, log entry, AppLogs, log management]
+    notes:
+      - "The search endpoint is not in the API reference; it is only shown in the bulk-export help page. s247cli marks logs search as experimental."
+      - "Infrastructure Events entries carry sourcename (monitor name), monitorid, eventtype and severity (e.g. Down, Location.Up)."
+    flags: [undocumented]
+    lineage: [help.applog.export, doc.m3, live.m3]
+    certification: {status: draft}
+
+  - id: log_type
+    name: Log type
+    definition: >-
+      The kind of AppLogs data, e.g. "Infrastructure Events", used in queries
+      as logtype="...". An unknown log type returns an API error.
+    synonyms: [logtype, _zlf__zl_logtype]
+    notes:
+      - "_zlf__zl_logtype came back as s247oneindex live, not the query's log type name."
+    flags: [undocumented]
+    lineage: [help.applog.query_language, live.m3]
+    certification: {status: draft}
+
+  - id: applog_query
+    name: AppLogs query
+    definition: >-
+      A query in the AppLogs query language, e.g. logtype="Infrastructure
+      Events" and severity="Critical". Path times are read in the account's
+      time zone; results are fetched 1-based, at most 1000 per call.
+    synonyms: [query, query language, log search]
+    flags: [undocumented]
+    lineage: [help.applog.query_language, help.applog.export, doc.m3]
+    certification: {status: draft}
+
+  - id: applog_error_code
+    name: AppLogs ErrorCode
+    definition: >-
+      Status code inside an AppLogs search response: "0" ok. "1701" was seen
+      for windows with no matching logs, and s247cli treats it as zero results.
+      That meaning is inferred, not documented.
+    synonyms: [ErrorCode, "1701"]
+    flags: [undocumented, inferred]
+    lineage: [live.m3, doc.status, code.reports]
+    certification: {status: draft}
+
+mappings:
+  - id: map.log_report
+    concept: poll
+    endpoint: GET /reports/log_reports/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: logs monitor
+    fixture: recorded/log_report.json
+    fields:
+      - {path: "data.report[].collection_time", term: collection_time, type: DateTimeTz, cli: time}
+      - {path: "data.report[].availability", term: poll_availability, type: String, cli: up}
+      - {path: "data.report[].location_id", term: location, type: String, cli: location_id}
+      - {path: "data.report[].response_time", term: poll_response_time, type: String, cli: response_ms}
+      - {path: "data.report[].reason", term: down_reason, type: String, cli: reason}
+      - {path: "data.headers.*", type: String, meaning: "human label and unit for each report key, e.g. \"Response Time (ms)\""}
+      - {path: "data.static_col[]", type: String}
+      - {path: "data.report[].response_code", type: String, cli: response_code, fixture: docs/log_report_date.json, flags: [not_recorded]}
+      - {path: "data.report[].dns_time", term: poll_response_time, type: String, cli: metrics, fixture: docs/log_report_date.json, flags: [not_recorded]}
+      - {path: "data.report[].ssl_time", term: poll_response_time, type: String, cli: metrics, fixture: docs/log_report_date.json, flags: [not_recorded]}
+      - {path: "data.report[].collectiontime", term: collection_time, type: DateTimeTz, fixture: docs/log_report_date.json, flags: [not_recorded, docs_vs_live], meaning: "docs spelling; live uses collection_time"}
+      - {path: "data.report[].connection_time", term: poll_response_time, type: String, fixture: docs/log_report_date.json, flags: [not_recorded, docs_vs_live], meaning: "docs spelling; live uses con_time"}
+    lineage: [api.reports.log_reports, fx.rec.log_report, fx.docs.log_report_date, live.m3, code.reports]
+    certification: {status: draft}
+
+  - id: map.applog_search
+    concept: applog
+    endpoint: "GET /applog/search/{start}/{end}/1-{limit}/{desc|asc}?query="
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: logs search
+    fixture: none
+    flags: [not_recorded, undocumented]
+    fields:
+      - {path: data.ErrorCode, term: applog_error_code, type: String}
+      - {path: data.numFound, type: Integer, cli: total, meaning: "number of matches; _numFound is also present live"}
+      - {path: "data.docs[]._zl_timestamp", term: applog, type: Integer, cli: time, meaning: "epoch milliseconds"}
+      - {path: "data.docs[].severity", term: applog, type: String, cli: severity}
+      - {path: "data.docs[].message", term: applog, type: String, cli: message}
+      - {path: "data.docs[].sourcename", term: monitor_name, type: String, cli: source}
+      - {path: "data.docs[].monitorid", term: monitor_id, type: String, cli: monitor_id}
+      - {path: "data.docs[]._zlf__zl_logtype", term: log_type, type: String, cli: log_type}
+    notes:
+      - "No recorded fixture: responses carry real log text. Shape comes from live notes in testdata/docs/m3_endpoints.md."
+    lineage: [help.applog.export, live.m3, doc.m3]
+    certification: {status: draft}
+
+relationships:
+  - id: poll_of_monitor
+    from: poll
+    to: monitor
+    cardinality: many_to_one
+    traverse: "s247cli logs monitor <monitor_id>"
+    lineage: [api.reports.log_reports]
+    certification: {status: draft}
+
+  - id: poll_at_location
+    from: poll
+    to: location
+    cardinality: many_to_one
+    via:
+      - {mapping: map.log_report, path: "data.report[].location_id"}
+      - {mapping: map.location_template, path: "data.locations[].location_id"}
+    traverse: "s247cli logs monitor <id> --by-location names each location."
+    join: {from: map.log_report, from_field: "data.report[].location_id", to: map.location_template, to_field: "data.locations[].location_id"}
+    lineage: [fx.rec.log_report, fx.rec.location_template, code.logs]
+    certification: {status: draft}
+
+  - id: applog_of_monitor
+    from: applog
+    to: monitor
+    cardinality: many_to_one
+    via:
+      - {mapping: map.applog_search, path: "data.docs[].monitorid"}
+    flags: [undocumented]
+    lineage: [live.m3]
+    certification: {status: draft}

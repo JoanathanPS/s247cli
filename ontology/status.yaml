@@ -1,0 +1,207 @@
+domain: status
+description: Current status of monitors, status counts and per-location poll results.
+
+concepts:
+  - id: monitor_status
+    name: Monitor status
+    definition: >-
+      The result of a monitor's latest poll, as a number: 0 down, 1 up,
+      2 trouble, 3 critical, 5 suspended, 7 maintenance, 9 discovery,
+      10 configuration error. Location results are combined into one
+      monitor status.
+    synonyms: [status, health, state of monitor, up, down, trouble, critical]
+    not_to_confuse:
+      - {term: monitor_state, difference: "State is configuration (0 active / 5 suspended); status is the live result."}
+      - {term: outage_type, difference: "Outage types reuse 0/2/3/7 for down/trouble/critical/maintenance, but describe a past event, not the current status."}
+    notes:
+      - "s247cli status shows down, trouble, critical and configuration_error by default (\"problem statuses\"); --all shows every monitor."
+      - "How location results are combined into the monitor status is not documented here."
+    lineage: [api.constants.status, doc.constants, code.constants, fx.rec.current_status]
+    certification: {status: draft}
+
+  - id: current_status
+    name: Current status
+    definition: >-
+      A snapshot of every monitor's latest status, grouped by monitor group,
+      with the primary attribute value, down reason, how long the status has
+      lasted, and per-location results.
+    synonyms: [live status, dashboard status, status now]
+    lineage: [api.current_status, fx.rec.current_status, code.models]
+    certification: {status: draft}
+
+  - id: status_count
+    name: Status count
+    definition: >-
+      Number of monitors in each status (up, down, trouble, critical,
+      maintenance, suspended, discovery, configuration_error) plus total.
+    synonyms: [counts, monitor counts, summary counts]
+    lineage: [api.status_count, fx.rec.status_count, code.models]
+    certification: {status: draft}
+
+  - id: primary_attribute
+    name: Primary attribute
+    definition: >-
+      The main measurement a monitor type reports in current status (for a
+      website, response time): attribute_key, attribute_label,
+      attribute_value and unit. s247cli prints value with its unit.
+    synonyms: [attribute, attribute_value, value, metric value]
+    flags: [inferred]
+    lineage: [fx.rec.current_status_monitor, code.models]
+    certification: {status: draft}
+
+  - id: down_reason
+    name: Down reason
+    definition: >-
+      Site24x7's text explaining the current non-up status, e.g. a DNS or
+      BGP error. s247cli prints it as "reason".
+    synonyms: [reason, error message, failure reason]
+    lineage: [fx.rec.current_status, code.models]
+    certification: {status: draft}
+
+  - id: status_duration
+    name: Status duration
+    definition: >-
+      How long the monitor has been in its current status, as duration text.
+      downtime_millis gives the same span in milliseconds for monitors that
+      are down.
+    synonyms: [duration, since, downtime_millis]
+    flags: [inferred]
+    lineage: [fx.rec.current_status, code.models]
+    certification: {status: draft}
+
+  - id: last_polled
+    name: Last polled time
+    definition: >-
+      When the monitor (or one location) last ran its check, in the Site24x7
+      date format.
+    synonyms: [last_polled_time, last check, last poll]
+    lineage: [fx.rec.current_status, fx.rec.current_status_monitor]
+    certification: {status: draft}
+
+enums:
+  - id: monitor_status_code
+    name: Monitor status constants
+    concept: monitor_status
+    json_keys: [status]
+    cli_flag: --status
+    values:
+      - {code: "0", name: down, label: Down}
+      - {code: "1", name: up, label: Up}
+      - {code: "2", name: trouble, label: Trouble}
+      - {code: "3", name: critical, label: Critical}
+      - {code: "5", name: suspended, label: Suspended}
+      - {code: "7", name: maintenance, label: Maintenance}
+      - {code: "9", name: discovery, label: Discovery}
+      - {code: "10", name: configuration_error, label: Configuration Error}
+    lineage: [api.constants.status, doc.constants, code.constants]
+    certification: {status: draft}
+
+mappings:
+  - id: map.current_status
+    concept: current_status
+    endpoint: GET /current_status
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: status
+    fixture: recorded/current_status.json
+    fields:
+      - {path: "data.monitors[].monitor_id", term: monitor_id, type: String, cli: id}
+      - {path: "data.monitors[].name", term: monitor_name, type: String, cli: name}
+      - {path: "data.monitors[].monitor_type", term: monitor_type, type: String, cli: type}
+      - {path: "data.monitors[].status", term: monitor_status, type: Integer, cli: status}
+      - {path: "data.monitors[].down_reason", term: down_reason, type: String, cli: reason}
+      - {path: "data.monitors[].last_polled_time", term: last_polled, type: DateTimeTz, cli: last_polled}
+      - {path: "data.monitors[].locations[].location_name", term: location, type: String}
+      - {path: "data.monitors[].locations[].status", term: monitor_status, type: Integer, meaning: "status at that location; empty if not polled yet"}
+      - {path: "data.monitor_groups[].group_id", term: monitor_group, type: String}
+      - {path: "data.monitor_groups[].group_name", type: String}
+      - {path: "data.monitor_groups[].status", term: group_status, type: Integer}
+      - {path: "data.monitor_groups[].monitors[].attribute_label", term: primary_attribute, type: String}
+      - {path: "data.monitor_groups[].monitors[].attribute_value", term: primary_attribute, type: Opaque, cli: value}
+      - {path: "data.monitor_groups[].monitors[].unit", term: primary_attribute, type: String}
+      - {path: "data.monitor_groups[].monitors[].duration", term: status_duration, type: String, cli: duration}
+      - {path: "data.monitor_groups[].monitors[].downtime_millis", term: status_duration, type: Integer}
+      - {path: "data.monitor_groups[].monitors[].outage_id", term: outage, type: String, meaning: "ID of the ongoing outage"}
+    lineage: [api.current_status, fx.rec.current_status, code.models]
+    certification: {status: draft}
+
+  - id: map.current_status_monitor
+    concept: current_status
+    endpoint: GET /current_status/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: status
+    fixture: recorded/current_status_monitor.json
+    fields:
+      - {path: data.monitor_id, term: monitor_id, type: String, cli: id}
+      - {path: data.status, term: monitor_status, type: Integer, cli: status}
+      - {path: data.attribute_key, term: primary_attribute, type: String}
+      - {path: data.attribute_value, term: primary_attribute, type: Opaque, cli: value}
+      - {path: data.check_frequency, term: check_frequency, type: String}
+      - {path: "data.locations[].location_id", term: location, type: String}
+      - {path: "data.locations[].location_name", term: location, type: String, cli: locations}
+      - {path: "data.locations[].primary_location", type: Boolean, meaning: "true for the monitor's primary location"}
+      - {path: "data.locations[].status", term: monitor_status, type: Integer}
+      - {path: "data.locations[].last_polled_time", term: last_polled, type: DateTimeTz}
+    lineage: [api.current_status, fx.rec.current_status_monitor, code.models]
+    certification: {status: draft}
+
+  - id: map.status_count
+    concept: status_count
+    endpoint: GET /monitors/status/count
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: status
+    fixture: recorded/status_count.json
+    fields:
+      - {path: data.total.count, term: status_count, type: Integer, cli: total}
+      - {path: data.up.count, term: status_count, type: Integer, cli: up}
+      - {path: data.down.count, term: status_count, type: Integer, cli: down}
+      - {path: data.trouble.count, term: status_count, type: Integer}
+      - {path: data.critical.count, term: status_count, type: Integer}
+      - {path: data.maintenance.count, term: status_count, type: Integer}
+      - {path: data.suspended.count, term: status_count, type: Integer}
+      - {path: data.discovery.count, term: status_count, type: Integer}
+      - {path: data.configuration_error.count, term: status_count, type: Integer}
+      - {path: data.up.status, term: monitor_status, type: Integer, meaning: "the status constant this bucket counts"}
+    lineage: [api.status_count, fx.rec.status_count, code.models]
+    certification: {status: draft}
+
+relationships:
+  - id: status_of_monitor
+    from: current_status
+    to: monitor
+    cardinality: one_to_one
+    via:
+      - {mapping: map.current_status, path: "data.monitors[].monitor_id"}
+    traverse: "s247cli status <monitor_id> gives one monitor with its locations."
+    lineage: [fx.rec.current_status]
+    certification: {status: draft}
+
+  - id: status_per_location
+    from: current_status
+    to: location
+    cardinality: one_to_many
+    via:
+      - {mapping: map.current_status_monitor, path: "data.locations[].location_id"}
+    lineage: [fx.rec.current_status_monitor]
+    certification: {status: draft}
+
+metrics:
+  - id: monitors_by_status
+    name: Monitors by status
+    concept: status_count
+    definition: Number of monitors whose current status is a given value.
+    formula:
+      expression: "COUNT(monitor) GROUP BY monitor_status"
+    unit: monitors
+    grain: account (or group / type with status --group / --type)
+    pitfalls:
+      - "total is the sum of every bucket, suspended included (recorded: 94 = 66 up + 1 down + 3 configuration_error + 24 suspended). Do not read total as \"monitors being checked\"."
+    cli:
+      - {command: status, field: counts.up}
+    api_fields:
+      - {mapping: map.status_count, path: data.up.count}
+      - {mapping: map.status_count, path: data.total.count}
+    lineage: [api.status_count, fx.rec.status_count]
+    certification: {status: draft}

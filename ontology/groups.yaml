@@ -1,0 +1,102 @@
+domain: groups
+description: Monitor groups, subgroups and group status.
+
+concepts:
+  - id: monitor_group
+    name: Monitor group
+    definition: >-
+      A named set of monitors, used to organise them, to scope dashboards and
+      status views, and to compute a group status. A monitor can be in
+      several groups.
+    synonyms: [group, monitor groups, group_id]
+    not_to_confuse:
+      - {term: monitor, difference: "Groups are not polled and have no reports of their own in s247cli."}
+      - {term: user_group, difference: "User groups are people who get alerts, not monitors."}
+    lineage: [api.monitor_groups, fx.rec.monitor_groups, fx.rec.monitors]
+    certification: {status: draft}
+
+  - id: subgroup
+    name: Subgroup
+    definition: >-
+      A monitor group nested inside another. GET /monitor_groups returns
+      subgroups only with subgroup_required=true (s247cli --subgroups).
+    synonyms: [nested group, child group, subgroup_required]
+    flags: [not_recorded]
+    lineage: [code.models]
+    certification: {status: draft}
+
+  - id: group_status
+    name: Group status
+    definition: >-
+      A status value for a whole monitor group, using the monitor status
+      constants. How Site24x7 derives it from member statuses (see
+      health_threshold_count) is not documented here.
+    synonyms: [group health]
+    flags: [inferred]
+    lineage: [fx.rec.current_status, api.current_status]
+    certification: {status: draft}
+
+  - id: health_threshold_count
+    name: Group health threshold
+    definition: >-
+      A per-group number that appears to set how many member monitors must
+      fail before the group's status changes. Meaning not yet sourced from the
+      docs.
+    synonyms: [health_threshold_count]
+    flags: [inferred]
+    lineage: [fx.rec.monitor_groups]
+    certification: {status: draft}
+
+mappings:
+  - id: map.groups_list
+    concept: monitor_group
+    endpoint: GET /monitor_groups
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    command: monitors groups list
+    fixture: recorded/monitor_groups.json
+    fields:
+      - {path: "data[].group_id", term: monitor_group, type: String, cli: id}
+      - {path: "data[].display_name", type: String, cli: name}
+      - {path: "data[].description", type: String, cli: description}
+      - {path: "data[].monitors[]", term: monitor_id, type: String, cli: monitor_ids, meaning: "IDs of member monitors; s247cli also prints monitor_count"}
+      - {path: "data[].group_type", type: Integer, meaning: "group kind; values not yet sourced"}
+      - {path: "data[].health_threshold_count", term: health_threshold_count, type: Integer}
+    lineage: [api.monitor_groups, fx.rec.monitor_groups, code.models]
+    certification: {status: draft}
+
+  - id: map.group_get
+    concept: monitor_group
+    endpoint: GET /monitor_groups/{id}
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    command: monitors groups get
+    fixture: docs/monitor_group.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.group_id, term: monitor_group, type: String, cli: id}
+      - {path: data.display_name, type: String, cli: name}
+      - {path: "data.monitors[]", term: monitor_id, type: String, cli: monitor_ids}
+    lineage: [api.monitor_groups, code.models]
+    certification: {status: draft}
+
+relationships:
+  - id: monitor_in_group
+    from: monitor
+    to: monitor_group
+    cardinality: many_to_many
+    via:
+      - {mapping: map.monitors_list, path: "data[].monitor_groups[]"}
+      - {mapping: map.groups_list, path: "data[].monitors[]"}
+    traverse: "s247cli monitors groups get <group_id> gives monitor_ids; s247cli status --group <group_id> gives their status."
+    lineage: [fx.rec.monitors, fx.rec.monitor_groups]
+    certification: {status: draft}
+
+  - id: group_has_subgroups
+    from: monitor_group
+    to: subgroup
+    cardinality: one_to_many
+    traverse: "s247cli monitors groups list --subgroups"
+    flags: [not_recorded]
+    lineage: [code.models]
+    certification: {status: draft}

@@ -1,0 +1,78 @@
+domain: dashboards
+description: Operations dashboards.
+
+concepts:
+  - id: operations_dashboard
+    name: Operations dashboard
+    definition: >-
+      A saved dashboard view of monitor status, scoped to all monitors, some
+      monitor groups, or some monitors (selection_type). There is no endpoint
+      for its widgets.
+    synonyms: [dashboard, dashboard view, dashboard_viewid, NOC view]
+    notes:
+      - "permalink and embed_code are public share links: anyone with them can view the dashboard. s247cli's compact output drops them; --full keeps them."
+      - "A missing ID returns HTTP 404 \"Resource not found.\" (exit 4)."
+    lineage: [api.dashboards, fx.rec.dashboard_views, doc.m4, live.m4]
+    certification: {status: draft}
+
+  - id: dashboard_selection
+    name: Dashboard selection type
+    definition: >-
+      Which monitors a dashboard shows: 0 all monitors, 1 monitor groups,
+      2 chosen monitors. With 0, the live response had no monitors,
+      monitor_groups or subgroup_monitors keys.
+    synonyms: [selection_type]
+    notes:
+      - "The values come from the docs' Update section; the Create section omits them."
+    lineage: [api.dashboards, doc.m4, live.m4]
+    certification: {status: draft}
+
+enums:
+  - id: dashboard_selection_code
+    name: Dashboard selection type constants
+    concept: dashboard_selection
+    json_keys: [selection_type]
+    values:
+      - {code: "0", name: all, meaning: "all monitors"}
+      - {code: "1", name: groups, meaning: "monitor groups"}
+      - {code: "2", name: monitors, meaning: "chosen monitors"}
+    lineage: [api.dashboards, doc.m4]
+    certification: {status: draft}
+
+mappings:
+  - id: map.dashboards_list
+    concept: operations_dashboard
+    endpoint: GET /dashboard_views
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: dashboards list
+    fixture: recorded/dashboard_views.json
+    fields:
+      - {path: "data[].dashboard_viewid", term: operations_dashboard, type: String, cli: id}
+      - {path: "data[].display_name", type: String, cli: name}
+      - {path: "data[].layout_type", type: Integer, cli: layout, meaning: "1 or 2; layouts not described in the docs"}
+      - {path: "data[].selection_type", term: dashboard_selection, type: Integer, cli: selection}
+      - {path: "data[].permalink", type: String, meaning: "public share link; dropped from compact output"}
+    lineage: [api.dashboards, fx.rec.dashboard_views, doc.m4]
+    certification: {status: draft}
+
+relationships:
+  - id: dashboard_shows_groups
+    from: operations_dashboard
+    to: monitor_group
+    cardinality: many_to_many
+    traverse: "s247cli dashboards get <id> (selection_type 1)"
+    notes:
+      - "The docs describe monitor_groups as a string; s247cli accepts a comma-separated string or an array."
+    flags: [not_recorded]
+    lineage: [doc.m4]
+    certification: {status: draft}
+
+  - id: dashboard_shows_monitors
+    from: operations_dashboard
+    to: monitor
+    cardinality: many_to_many
+    traverse: "s247cli dashboards get <id> (selection_type 2)"
+    flags: [not_recorded]
+    lineage: [doc.m4]
+    certification: {status: draft}

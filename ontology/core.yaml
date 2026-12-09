@@ -1,0 +1,226 @@
+domain: core
+description: Accounts, data centers, OAuth, request conventions, report periods and the CLI contract.
+
+concepts:
+  - id: data_center
+    name: Data center
+    definition: >-
+      The Site24x7/Zoho region that holds an account. It fixes both the Zoho
+      Accounts (OAuth) host and the Site24x7 API host. A token from one data
+      center does not work against another.
+    synonyms: [DC, region, dc code]
+    notes:
+      - "s247cli accepts \"com\" as an alias for \"us\"."
+      - "The Site24x7 page lists the AE/SA API console hosts without the zoho. part; s247cli assumes a typo and uses api-console.zoho.ae and .sa."
+    lineage: [api.root, doc.constants, code.dc, zoho.oauth]
+    certification: {status: draft}
+
+  - id: oauth_client
+    name: OAuth client
+    definition: >-
+      A client registered in the Zoho API Console. s247cli uses a Mobile-based
+      client with PKCE and no secret for browser login. A Non-browser client
+      (with a secret) is needed for the device flow.
+    synonyms: [client id, Zoho API console client, self client]
+    not_to_confuse:
+      - {term: access_token, difference: "The client identifies the app; the token is a user's grant to it."}
+    notes:
+      - "A Non-browser client used in the browser flow fails with \"Invalid Redirect Uri\"."
+      - "The client ID comes from S247_CLIENT_ID, --client-id or config.toml. It is never committed."
+    flags: [inferred]
+    lineage: [live.oauth_spike, doc.status, code.auth]
+    certification: {status: draft}
+
+  - id: oauth_flow
+    name: Login flow
+    definition: >-
+      How s247cli gets a token. "browser": authorization code with PKCE (S256)
+      and a loopback redirect to http://127.0.0.1:8765/callback. "device": the
+      OAuth device flow for machines without a browser. "env": an access token
+      given in S247_ACCESS_TOKEN, used as-is with no refresh.
+    synonyms: [auth flow, login, PKCE, device flow, loopback]
+    notes:
+      - "The device flow is implemented but not verified live (needs a Non-browser client)."
+    flags: [inferred]
+    lineage: [live.oauth_spike, code.auth, api.oauth]
+    certification: {status: draft}
+
+  - id: oauth_scope
+    name: OAuth scope
+    definition: >-
+      A permission requested at login. s247cli asks for four read scopes
+      only. Each command's scope is listed by "s247cli schema".
+    synonyms: [scope, permission]
+    lineage: [live.oauth_spike, api.oauth, doc.m3]
+    certification: {status: draft}
+
+  - id: access_token
+    name: Access token
+    definition: >-
+      Short-lived Zoho OAuth token sent as "Authorization: Zoho-oauthtoken
+      <token>". s247cli refreshes it with the refresh token when it expires.
+    synonyms: [token, oauthtoken, bearer token]
+    not_to_confuse:
+      - {term: refresh_token, difference: "The refresh token is long-lived and only used to get new access tokens; revoking it ends the login."}
+    lineage: [api.headers, doc.constants, code.auth]
+    certification: {status: draft}
+
+  - id: refresh_token
+    name: Refresh token
+    definition: >-
+      Long-lived token used to get new access tokens. "auth logout" revokes it
+      with POST /oauth/v2/revoke/token on the Accounts host, using a Basic
+      header of base64("<client_id>:").
+    synonyms: [offline token]
+    notes:
+      - "/oauth/v2/token/revoke, as written in the Site24x7 docs, is not a real endpoint (returns an HTML error page)."
+    flags: [docs_vs_live]
+    lineage: [live.oauth_spike, code.auth]
+    certification: {status: draft}
+
+  - id: api_version
+    name: API version header
+    definition: >-
+      The version requested in "Accept: application/json; version=2.0".
+      Some endpoints need 2.1: Retrieve Monitor and the monitor groups
+      endpoints. The response shape can differ by version.
+    synonyms: [version header, Accept header]
+    lineage: [api.headers, doc.constants, doc.status]
+    certification: {status: draft}
+
+  - id: api_plan_access
+    name: Plan without API access
+    definition: >-
+      Site24x7 answers "API is not supported for this pack..." when the
+      account's plan has no API access. s247cli maps it to error code
+      plan_no_api and exit 3.
+    synonyms: [plan_no_api, pack not supported]
+    lineage: [live.oauth_spike, code.auth]
+    certification: {status: draft}
+
+  - id: report_period
+    name: Report period
+    definition: >-
+      The time window a report covers, sent as period=<constant>. Period 50
+      is a custom window that needs start_date and end_date.
+    synonyms: [period, window, time range, timeframe]
+    not_to_confuse:
+      - {term: monitored_time, difference: "The period is the requested window; monitored time is the part of it Site24x7 counted. Percentages use monitored time."}
+    notes:
+      - "An invalid period gives \"Invalid value passed for period\"."
+      - "The report's info.start_time/end_time give the window Site24x7 actually used."
+    lineage: [api.constants.period, doc.constants, doc.m3, code.period]
+    certification: {status: draft}
+
+  - id: date_format
+    name: Site24x7 date format
+    definition: >-
+      Timestamps in requests and responses use yyyy-MM-dd'T'HH:mm:ssZ, for
+      example 2026-12-08T19:27:50+0530, in the account's time zone offset.
+      Responses also carry formatted_* variants meant for display.
+    synonyms: [timestamp format, date time format]
+    lineage: [api.date_format, doc.constants, doc.m3]
+    certification: {status: draft}
+
+  - id: duration_text
+    name: Duration text
+    definition: >-
+      Site24x7 reports durations as text such as "3 days 0 Hrs 0 Mins",
+      "21 Hrs 53 Mins" or "0 Mins 23 Secs". Values over a minute are given
+      to the minute (seconds dropped), so sums of durations can be a few
+      minutes short of the window.
+    synonyms: [duration, Hrs Mins]
+    flags: [inferred]
+    lineage: [code.reports, fx.rec.report_availability]
+    certification: {status: draft}
+
+  - id: cli_envelope
+    name: s247cli output envelope
+    definition: >-
+      s247cli prints {"data":...,"meta":{"count","truncated"}} on stdout
+      (meta only for lists) and {"error":{"code","message","hint"}} on
+      stderr. Lists default to --limit 100; --full returns the raw API records.
+    synonyms: [output contract, json output, meta, truncated]
+    lineage: [code.errors]
+    certification: {status: draft}
+
+  - id: network_timeout
+    name: Network timeout
+    definition: >-
+      A connection to the Site24x7 API that times out. s247cli reports error
+      code network_timeout with exit 5 (retry later).
+    synonyms: [timeout, WSAETIMEDOUT]
+    lineage: [live.network_timeouts, doc.status]
+    certification: {status: draft}
+
+enums:
+  - id: data_center_code
+    name: Data center codes
+    concept: data_center
+    cli_flag: --dc
+    values:
+      - {code: us, label: United States, meaning: "accounts.zoho.com, www.site24x7.com/api"}
+      - {code: eu, label: Europe, meaning: "accounts.zoho.eu, www.site24x7.eu/api"}
+      - {code: cn, label: China, meaning: "accounts.zoho.com.cn, www.site24x7.cn/api"}
+      - {code: in, label: India, meaning: "accounts.zoho.in, www.site24x7.in/api"}
+      - {code: au, label: Australia, meaning: "accounts.zoho.com.au, www.site24x7.net.au/api"}
+      - {code: jp, label: Japan, meaning: "accounts.zoho.jp, app.site24x7.jp/api"}
+      - {code: ca, label: Canada, meaning: "accounts.zohocloud.ca, www.site24x7.ca/api"}
+      - {code: uk, label: United Kingdom, meaning: "accounts.zoho.uk, app.site24x7.uk/api"}
+      - {code: ae, label: United Arab Emirates, meaning: "accounts.zoho.ae, app.site24x7.ae/api"}
+      - {code: sa, label: Saudi Arabia, meaning: "accounts.zoho.sa, www.site24x7.sa/api"}
+    lineage: [api.root, doc.constants, code.dc]
+    certification: {status: draft}
+
+  - id: oauth_scope_value
+    name: OAuth scopes used by s247cli
+    concept: oauth_scope
+    values:
+      - {code: Site24x7.Account.Read, meaning: "account details"}
+      - {code: Site24x7.Admin.Read, meaning: "monitor and monitor group configuration"}
+      - {code: Site24x7.Reports.Read, meaning: "current status, reports, log reports, dashboards"}
+      - {code: Site24x7.Operations.Read, meaning: "operations data"}
+    notes:
+      - "AppLogs search works with these four scopes; which one it checks is undocumented."
+    lineage: [live.oauth_spike, doc.m3, doc.m4]
+    certification: {status: draft}
+
+  - id: report_period_id
+    name: Report period constants
+    concept: report_period
+    json_keys: [period]
+    cli_flag: --period
+    values:
+      - {code: "0", name: 1h, label: Last 1 hour}
+      - {code: "1", name: 24h, label: Last 24 hours}
+      - {code: "2", name: 7d, label: Last 7 Days}
+      - {code: "3", name: today, label: Today}
+      - {code: "4", name: yesterday, label: Yesterday}
+      - {code: "5", name: 30d, label: Last 30 Days}
+      - {code: "7", name: last-month, label: Last Month}
+      - {code: "8", name: this-year, label: This Year}
+      - {code: "9", name: this-quarter, label: This Quarter}
+      - {code: "11", name: this-week, label: This Week}
+      - {code: "12", name: last-week, label: Last Week}
+      - {code: "13", name: this-month, label: This Month}
+      - {code: "17", name: 6h, label: Last 6 hours}
+      - {code: "18", name: 12h, label: Last 12 hours}
+      - {code: "22", name: last-quarter, label: Last Quarter}
+      - {code: "25", name: 3mo, label: Last 3 Months}
+      - {code: "50", name: custom, label: Custom Period, meaning: "needs start_date and end_date (s247cli --from/--to)"}
+      - {code: "51", name: last-poll, label: Last Poll}
+    lineage: [api.constants.period, doc.constants, code.period]
+    certification: {status: draft}
+
+  - id: exit_code
+    name: s247cli exit codes
+    concept: cli_envelope
+    values:
+      - {code: "0", name: ok, meaning: "success"}
+      - {code: "1", name: api, meaning: "API error or unexpected failure"}
+      - {code: "2", name: usage, meaning: "bad command, flag or argument"}
+      - {code: "3", name: auth, meaning: "not logged in, token expired or rejected, missing scope, or the plan has no API access"}
+      - {code: "4", name: not_found, meaning: "the resource or command does not exist"}
+      - {code: "5", name: retry, meaning: "rate limited, network timeout or temporary Site24x7 failure; retry later"}
+    lineage: [code.errors]
+    certification: {status: draft}

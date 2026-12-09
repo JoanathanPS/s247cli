@@ -1,0 +1,4825 @@
+version: 0.3.0.dev0
+name: site24x7
+description: Site24x7 REST API as read by s247cli (read-only). Everything is draft.
+ai_context:
+    instructions: Generated from s247cli ontology v0.1.0. Datasets are API responses and fields are JSON paths, not SQL tables and columns. Availability percentages are shares of monitored time, not of the report window. Run `s247cli explain <term>` for exact definitions.
+datasets:
+    - name: dashboards_list
+      source: GET /dashboard_views
+      description: A saved dashboard view of monitor status, scoped to all monitors, some monitor groups, or some monitors (selection_type). There is no endpoint for its widgets.
+      ai_context:
+        instructions: 's247cli command: dashboards list'
+      fields:
+        - name: dashboard_viewid
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].dashboard_viewid
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: operations_dashboard
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: layout_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].layout_type
+          dimension:
+            is_time: false
+          description: 1 or 2; layouts not described in the docs
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: layout
+        - name: selection_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].selection_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: selection
+                term: dashboard_selection
+        - name: permalink
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].permalink
+          dimension:
+            is_time: false
+          description: public share link; dropped from compact output
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: dashboards list
+            concept: operations_dashboard
+            fixture: recorded/dashboard_views.json
+            flags: []
+            id: map.dashboards_list
+            lineage:
+                - api.dashboards
+                - fx.rec.dashboard_views
+                - doc.m4
+            scope: Site24x7.Reports.Read
+    - name: groups_list
+      source: GET /monitor_groups
+      description: A named set of monitors, used to organise them, to scope dashboards and status views, and to compute a group status. A monitor can be in several groups.
+      ai_context:
+        instructions: 's247cli command: monitors groups list'
+      fields:
+        - name: group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: monitor_group
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: description
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].description
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: description
+        - name: monitors
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[]
+          dimension:
+            is_time: false
+          description: IDs of member monitors; s247cli also prints monitor_count
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_ids
+                term: monitor_id
+        - name: group_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].group_type
+          dimension:
+            is_time: false
+          description: group kind; values not yet sourced
+          datatype: Integer
+        - name: health_threshold_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].health_threshold_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: health_threshold_count
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.1"
+            certification:
+                status: draft
+            command: monitors groups list
+            concept: monitor_group
+            fixture: recorded/monitor_groups.json
+            flags: []
+            id: map.groups_list
+            lineage:
+                - api.monitor_groups
+                - fx.rec.monitor_groups
+                - code.models
+            scope: Site24x7.Admin.Read
+    - name: group_get
+      source: GET /monitor_groups/{id}
+      description: A named set of monitors, used to organise them, to scope dashboards and status views, and to compute a group status. A monitor can be in several groups.
+      ai_context:
+        instructions: 's247cli command: monitors groups get'
+      fields:
+        - name: group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: monitor_group
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: monitors
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_ids
+                term: monitor_id
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.1"
+            certification:
+                status: draft
+            command: monitors groups get
+            concept: monitor_group
+            fixture: docs/monitor_group.json
+            flags:
+                - not_recorded
+            id: map.group_get
+            lineage:
+                - api.monitor_groups
+                - code.models
+            scope: Site24x7.Admin.Read
+    - name: log_report
+      source: GET /reports/log_reports/{id}
+      description: One check of a monitor from one location at one time, with its result (up or down), response time, reason and per-type measurements. GET /reports/log_reports/{id} returns polls; only the last 30 days are kept.
+      ai_context:
+        instructions: 's247cli command: logs monitor'
+      fields:
+        - name: report_collection_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].collection_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: time
+                term: collection_time
+        - name: report_availability
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].availability
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: up
+                term: poll_availability
+        - name: report_location_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].location_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: location_id
+                term: location
+        - name: report_response_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].response_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: response_ms
+                term: poll_response_time
+        - name: report_reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: reason
+                term: down_reason
+        - name: headers
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.headers.*
+          dimension:
+            is_time: false
+          description: human label and unit for each report key, e.g. "Response Time (ms)"
+          datatype: String
+        - name: static_col
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.static_col[]
+          dimension:
+            is_time: false
+          datatype: String
+        - name: report_response_code
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].response_code
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: response_code
+                fixture: docs/log_report_date.json
+                flags:
+                    - not_recorded
+        - name: report_dns_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].dns_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: metrics
+                fixture: docs/log_report_date.json
+                flags:
+                    - not_recorded
+                term: poll_response_time
+        - name: report_ssl_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].ssl_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: metrics
+                fixture: docs/log_report_date.json
+                flags:
+                    - not_recorded
+                term: poll_response_time
+        - name: report_collectiontime
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].collectiontime
+          dimension:
+            is_time: true
+          description: docs spelling; live uses collection_time
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                fixture: docs/log_report_date.json
+                flags:
+                    - not_recorded
+                    - docs_vs_live
+                term: collection_time
+        - name: report_connection_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.report[].connection_time
+          dimension:
+            is_time: false
+          description: docs spelling; live uses con_time
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                fixture: docs/log_report_date.json
+                flags:
+                    - not_recorded
+                    - docs_vs_live
+                term: poll_response_time
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: logs monitor
+            concept: poll
+            fixture: recorded/log_report.json
+            flags: []
+            id: map.log_report
+            lineage:
+                - api.reports.log_reports
+                - fx.rec.log_report
+                - fx.docs.log_report_date
+                - live.m3
+                - code.reports
+            scope: Site24x7.Reports.Read
+    - name: applog_search
+      source: GET /applog/search/{start}/{end}/1-{limit}/{desc|asc}?query=
+      description: One log line stored in Site24x7 AppLogs (log management), with a log type, severity, timestamp, message and type-specific fields. Searched with GET /applog/search/... and the AppLogs query language.
+      ai_context:
+        instructions: 's247cli command: logs search'
+      fields:
+        - name: errorcode
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.ErrorCode
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: applog_error_code
+        - name: numfound
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.numFound
+          dimension:
+            is_time: false
+          description: number of matches; _numFound is also present live
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: total
+        - name: docs_zl_timestamp
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.docs[]._zl_timestamp
+          dimension:
+            is_time: false
+          description: epoch milliseconds
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: time
+                term: applog
+        - name: docs_severity
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.docs[].severity
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: severity
+                term: applog
+        - name: docs_message
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.docs[].message
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: message
+                term: applog
+        - name: docs_sourcename
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.docs[].sourcename
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: source
+                term: monitor_name
+        - name: docs_monitorid
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.docs[].monitorid
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: docs_zlf_zl_logtype
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.docs[]._zlf__zl_logtype
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: log_type
+                term: log_type
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: logs search
+            concept: applog
+            fixture: none
+            flags:
+                - not_recorded
+                - undocumented
+            id: map.applog_search
+            lineage:
+                - help.applog.export
+                - live.m3
+                - doc.m3
+            scope: Site24x7.Reports.Read
+    - name: monitors_list
+      source: GET /monitors
+      description: One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
+      ai_context:
+        instructions: 's247cli command: monitors list'
+      fields:
+        - name: monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: monitor_id
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+                term: monitor_name
+        - name: type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: monitor_type
+        - name: state
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].state
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: state
+                term: monitor_state
+        - name: check_frequency
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].check_frequency
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: check_frequency_min
+                term: check_frequency
+        - name: domain_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].domain_name
+          dimension:
+            is_time: false
+          description: target of DNS monitors (one of several per-type target keys)
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: target
+                term: monitor_target
+        - name: monitor_groups
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitor_groups[]
+          dimension:
+            is_time: false
+          description: IDs of the groups the monitor belongs to
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitor_group
+        - name: location_profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].location_profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location_profile
+        - name: notification_profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].notification_profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: notification_profile
+        - name: created_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].created_time
+          dimension:
+            is_time: true
+          description: when the monitor was created; reports leave out time before it
+          datatype: DateTimeTz
+        - name: last_updated_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].last_updated_time
+          dimension:
+            is_time: true
+          description: last configuration change
+          datatype: DateTimeTz
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: monitors list
+            concept: monitor
+            fixture: recorded/monitors.json
+            flags: []
+            id: map.monitors_list
+            lineage:
+                - api.monitors.list
+                - fx.rec.monitors
+                - code.models
+            scope: Site24x7.Admin.Read
+    - name: monitor_get
+      source: GET /monitors/{id}
+      description: One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
+      ai_context:
+        instructions: 's247cli command: monitors get'
+      fields:
+        - name: monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: monitor_id
+        - name: display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+                term: monitor_name
+        - name: type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: monitor_type
+        - name: state
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.state
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: state
+                term: monitor_state
+        - name: check_frequency
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.check_frequency
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: check_frequency_min
+                term: check_frequency
+        - name: monitor_groups
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitor_group
+        - name: location_profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.location_profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location_profile
+        - name: threshold_profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.threshold_profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: threshold_profile
+        - name: notification_profile_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.notification_profile_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: notification_profile
+        - name: user_group_ids
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.user_group_ids[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: user_group
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.1"
+            certification:
+                status: draft
+            command: monitors get
+            concept: monitor
+            fixture: recorded/monitor.json
+            flags: []
+            id: map.monitor_get
+            lineage:
+                - api.monitors.get
+                - fx.rec.monitor
+                - doc.status
+            scope: Site24x7.Admin.Read
+    - name: location_template
+      source: GET /location_template
+      description: A Site24x7 probe location (city/country) that polls monitors. Identified by location_id; names come from GET /location_template. In performance reports, location "0" is the aggregate over all locations (s247cli prints it as "all").
+      ai_context:
+        instructions: 's247cli command: logs monitor'
+      fields:
+        - name: locations_location_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].location_id
+          dimension:
+            is_time: false
+          description: location ID used in reports and poll logs
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location
+        - name: locations_display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].display_name
+          dimension:
+            is_time: false
+          description: location name s247cli shows in poll logs
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: location
+        - name: locations_city_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].city_name
+          dimension:
+            is_time: false
+          datatype: String
+        - name: locations_country_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].country_name
+          dimension:
+            is_time: false
+          datatype: String
+        - name: locations_continent
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].continent
+          dimension:
+            is_time: false
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: logs monitor
+            concept: location
+            fixture: recorded/location_template.json
+            flags: []
+            id: map.location_template
+            lineage:
+                - api.location_template
+                - fx.rec.location_template
+                - code.logs
+            scope: Site24x7.Reports.Read
+    - name: outages
+      source: GET /reports/outage/{id}
+      description: A period in which one monitor was down, in trouble, critical or in maintenance, with start, end, duration and reason. Returned per monitor by GET /reports/outage/{id}.
+      ai_context:
+        instructions: 's247cli command: reports outages'
+      fields:
+        - name: info_resource_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.resource_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: info_period_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.period_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: period
+                term: report_window
+        - name: info_start_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.start_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: from
+                term: report_window
+        - name: info_end_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.end_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: to
+                term: report_window
+        - name: outage_details_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: monitor_id
+        - name: outage_details_display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: monitor_name
+        - name: outage_details_outages_outage_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].outage_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: outage
+        - name: outage_details_outages_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: outage_type
+        - name: outage_details_outages_start_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].start_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: start
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: outage
+        - name: outage_details_outages_end_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].end_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: end
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: outage
+        - name: outage_details_outages_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: duration
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: outage
+        - name: outage_details_outages_reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: reason
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: outage_reason
+        - name: outage_details_outages_latest_comment
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].latest_comment
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: comment
+                fixture: docs/report_outage.json
+                flags:
+                    - not_recorded
+                term: outage_comment
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: reports outages
+            concept: outage
+            fixture: recorded/report_outage.json
+            flags: []
+            id: map.outages
+            lineage:
+                - api.reports.outage
+                - fx.rec.report_outage
+                - fx.docs.report_outage
+                - code.reports
+            scope: Site24x7.Reports.Read
+    - name: alarms
+      source: GET /reports/alarm
+      description: A down, trouble or critical event raised for a monitor in the window. GET /reports/alarm lists alarms of every monitor; GET /reports/alarm/{id} lists one monitor's and adds its availability summary.
+      ai_context:
+        instructions: 's247cli command: reports alarms'
+      fields:
+        - name: info_period_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.period_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: period
+                term: report_window
+        - name: outage_details_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: outage_details_display_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].display_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+                term: monitor_name
+        - name: outage_details_outages_outage_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].outage_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: alarm
+        - name: outage_details_outages_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: outage_type
+        - name: outage_details_outages_start_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].start_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: start
+                term: alarm
+        - name: outage_details_outages_end_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].end_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: end
+                term: alarm
+        - name: outage_details_outages_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: duration
+                term: alarm
+        - name: outage_details_outages_reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: reason
+                term: outage_reason
+        - name: outage_details_outages_latest_comment
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].latest_comment
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: comment
+                term: outage_comment
+        - name: outage_details_outages_outage_start_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].outage_start_time
+          dimension:
+            is_time: true
+          description: same value as start_time in the recorded sample
+          datatype: DateTimeTz
+        - name: outage_details_outages_outage_end_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].outage_end_time
+          dimension:
+            is_time: true
+          description: same value as end_time in the recorded sample
+          datatype: DateTimeTz
+        - name: outage_details_outages_outage_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].outage_duration
+          dimension:
+            is_time: false
+          description: same value as duration in the recorded sample
+          datatype: String
+        - name: outage_details_outages_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.outage_details[].outages[].status
+          dimension:
+            is_time: false
+          description: not documented; 1 in the recorded sample
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                flags:
+                    - inferred
+        - name: summary_details_down_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.down_count
+          dimension:
+            is_time: false
+          description: summed over all monitors
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: down_count
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: reports alarms
+            concept: alarm
+            fixture: recorded/report_alarms.json
+            flags:
+                - docs_vs_live
+            id: map.alarms
+            lineage:
+                - api.reports.alarms
+                - fx.rec.report_alarms
+                - live.m3
+                - code.reports
+            scope: Site24x7.Reports.Read
+    - name: alarms_monitor
+      source: GET /reports/alarm/{id}
+      description: A down, trouble or critical event raised for a monitor in the window. GET /reports/alarm lists alarms of every monitor; GET /reports/alarm/{id} lists one monitor's and adds its availability summary.
+      ai_context:
+        instructions: 's247cli command: reports alarms'
+      fields:
+        - name: info_resource_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.resource_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: summary_details_availability_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.availability_percentage
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: availability_pct
+        - name: summary_details_mtbf
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.mtbf
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: mtbf
+        - name: location_availability_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.location_availability[].name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location
+        - name: location_availability_availability_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.location_availability[].availability_percentage
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: availability_pct
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: reports alarms
+            concept: alarm
+            fixture: recorded/report_alarm_monitor.json
+            flags: []
+            id: map.alarms_monitor
+            lineage:
+                - api.reports.alarms
+                - fx.rec.report_alarm_monitor
+            scope: Site24x7.Reports.Read
+    - name: availability
+      source: GET /availability/monitor/{id}
+      description: Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
+      ai_context:
+        instructions: 's247cli command: reports availability'
+      fields:
+        - name: info_resource_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.resource_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_id
+                term: monitor_id
+        - name: info_resource_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.resource_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+                term: monitor_name
+        - name: info_monitor_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.monitor_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: monitor_type
+        - name: info_period
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.period
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: report_period
+        - name: info_period_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.period_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: period
+                term: report_window
+        - name: info_start_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.start_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: from
+                term: report_window
+        - name: info_end_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.end_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: to
+                term: report_window
+        - name: info_generated_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.generated_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: report_window
+        - name: summary_details_availability_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.availability_percentage
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: availability_pct
+                term: availability_pct
+        - name: summary_details_downtime_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.downtime_percentage
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: downtime_pct
+                term: downtime_pct
+        - name: summary_details_maintenance_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.maintenance_percentage
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: maintenance_pct
+                term: maintenance_pct
+        - name: summary_details_unmanaged_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.unmanaged_percentage
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: unmanaged_pct
+                term: unmanaged_pct
+        - name: summary_details_availability_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.availability_duration
+          dimension:
+            is_time: false
+          description: up time, as duration text
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitored_time
+        - name: summary_details_downtime_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.downtime_duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: downtime
+                term: downtime
+        - name: summary_details_maintenance_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.maintenance_duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: maintenance_time
+        - name: summary_details_unmanaged_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.unmanaged_duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: unmanaged_time
+        - name: summary_details_down_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.down_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: down_count
+                term: down_count
+        - name: summary_details_alarm_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.alarm_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: alarm_count
+                term: alarm_count
+        - name: summary_details_mttr
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.mttr
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: mttr
+                term: mttr
+        - name: summary_details_mtbf
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.mtbf
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: mtbf
+                term: mtbf
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: reports availability
+            concept: availability_report
+            fixture: recorded/report_availability.json
+            flags: []
+            id: map.availability
+            lineage:
+                - api.reports.availability
+                - fx.rec.report_availability
+                - code.reports
+                - doc.m3
+            scope: Site24x7.Reports.Read
+    - name: availability_summary
+      source: GET /reports/availability_summary/{id}
+      description: Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
+      ai_context:
+        instructions: 's247cli command: reports availability'
+      fields:
+        - name: info_period_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.period_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: period
+                term: report_window
+        - name: summary_details_availability_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary_details.availability_percentage
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: availability_pct
+                term: availability_pct
+        - name: availability_details_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: location
+                term: location
+        - name: availability_details_location_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].location_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location
+        - name: availability_details_availability_percentage
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].availability_percentage
+          dimension:
+            is_time: false
+          description: per-location availability; "-" when nothing was monitored there
+          datatype: Opaque
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: availability_pct
+                term: availability_pct
+        - name: availability_details_availability_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].availability_duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitored_time
+        - name: availability_details_downtime_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].downtime_duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: downtime
+                term: downtime
+        - name: availability_details_maintenance_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].maintenance_duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: maintenance_time
+        - name: availability_details_down_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].down_count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: down_count
+                term: down_count
+        - name: profile_details_location_profiles_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_details.location_profiles[].name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location_profile
+        - name: profile_details_location_profiles_locations
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_details.location_profiles[].locations
+          dimension:
+            is_time: false
+          datatype: Opaque
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location
+        - name: profile_details_threshold_profiles_down_condition
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.profile_details.threshold_profiles[].down_condition
+          dimension:
+            is_time: false
+          datatype: Opaque
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: threshold_profile
+        - name: availability_details_last_down
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.availability_details[].last_down
+          dimension:
+            is_time: true
+          description: start of the last down event at that location
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: last_down
+                fixture: docs/report_availability_summary.json
+                flags:
+                    - not_recorded
+                term: down_count
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: reports availability
+            concept: availability_report
+            fixture: recorded/report_availability_summary.json
+            flags: []
+            id: map.availability_summary
+            lineage:
+                - api.reports.availability_summary
+                - fx.rec.report_availability_summary
+                - fx.docs.report_availability_summary
+                - live.m3
+            scope: Site24x7.Reports.Read
+    - name: performance
+      source: GET /reports/performance/{id}
+      description: Per-metric aggregates (average, min, max, 95th percentile) and optional time series for one monitor over a window, per location and for all locations together (location "0").
+      ai_context:
+        instructions: 's247cli command: reports performance'
+      fields:
+        - name: info_metric_aggregation_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.metric_aggregation_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: aggregation
+                term: granularity
+        - name: table_data
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*
+          dimension:
+            is_time: false
+          description: keys are location IDs; "0" is all locations
+          datatype: Opaque
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: location
+                term: aggregate_location
+        - name: table_data_title
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.title
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: metric
+                term: performance_metric
+        - name: table_data_base_unit
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.base_unit
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: unit
+                term: performance_metric
+        - name: table_data_unit
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.unit
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: performance_metric
+        - name: table_data_average
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.average
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: avg
+                term: perf_average
+        - name: table_data_min
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.min
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: min
+                term: perf_min
+        - name: table_data_max
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.max
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: max
+                term: perf_max
+        - name: table_data_95_percentile
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.95_percentile
+          dimension:
+            is_time: false
+          datatype: Float
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: p95
+                term: perf_p95
+        - name: table_data_chart_data
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.table_data.*.*.chart_data[]
+          dimension:
+            is_time: false
+          description: '[time, value] pairs'
+          datatype: Opaque
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: points
+                term: performance_metric
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: reports performance
+            concept: performance_report
+            fixture: recorded/report_performance.json
+            flags: []
+            id: map.performance
+            lineage:
+                - api.reports.performance
+                - fx.rec.report_performance
+                - code.reports
+                - live.m3
+            scope: Site24x7.Reports.Read
+    - name: current_status
+      source: GET /current_status
+      description: A snapshot of every monitor's latest status, grouped by monitor group, with the primary attribute value, down reason, how long the status has lasted, and per-location results.
+      ai_context:
+        instructions: 's247cli command: status'
+      fields:
+        - name: monitors_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: monitor_id
+        - name: monitors_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+                term: monitor_name
+        - name: monitors_monitor_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].monitor_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: monitor_type
+        - name: monitors_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: status
+                term: monitor_status
+        - name: monitors_down_reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].down_reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: reason
+                term: down_reason
+        - name: monitors_last_polled_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].last_polled_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: last_polled
+                term: last_polled
+        - name: monitors_locations_location_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].locations[].location_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location
+        - name: monitors_locations_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].locations[].status
+          dimension:
+            is_time: false
+          description: status at that location; empty if not polled yet
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitor_status
+        - name: monitor_groups_group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitor_group
+        - name: monitor_groups_group_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].group_name
+          dimension:
+            is_time: false
+          datatype: String
+        - name: monitor_groups_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: group_status
+        - name: monitor_groups_monitors_attribute_label
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].monitors[].attribute_label
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: primary_attribute
+        - name: monitor_groups_monitors_attribute_value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].monitors[].attribute_value
+          dimension:
+            is_time: false
+          datatype: Opaque
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: value
+                term: primary_attribute
+        - name: monitor_groups_monitors_unit
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].monitors[].unit
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: primary_attribute
+        - name: monitor_groups_monitors_duration
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].monitors[].duration
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: duration
+                term: status_duration
+        - name: monitor_groups_monitors_downtime_millis
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].monitors[].downtime_millis
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: status_duration
+        - name: monitor_groups_monitors_outage_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_groups[].monitors[].outage_id
+          dimension:
+            is_time: false
+          description: ID of the ongoing outage
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: outage
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: status
+            concept: current_status
+            fixture: recorded/current_status.json
+            flags: []
+            id: map.current_status
+            lineage:
+                - api.current_status
+                - fx.rec.current_status
+                - code.models
+            scope: Site24x7.Reports.Read
+    - name: current_status_monitor
+      source: GET /current_status/{id}
+      description: A snapshot of every monitor's latest status, grouped by monitor group, with the primary attribute value, down reason, how long the status has lasted, and per-location results.
+      ai_context:
+        instructions: 's247cli command: status'
+      fields:
+        - name: monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: monitor_id
+        - name: status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: status
+                term: monitor_status
+        - name: attribute_key
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.attribute_key
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: primary_attribute
+        - name: attribute_value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.attribute_value
+          dimension:
+            is_time: false
+          datatype: Opaque
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: value
+                term: primary_attribute
+        - name: check_frequency
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.check_frequency
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: check_frequency
+        - name: locations_location_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].location_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: location
+        - name: locations_location_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].location_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: locations
+                term: location
+        - name: locations_primary_location
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].primary_location
+          dimension:
+            is_time: false
+          description: true for the monitor's primary location
+          datatype: Boolean
+        - name: locations_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitor_status
+        - name: locations_last_polled_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.locations[].last_polled_time
+          dimension:
+            is_time: true
+          datatype: DateTimeTz
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: last_polled
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: status
+            concept: current_status
+            fixture: recorded/current_status_monitor.json
+            flags: []
+            id: map.current_status_monitor
+            lineage:
+                - api.current_status
+                - fx.rec.current_status_monitor
+                - code.models
+            scope: Site24x7.Reports.Read
+    - name: status_count
+      source: GET /monitors/status/count
+      description: Number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration_error) plus total.
+      ai_context:
+        instructions: 's247cli command: status'
+      fields:
+        - name: total_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.total.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: total
+                term: status_count
+        - name: up_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.up.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: up
+                term: status_count
+        - name: down_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.down.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: down
+                term: status_count
+        - name: trouble_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.trouble.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: status_count
+        - name: critical_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.critical.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: status_count
+        - name: maintenance_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.maintenance.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: status_count
+        - name: suspended_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.suspended.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: status_count
+        - name: discovery_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.discovery.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: status_count
+        - name: configuration_error_count
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.configuration_error.count
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: status_count
+        - name: up_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.up.status
+          dimension:
+            is_time: false
+          description: the status constant this bucket counts
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                term: monitor_status
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: status
+            concept: status_count
+            fixture: recorded/status_count.json
+            flags: []
+            id: map.status_count
+            lineage:
+                - api.status_count
+                - fx.rec.status_count
+                - code.models
+            scope: Site24x7.Reports.Read
+relationships:
+    - name: poll_at_location
+      from: log_report
+      to: location_template
+      from_columns:
+        - report_location_id
+      to_columns:
+        - locations_location_id
+      cardinality: ManyToOne
+metrics:
+    - name: availability_pct
+      description: Share of monitored time in which the monitor was up.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: 100 * availability_duration / (availability_duration + downtime_duration + maintenance_duration)
+      ai_context:
+        excludes: Unmanaged (suspended) time and time the monitor did not exist or was not polled. The denominator is monitored time, not the report window.
+        instructions: 'Reported case: a monitor created 1h32m into a 24h window and down since showed 0.03% available with 22h28m down (UI: 0.029%). That is correct: the 1h32m before it existed is not monitored time. Compare summary.monitored with the window before reading the percentage. For reports alarms without a monitor ID, durations and counts are summed over all monitors (recorded: 11 days of up time in a 24h window). The API takes maintenance_required=true to count maintenance as up time. s247cli does not send it, so maintenance stays its own share. The web UI has the same choice ("Maintenance time for uptime calculation"), so a UI report can differ from s247cli.'
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.availability_percentage
+                - mapping: map.availability
+                  path: data.summary_details.availability_duration
+                - mapping: map.availability
+                  path: data.summary_details.downtime_duration
+                - mapping: map.availability
+                  path: data.summary_details.maintenance_duration
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.availability_pct
+                - command: reports availability
+                  field: locations.availability_pct
+            concept: availability_report
+            empty: When nothing was monitored (all durations 0), the API still says 100 for the summary and "-" per location (recorded).
+            grain: monitor x report window (x location with --locations)
+            lineage:
+                - code.reports
+                - doc.status
+                - live.availability_monitored
+                - fx.rec.report_availability
+                - fx.rec.report_availability_summary
+                - fx.docs.report_availability_summary
+                - api.reports.availability.params
+                - help.monitor_summary_report
+            rounding: The API gives 2 decimals; the web UI shows 3. s247cli recomputes 3 decimals from the durations, which are themselves given to the minute.
+            unit: percent
+    - name: downtime_pct
+      description: Share of monitored time in which the monitor was down.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: 100 * downtime_duration / (availability_duration + downtime_duration + maintenance_duration)
+      ai_context:
+        instructions: availability_pct + downtime_pct + maintenance_pct = 100 (up to rounding); unmanaged_pct is not part of that sum.
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.downtime_percentage
+                - mapping: map.availability
+                  path: data.summary_details.availability_duration
+                - mapping: map.availability
+                  path: data.summary_details.downtime_duration
+                - mapping: map.availability
+                  path: data.summary_details.maintenance_duration
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.downtime_pct
+            concept: availability_report
+            grain: monitor x report window
+            lineage:
+                - code.reports
+                - fx.rec.report_alarms
+            rounding: same as availability_pct
+            unit: percent
+    - name: maintenance_pct
+      description: Share of monitored time spent in scheduled maintenance.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: 100 * maintenance_duration / (availability_duration + downtime_duration + maintenance_duration)
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.maintenance_percentage
+                - mapping: map.availability
+                  path: data.summary_details.availability_duration
+                - mapping: map.availability
+                  path: data.summary_details.downtime_duration
+                - mapping: map.availability
+                  path: data.summary_details.maintenance_duration
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.maintenance_pct
+            concept: availability_report
+            grain: monitor x report window
+            lineage:
+                - code.reports
+            rounding: same as availability_pct
+            unit: percent
+    - name: unmanaged_pct
+      description: 'Site24x7''s unmanaged_percentage, passed through (rounded to 3 decimals). Its denominator is not documented: it is not a share of monitored time (docs sample: 66.73% unmanaged next to 93.36% available).'
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: unmanaged_percentage (as given by the API)
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.unmanaged_percentage
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.unmanaged_pct
+            concept: availability_report
+            flags:
+                - inferred
+            grain: monitor x report window
+            lineage:
+                - fx.docs.report_availability_summary
+                - code.reports
+            unit: percent
+    - name: monitored_duration
+      description: Up + down + maintenance time, the denominator of the availability percentages.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: availability_duration + downtime_duration + maintenance_duration
+      ai_context:
+        instructions: Shorter than the window when the monitor was created, suspended or not polled during part of it.
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.availability_duration
+                - mapping: map.availability
+                  path: data.summary_details.downtime_duration
+                - mapping: map.availability
+                  path: data.summary_details.maintenance_duration
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.monitored
+                - command: reports availability
+                  field: summary.note
+            concept: monitored_time
+            grain: monitor x report window
+            lineage:
+                - code.reports
+                - live.availability_monitored
+            unit: duration
+    - name: downtime_duration
+      description: Total time down in the window, as duration text.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: downtime_duration (as given by the API)
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.downtime_duration
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.downtime
+            concept: downtime
+            grain: monitor x report window (x location)
+            lineage:
+                - fx.rec.report_availability
+            unit: duration
+    - name: mttr
+      description: Average length of a down event in the window.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: downtime_duration / down_count
+      ai_context:
+        instructions: Only down time counts; trouble and critical periods are not repairs here.
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.mttr
+                - mapping: map.availability
+                  path: data.summary_details.downtime_duration
+                - mapping: map.availability
+                  path: data.summary_details.down_count
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.mttr
+            concept: availability_report
+            empty: 0 Mins 0 Secs when down_count is 0.
+            grain: monitor x report window (x location)
+            lineage:
+                - fx.rec.report_alarms
+                - fx.docs.report_availability_summary
+            unit: duration
+    - name: mtbf
+      description: Average up time per down event in the window.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: availability_duration / down_count
+      ai_context:
+        instructions: With no failures MTBF is undefined; treat 0 or the full up time as "no failures", not as a measurement.
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.mtbf
+                - mapping: map.availability
+                  path: data.summary_details.availability_duration
+                - mapping: map.availability
+                  path: data.summary_details.down_count
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.mtbf
+            concept: availability_report
+            empty: 'Not consistent when down_count is 0: for the same monitor and window, /availability/monitor returned the up time (3h8m) while /reports/alarm/{id} returned "0 Mins 0 Secs" (recorded).'
+            grain: monitor x report window (x location)
+            lineage:
+                - fx.rec.report_alarms
+                - fx.rec.report_availability
+                - fx.docs.report_availability_summary
+            unit: duration
+    - name: down_count_metric
+      description: Number of down events in the window.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: down_count (as given by the API)
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.down_count
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.down_count
+            concept: down_count
+            grain: monitor x report window (x location)
+            lineage:
+                - fx.rec.report_availability
+            unit: events
+    - name: alarm_count_metric
+      description: Number of alarms in the window, as given by the API.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: alarm_count (as given by the API)
+      ai_context:
+        instructions: Not the same as down_count; which statuses it counts is not documented here. Absent from some responses; s247cli then leaves the field out.
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.availability
+                  path: data.summary_details.alarm_count
+            certification:
+                status: draft
+            cli:
+                - command: reports availability
+                  field: summary.alarm_count
+            concept: alarm_count
+            flags:
+                - inferred
+            grain: monitor x report window
+            lineage:
+                - fx.rec.report_availability
+                - fx.docs.report_availability_summary
+            unit: alarms
+    - name: perf_average
+      description: Mean of a performance metric over the window at the chosen granularity.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: table_data.<location>.<METRIC>.average
+      ai_context:
+        instructions: Location "0" ("all") aggregates every location; per-location values can differ widely.
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.performance
+                  path: data.table_data.*.*.average
+            certification:
+                status: draft
+            cli:
+                - command: reports performance
+                  field: metrics.avg
+            concept: performance_metric
+            grain: monitor x metric x location x report window
+            lineage:
+                - fx.rec.report_performance
+                - code.reports
+            unit: the metric's unit (base_unit, e.g. ms)
+    - name: perf_min
+      description: Smallest value of a performance metric in the window.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: table_data.<location>.<METRIC>.min
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.performance
+                  path: data.table_data.*.*.min
+            certification:
+                status: draft
+            cli:
+                - command: reports performance
+                  field: metrics.min
+            concept: performance_metric
+            grain: monitor x metric x location x report window
+            lineage:
+                - fx.rec.report_performance
+            unit: the metric's unit
+    - name: perf_max
+      description: Largest value of a performance metric in the window.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: table_data.<location>.<METRIC>.max
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.performance
+                  path: data.table_data.*.*.max
+            certification:
+                status: draft
+            cli:
+                - command: reports performance
+                  field: metrics.max
+            concept: performance_metric
+            grain: monitor x metric x location x report window
+            lineage:
+                - fx.rec.report_performance
+            unit: the metric's unit
+    - name: perf_p95
+      description: 95th percentile of a performance metric in the window.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: table_data.<location>.<METRIC>.95_percentile
+      ai_context:
+        instructions: Not always present; s247cli leaves p95 out when the API has none.
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.performance
+                  path: data.table_data.*.*.95_percentile
+            certification:
+                status: draft
+            cli:
+                - command: reports performance
+                  field: metrics.p95
+            concept: performance_metric
+            grain: monitor x metric x location x report window
+            lineage:
+                - fx.rec.report_performance
+            unit: the metric's unit
+    - name: monitors_by_status
+      description: Number of monitors whose current status is a given value.
+      expression:
+        nonportable_dialects:
+            - dialect: S247CLI_FORMULA
+              expression: COUNT(monitor) GROUP BY monitor_status
+      ai_context:
+        instructions: 'total is the sum of every bucket, suspended included (recorded: 94 = 66 up + 1 down + 3 configuration_error + 24 suspended). Do not read total as "monitors being checked".'
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_fields:
+                - mapping: map.status_count
+                  path: data.up.count
+                - mapping: map.status_count
+                  path: data.total.count
+            certification:
+                status: draft
+            cli:
+                - command: status
+                  field: counts.up
+            concept: status_count
+            grain: account (or group / type with status --group / --type)
+            lineage:
+                - api.status_count
+                - fx.rec.status_count
+            unit: monitors
+nonportable_extensions:
+    - vendor_name: s247cli
+      data:
+        concepts:
+            - certification:
+                status: draft
+              definition: The Site24x7/Zoho region that holds an account. It fixes both the Zoho Accounts (OAuth) host and the Site24x7 API host. A token from one data center does not work against another.
+              flags: []
+              id: data_center
+              lineage:
+                - api.root
+                - doc.constants
+                - code.dc
+                - zoho.oauth
+              name: Data center
+              not_to_confuse: []
+              synonyms:
+                - DC
+                - region
+                - dc code
+            - certification:
+                status: draft
+              definition: A client registered in the Zoho API Console. s247cli uses a Mobile-based client with PKCE and no secret for browser login. A Non-browser client (with a secret) is needed for the device flow.
+              flags:
+                - inferred
+              id: oauth_client
+              lineage:
+                - live.oauth_spike
+                - doc.status
+                - code.auth
+              name: OAuth client
+              not_to_confuse:
+                - term: access_token
+                  difference: The client identifies the app; the token is a user's grant to it.
+              synonyms:
+                - client id
+                - Zoho API console client
+                - self client
+            - certification:
+                status: draft
+              definition: 'How s247cli gets a token. "browser": authorization code with PKCE (S256) and a loopback redirect to http://127.0.0.1:8765/callback. "device": the OAuth device flow for machines without a browser. "env": an access token given in S247_ACCESS_TOKEN, used as-is with no refresh.'
+              flags:
+                - inferred
+              id: oauth_flow
+              lineage:
+                - live.oauth_spike
+                - code.auth
+                - api.oauth
+              name: Login flow
+              not_to_confuse: []
+              synonyms:
+                - auth flow
+                - login
+                - PKCE
+                - device flow
+                - loopback
+            - certification:
+                status: draft
+              definition: A permission requested at login. s247cli asks for four read scopes only. Each command's scope is listed by "s247cli schema".
+              flags: []
+              id: oauth_scope
+              lineage:
+                - live.oauth_spike
+                - api.oauth
+                - doc.m3
+              name: OAuth scope
+              not_to_confuse: []
+              synonyms:
+                - scope
+                - permission
+            - certification:
+                status: draft
+              definition: 'Short-lived Zoho OAuth token sent as "Authorization: Zoho-oauthtoken <token>". s247cli refreshes it with the refresh token when it expires.'
+              flags: []
+              id: access_token
+              lineage:
+                - api.headers
+                - doc.constants
+                - code.auth
+              name: Access token
+              not_to_confuse:
+                - term: refresh_token
+                  difference: The refresh token is long-lived and only used to get new access tokens; revoking it ends the login.
+              synonyms:
+                - token
+                - oauthtoken
+                - bearer token
+            - certification:
+                status: draft
+              definition: Long-lived token used to get new access tokens. "auth logout" revokes it with POST /oauth/v2/revoke/token on the Accounts host, using a Basic header of base64("<client_id>:").
+              flags:
+                - docs_vs_live
+              id: refresh_token
+              lineage:
+                - live.oauth_spike
+                - code.auth
+              name: Refresh token
+              not_to_confuse: []
+              synonyms:
+                - offline token
+            - certification:
+                status: draft
+              definition: 'The version requested in "Accept: application/json; version=2.0". Some endpoints need 2.1: Retrieve Monitor and the monitor groups endpoints. The response shape can differ by version.'
+              flags: []
+              id: api_version
+              lineage:
+                - api.headers
+                - doc.constants
+                - doc.status
+              name: API version header
+              not_to_confuse: []
+              synonyms:
+                - version header
+                - Accept header
+            - certification:
+                status: draft
+              definition: Site24x7 answers "API is not supported for this pack..." when the account's plan has no API access. s247cli maps it to error code plan_no_api and exit 3.
+              flags: []
+              id: api_plan_access
+              lineage:
+                - live.oauth_spike
+                - code.auth
+              name: Plan without API access
+              not_to_confuse: []
+              synonyms:
+                - plan_no_api
+                - pack not supported
+            - certification:
+                status: draft
+              definition: The time window a report covers, sent as period=<constant>. Period 50 is a custom window that needs start_date and end_date.
+              flags: []
+              id: report_period
+              lineage:
+                - api.constants.period
+                - doc.constants
+                - doc.m3
+                - code.period
+              name: Report period
+              not_to_confuse:
+                - term: monitored_time
+                  difference: The period is the requested window; monitored time is the part of it Site24x7 counted. Percentages use monitored time.
+              synonyms:
+                - period
+                - window
+                - time range
+                - timeframe
+            - certification:
+                status: draft
+              definition: Timestamps in requests and responses use yyyy-MM-dd'T'HH:mm:ssZ, for example 2026-12-08T19:27:50+0530, in the account's time zone offset. Responses also carry formatted_* variants meant for display.
+              flags: []
+              id: date_format
+              lineage:
+                - api.date_format
+                - doc.constants
+                - doc.m3
+              name: Site24x7 date format
+              not_to_confuse: []
+              synonyms:
+                - timestamp format
+                - date time format
+            - certification:
+                status: draft
+              definition: Site24x7 reports durations as text such as "3 days 0 Hrs 0 Mins", "21 Hrs 53 Mins" or "0 Mins 23 Secs". Values over a minute are given to the minute (seconds dropped), so sums of durations can be a few minutes short of the window.
+              flags:
+                - inferred
+              id: duration_text
+              lineage:
+                - code.reports
+                - fx.rec.report_availability
+              name: Duration text
+              not_to_confuse: []
+              synonyms:
+                - duration
+                - Hrs Mins
+            - certification:
+                status: draft
+              definition: s247cli prints {"data":...,"meta":{"count","truncated"}} on stdout (meta only for lists) and {"error":{"code","message","hint"}} on stderr. Lists default to --limit 100; --full returns the raw API records.
+              flags: []
+              id: cli_envelope
+              lineage:
+                - code.errors
+              name: s247cli output envelope
+              not_to_confuse: []
+              synonyms:
+                - output contract
+                - json output
+                - meta
+                - truncated
+            - certification:
+                status: draft
+              definition: A connection to the Site24x7 API that times out. s247cli reports error code network_timeout with exit 5 (retry later).
+              flags: []
+              id: network_timeout
+              lineage:
+                - live.network_timeouts
+                - doc.status
+              name: Network timeout
+              not_to_confuse: []
+              synonyms:
+                - timeout
+                - WSAETIMEDOUT
+            - certification:
+                status: draft
+              definition: A saved dashboard view of monitor status, scoped to all monitors, some monitor groups, or some monitors (selection_type). There is no endpoint for its widgets.
+              flags: []
+              id: operations_dashboard
+              lineage:
+                - api.dashboards
+                - fx.rec.dashboard_views
+                - doc.m4
+                - live.m4
+              name: Operations dashboard
+              not_to_confuse: []
+              synonyms:
+                - dashboard
+                - dashboard view
+                - dashboard_viewid
+                - NOC view
+            - certification:
+                status: draft
+              definition: 'Which monitors a dashboard shows: 0 all monitors, 1 monitor groups, 2 chosen monitors. With 0, the live response had no monitors, monitor_groups or subgroup_monitors keys.'
+              flags: []
+              id: dashboard_selection
+              lineage:
+                - api.dashboards
+                - doc.m4
+                - live.m4
+              name: Dashboard selection type
+              not_to_confuse: []
+              synonyms:
+                - selection_type
+            - certification:
+                status: draft
+              definition: A named set of monitors, used to organise them, to scope dashboards and status views, and to compute a group status. A monitor can be in several groups.
+              flags: []
+              id: monitor_group
+              lineage:
+                - api.monitor_groups
+                - fx.rec.monitor_groups
+                - fx.rec.monitors
+              name: Monitor group
+              not_to_confuse:
+                - term: monitor
+                  difference: Groups are not polled and have no reports of their own in s247cli.
+                - term: user_group
+                  difference: User groups are people who get alerts, not monitors.
+              synonyms:
+                - group
+                - monitor groups
+                - group_id
+            - certification:
+                status: draft
+              definition: A monitor group nested inside another. GET /monitor_groups returns subgroups only with subgroup_required=true (s247cli --subgroups).
+              flags:
+                - not_recorded
+              id: subgroup
+              lineage:
+                - code.models
+              name: Subgroup
+              not_to_confuse: []
+              synonyms:
+                - nested group
+                - child group
+                - subgroup_required
+            - certification:
+                status: draft
+              definition: A status value for a whole monitor group, using the monitor status constants. How Site24x7 derives it from member statuses (see health_threshold_count) is not documented here.
+              flags:
+                - inferred
+              id: group_status
+              lineage:
+                - fx.rec.current_status
+                - api.current_status
+              name: Group status
+              not_to_confuse: []
+              synonyms:
+                - group health
+            - certification:
+                status: draft
+              definition: A per-group number that appears to set how many member monitors must fail before the group's status changes. Meaning not yet sourced from the docs.
+              flags:
+                - inferred
+              id: health_threshold_count
+              lineage:
+                - fx.rec.monitor_groups
+              name: Group health threshold
+              not_to_confuse: []
+              synonyms:
+                - health_threshold_count
+            - certification:
+                status: draft
+              definition: One check of a monitor from one location at one time, with its result (up or down), response time, reason and per-type measurements. GET /reports/log_reports/{id} returns polls; only the last 30 days are kept.
+              flags: []
+              id: poll
+              lineage:
+                - api.reports.log_reports
+                - fx.rec.log_report
+                - doc.m3
+                - code.reports
+              name: Poll
+              not_to_confuse:
+                - term: applog
+                  difference: AppLogs are ingested log lines (events, application logs), not monitor polls.
+                - term: outage
+                  difference: An outage spans many polls; one failed poll is not necessarily an outage.
+              synonyms:
+                - poll log
+                - check result
+                - log report
+                - collection
+            - certification:
+                status: draft
+              definition: When a poll ran (collection_time; the docs spell it collectiontime).
+              flags:
+                - docs_vs_live
+              id: collection_time
+              lineage:
+                - fx.rec.log_report
+                - fx.docs.log_report_date
+                - live.m3
+              name: Collection time
+              not_to_confuse: []
+              synonyms:
+                - collectiontime
+                - poll time
+                - time
+            - certification:
+                status: draft
+              definition: The result of one poll as a string, "1" up and "0" down.
+              flags: []
+              id: poll_availability
+              lineage:
+                - fx.rec.log_report
+                - code.reports
+              name: Poll availability
+              not_to_confuse:
+                - term: availability_pct
+                  difference: The report metric is a percentage over monitored time; this is one poll's 0/1 result.
+              synonyms:
+                - availability
+                - up
+                - down
+            - certification:
+                status: draft
+              definition: The response time of one poll in milliseconds, as a string. Other timing fields (dns_time, ssl_time, fb_time, con_time) break it down by phase.
+              flags: []
+              id: poll_response_time
+              lineage:
+                - fx.rec.log_report
+                - doc.m3
+                - code.reports
+              name: Poll response time
+              not_to_confuse: []
+              synonyms:
+                - response_time
+                - response_ms
+                - latency
+            - certification:
+                status: draft
+              definition: 's247cli''s default view of poll logs: one row per poll time across every location that polled then. status is up, down (every location down) or partial; down_at names the failing locations when partial; response_ms is the mean over locations that reported one. --by-location gives the raw per-location rows.'
+              flags: []
+              id: poll_group
+              lineage:
+                - code.logs
+              name: Poll group (s247cli)
+              not_to_confuse: []
+              synonyms:
+                - partial
+                - down_at
+                - grouped polls
+            - certification:
+                status: draft
+              definition: One log line stored in Site24x7 AppLogs (log management), with a log type, severity, timestamp, message and type-specific fields. Searched with GET /applog/search/... and the AppLogs query language.
+              flags:
+                - undocumented
+              id: applog
+              lineage:
+                - help.applog.export
+                - doc.m3
+                - live.m3
+              name: AppLogs entry
+              not_to_confuse: []
+              synonyms:
+                - log
+                - log entry
+                - AppLogs
+                - log management
+            - certification:
+                status: draft
+              definition: The kind of AppLogs data, e.g. "Infrastructure Events", used in queries as logtype="...". An unknown log type returns an API error.
+              flags:
+                - undocumented
+              id: log_type
+              lineage:
+                - help.applog.query_language
+                - live.m3
+              name: Log type
+              not_to_confuse: []
+              synonyms:
+                - logtype
+                - _zlf__zl_logtype
+            - certification:
+                status: draft
+              definition: A query in the AppLogs query language, e.g. logtype="Infrastructure Events" and severity="Critical". Path times are read in the account's time zone; results are fetched 1-based, at most 1000 per call.
+              flags:
+                - undocumented
+              id: applog_query
+              lineage:
+                - help.applog.query_language
+                - help.applog.export
+                - doc.m3
+              name: AppLogs query
+              not_to_confuse: []
+              synonyms:
+                - query
+                - query language
+                - log search
+            - certification:
+                status: draft
+              definition: 'Status code inside an AppLogs search response: "0" ok. "1701" was seen for windows with no matching logs, and s247cli treats it as zero results. That meaning is inferred, not documented.'
+              flags:
+                - undocumented
+                - inferred
+              id: applog_error_code
+              lineage:
+                - live.m3
+                - doc.status
+                - code.reports
+              name: AppLogs ErrorCode
+              not_to_confuse: []
+              synonyms:
+                - ErrorCode
+                - "1701"
+            - certification:
+                status: draft
+              definition: One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
+              flags: []
+              id: monitor
+              lineage:
+                - api.monitors.list
+                - api.monitors.get
+                - fx.rec.monitors
+                - fx.rec.monitor
+              name: Monitor
+              not_to_confuse:
+                - term: monitor_group
+                  difference: A group is a named set of monitors; it has its own status but is not polled.
+                - term: monitor_state
+                  difference: State is the configuration switch (active/suspended); status is the last poll's result.
+              synonyms:
+                - check
+                - probe
+                - resource
+                - monitored resource
+            - certification:
+                status: draft
+              definition: Numeric ID of a monitor, sent and returned as a string of digits. Same value as resource_id in reports and monitor_id in status, outage and log data. s247cli accepts only digits.
+              flags: []
+              id: monitor_id
+              lineage:
+                - fx.rec.monitors
+                - fx.rec.report_availability
+                - code.models
+              name: Monitor ID
+              not_to_confuse: []
+              synonyms:
+                - resource_id
+                - monitor id
+            - certification:
+                status: draft
+              definition: The monitor's display name. It is "display_name" in configuration and outage data, "name" in current status, and "resource_name" in reports. Names are not unique; use the ID to identify a monitor.
+              flags:
+                - inferred
+              id: monitor_name
+              lineage:
+                - fx.rec.monitors
+                - fx.rec.current_status
+                - fx.rec.report_availability
+              name: Monitor display name
+              not_to_confuse: []
+              synonyms:
+                - display_name
+                - name
+                - resource_name
+            - certification:
+                status: draft
+              definition: The kind of check a monitor performs, as an upper-case code such as URL (website), DNS, SSL_CERT or BGP. It is "type" in configuration and "monitor_type" in status and reports. The type decides which fields a monitor has and which performance metrics it reports.
+              flags: []
+              id: monitor_type
+              lineage:
+                - api.constants.monitor_type
+                - code.constants
+                - fx.rec.monitors
+              name: Monitor type
+              not_to_confuse: []
+              synonyms:
+                - type
+                - monitor kind
+                - check type
+            - certification:
+                status: draft
+              definition: Whether a monitor is switched on. 0 active, 5 suspended. Suspended monitors are not polled; their time counts as unmanaged in reports.
+              flags: []
+              id: monitor_state
+              lineage:
+                - api.constants.state
+                - code.constants
+                - fx.rec.monitor
+              name: Monitor state
+              not_to_confuse:
+                - term: monitor_status
+                  difference: Status 5 also means suspended, but status is the current-status value, and it has more values (up, down, ...).
+              synonyms:
+                - state
+                - active
+                - suspended
+                - enabled
+            - certification:
+                status: draft
+              definition: How often the monitor polls, in minutes, as a string ("5"). s247cli prints it as check_frequency_min.
+              flags:
+                - inferred
+              id: check_frequency
+              lineage:
+                - fx.rec.monitors
+                - code.models
+              name: Check frequency
+              not_to_confuse: []
+              synonyms:
+                - polling interval
+                - poll frequency
+                - interval
+            - certification:
+                status: draft
+              definition: 'What the monitor checks. Each type stores it in its own field: website, url, host_name, hostname, domain_name, dns_host, ip_address, endpoint, server or prefix. s247cli prints the first of these that is set as "target".'
+              flags:
+                - inferred
+              id: monitor_target
+              lineage:
+                - code.models
+                - fx.rec.monitors
+              name: Monitor target
+              not_to_confuse: []
+              synonyms:
+                - target
+                - url
+                - host
+                - domain
+            - certification:
+                status: draft
+              definition: A Site24x7 probe location (city/country) that polls monitors. Identified by location_id; names come from GET /location_template. In performance reports, location "0" is the aggregate over all locations (s247cli prints it as "all").
+              flags: []
+              id: location
+              lineage:
+                - api.location_template
+                - fx.rec.location_template
+                - doc.m3
+              name: Monitoring location
+              not_to_confuse: []
+              synonyms:
+                - probe location
+                - poll location
+                - vantage point
+                - location_id
+            - certification:
+                status: draft
+              definition: A named set of locations assigned to a monitor (location_profile_id). Reports list the profile with its locations under location_profiles.
+              flags: []
+              id: location_profile
+              lineage:
+                - fx.rec.monitor
+                - fx.rec.report_availability_summary
+              name: Location profile
+              not_to_confuse: []
+              synonyms:
+                - location_profile_id
+            - certification:
+                status: draft
+              definition: Rules that decide when a poll result counts as trouble or down, assigned to a monitor (threshold_profile_id). Reports show its down_condition.
+              flags: []
+              id: threshold_profile
+              lineage:
+                - fx.rec.monitor
+                - fx.rec.report_availability_summary
+              name: Threshold profile
+              not_to_confuse: []
+              synonyms:
+                - threshold_profile_id
+                - thresholds
+            - certification:
+                status: draft
+              definition: Settings that decide how and when alerts are sent for a monitor (notification_profile_id).
+              flags:
+                - inferred
+              id: notification_profile
+              lineage:
+                - fx.rec.monitor
+              name: Notification profile
+              not_to_confuse: []
+              synonyms:
+                - notification_profile_id
+                - alert settings
+            - certification:
+                status: draft
+              definition: A group of users who receive a monitor's alerts (user_group_ids).
+              flags:
+                - inferred
+              id: user_group
+              lineage:
+                - fx.rec.monitor
+              name: User group
+              not_to_confuse: []
+              synonyms:
+                - user_group_ids
+                - alert contacts
+            - certification:
+                status: draft
+              definition: A period in which one monitor was down, in trouble, critical or in maintenance, with start, end, duration and reason. Returned per monitor by GET /reports/outage/{id}.
+              flags: []
+              id: outage
+              lineage:
+                - api.reports.outage
+                - fx.docs.report_outage
+                - code.reports
+              name: Outage
+              not_to_confuse:
+                - term: alarm
+                  difference: Alarms (GET /reports/alarm) are down, trouble and critical events across all monitors or one; outages are one monitor's events and include maintenance.
+                - term: downtime
+                  difference: Downtime is the total down time in a window; an outage is one event, and not every outage is a down event.
+              synonyms:
+                - incident
+                - downtime event
+                - outage_id
+                - event
+            - certification:
+                status: draft
+              definition: A down, trouble or critical event raised for a monitor in the window. GET /reports/alarm lists alarms of every monitor; GET /reports/alarm/{id} lists one monitor's and adds its availability summary.
+              flags: []
+              id: alarm
+              lineage:
+                - api.reports.alarms
+                - fx.rec.report_alarms
+                - fx.rec.report_alarm_monitor
+              name: Alarm
+              not_to_confuse: []
+              synonyms:
+                - alert
+                - alarms
+            - certification:
+                status: draft
+              definition: 'What kind of event an outage or alarm is: 0 down, 2 trouble, 3 critical, 7 maintenance (same numbers as the monitor status constants).'
+              flags: []
+              id: outage_type
+              lineage:
+                - api.constants.outage_type
+                - code.reports
+                - doc.m3
+              name: Outage type
+              not_to_confuse: []
+              synonyms:
+                - type
+                - event type
+            - certification:
+                status: draft
+              definition: Site24x7's text for why the event happened, e.g. a BGP route error.
+              flags: []
+              id: outage_reason
+              lineage:
+                - fx.rec.report_alarms
+              name: Outage reason
+              not_to_confuse: []
+              synonyms:
+                - reason
+                - cause
+            - certification:
+                status: draft
+              definition: The latest comment a user added to the outage (latest_comment). "-" means none; s247cli prints nothing then.
+              flags: []
+              id: outage_comment
+              lineage:
+                - fx.rec.report_alarms
+                - code.reports
+              name: Outage comment
+              not_to_confuse: []
+              synonyms:
+                - latest_comment
+                - comment
+                - note
+            - certification:
+                status: draft
+              definition: An RCA report Site24x7 can attach to an outage (rca, image_file). The compact output drops RCA file paths and screenshot URLs.
+              flags:
+                - not_recorded
+              id: rca
+              lineage:
+                - doc.m3
+                - code.reports
+              name: Root cause analysis
+              not_to_confuse: []
+              synonyms:
+                - RCA
+                - root cause
+                - image_file
+            - certification:
+                status: draft
+              definition: The start and end time Site24x7 actually used for a report (info.start_time, info.end_time), with the period's name (info.period_name). It can differ from what the period name suggests.
+              flags: []
+              id: report_window
+              lineage:
+                - fx.rec.report_availability
+                - fx.rec.report_availability_summary
+                - code.reports
+              name: Report window
+              not_to_confuse:
+                - term: monitored_time
+                  difference: The window is the requested span; monitored time is the part Site24x7 counted.
+              synonyms:
+                - window
+                - report period
+                - from
+                - to
+                - start_time
+                - end_time
+            - certification:
+                status: draft
+              definition: Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
+              flags: []
+              id: availability_report
+              lineage:
+                - api.reports.availability
+                - api.reports.availability_summary
+                - fx.rec.report_availability
+              name: Availability report
+              not_to_confuse: []
+              synonyms:
+                - uptime
+                - uptime report
+                - SLA report
+                - availability summary
+            - certification:
+                status: draft
+              definition: 'The availability of a monitor group in the web UI''s group reports: the plain average of its monitors'' availability percentages (sum divided by the number of monitors), not weighted by monitored time.'
+              flags:
+                - not_recorded
+              id: group_uptime
+              lineage:
+                - help.group_availability_summary
+              name: Group uptime
+              not_to_confuse:
+                - term: availability_report
+                  difference: A monitor's availability is up time over its monitored time; a group's is the average of those percentages, so a monitor monitored for 1 hour counts as much as one monitored all window.
+              synonyms: []
+            - certification:
+                status: draft
+              definition: 'The time in the window that Site24x7 counted for a monitor: up + down + maintenance. It leaves out unmanaged (suspended) time and time the monitor did not exist or was not polled. All availability percentages are shares of monitored time, not of the window.'
+              flags: []
+              id: monitored_time
+              lineage:
+                - code.reports
+                - doc.status
+                - live.availability_monitored
+                - fx.rec.report_availability
+                - fx.docs.report_availability_summary
+              name: Monitored time
+              not_to_confuse:
+                - term: report_window
+                  difference: A 24h window can have 3h of monitored time; 100% then means 3h up.
+                - term: unmanaged_time
+                  difference: Unmanaged time is outside monitored time.
+              synonyms:
+                - monitored
+                - counted time
+                - measured time
+            - certification:
+                status: draft
+              definition: Time in the window during which the monitor was down (downtime_duration). Trouble and critical time are not downtime.
+              flags:
+                - inferred
+              id: downtime
+              lineage:
+                - fx.rec.report_availability
+                - code.reports
+              name: Downtime
+              not_to_confuse: []
+              synonyms:
+                - down time
+                - outage time
+                - downtime_duration
+            - certification:
+                status: draft
+              definition: Time the monitor spent in a scheduled maintenance window (maintenance_duration). It is part of monitored time.
+              flags: []
+              id: maintenance_time
+              lineage:
+                - fx.rec.report_availability
+                - code.reports
+              name: Maintenance time
+              not_to_confuse: []
+              synonyms:
+                - maintenance
+                - maintenance_duration
+                - scheduled maintenance
+            - certification:
+                status: draft
+              definition: Time the monitor was suspended (unmanaged_duration). It is not part of monitored time and does not lower availability.
+              flags: []
+              id: unmanaged_time
+              lineage:
+                - fx.docs.report_availability_summary
+                - code.reports
+              name: Unmanaged time
+              not_to_confuse: []
+              synonyms:
+                - unmanaged
+                - suspended time
+                - unmanaged_duration
+            - certification:
+                status: draft
+              definition: Number of times the monitor went down in the window (down_count). MTTR and MTBF divide by it.
+              flags: []
+              id: down_count
+              lineage:
+                - fx.rec.report_alarms
+                - fx.docs.report_availability_summary
+              name: Down count
+              not_to_confuse: []
+              synonyms:
+                - outage count
+                - number of outages
+                - downs
+            - certification:
+                status: draft
+              definition: 'Number of alarms in the window (alarm_count). It can be much larger than down_count (docs sample: 229 alarms, 19 downs), so it likely also counts trouble and critical alarms. Not present in every response.'
+              flags:
+                - inferred
+              id: alarm_count
+              lineage:
+                - fx.docs.report_availability_summary
+                - fx.rec.report_alarms
+              name: Alarm count
+              not_to_confuse: []
+              synonyms:
+                - alarms
+                - alert count
+            - certification:
+                status: draft
+              definition: Per-metric aggregates (average, min, max, 95th percentile) and optional time series for one monitor over a window, per location and for all locations together (location "0").
+              flags: []
+              id: performance_report
+              lineage:
+                - api.reports.performance
+                - fx.rec.report_performance
+                - doc.m3
+              name: Performance report
+              not_to_confuse: []
+              synonyms:
+                - response time report
+                - performance
+            - certification:
+                status: draft
+              definition: One measured quantity in a performance report, keyed by an upper-case key (RESPONSETIME, ...), with a title and unit. Which keys exist depends on the monitor type.
+              flags: []
+              id: performance_metric
+              lineage:
+                - fx.rec.report_performance
+                - code.reports
+              name: Performance metric
+              not_to_confuse: []
+              synonyms:
+                - metric
+                - RESPONSETIME
+                - response time
+                - table_data
+            - certification:
+                status: draft
+              definition: In performance table_data, the key "0" holds the aggregate over all locations. Other keys are location IDs. s247cli prints "0" as "all".
+              flags:
+                - docs_vs_live
+              id: aggregate_location
+              lineage:
+                - live.m3
+                - code.reports
+              name: All-locations aggregate
+              not_to_confuse: []
+              synonyms:
+                - location 0
+                - all locations
+                - overall
+            - certification:
+                status: draft
+              definition: 'The aggregation step of a performance report (unit_of_time): raw, hourly, daily, weekly or monthly. Site24x7 allows only some granularities per period and rejects the rest. The response names it in info.metric_aggregation_name.'
+              flags: []
+              id: granularity
+              lineage:
+                - api.constants.unit_of_time
+                - fx.rec.report_performance
+              name: Granularity
+              not_to_confuse: []
+              synonyms:
+                - unit_of_time
+                - aggregation
+                - resolution
+            - certification:
+                status: draft
+              definition: 'The result of a monitor''s latest poll, as a number: 0 down, 1 up, 2 trouble, 3 critical, 5 suspended, 7 maintenance, 9 discovery, 10 configuration error. Location results are combined into one monitor status.'
+              flags: []
+              id: monitor_status
+              lineage:
+                - api.constants.status
+                - doc.constants
+                - code.constants
+                - fx.rec.current_status
+              name: Monitor status
+              not_to_confuse:
+                - term: monitor_state
+                  difference: State is configuration (0 active / 5 suspended); status is the live result.
+                - term: outage_type
+                  difference: Outage types reuse 0/2/3/7 for down/trouble/critical/maintenance, but describe a past event, not the current status.
+              synonyms:
+                - status
+                - health
+                - state of monitor
+                - up
+                - down
+                - trouble
+                - critical
+            - certification:
+                status: draft
+              definition: A snapshot of every monitor's latest status, grouped by monitor group, with the primary attribute value, down reason, how long the status has lasted, and per-location results.
+              flags: []
+              id: current_status
+              lineage:
+                - api.current_status
+                - fx.rec.current_status
+                - code.models
+              name: Current status
+              not_to_confuse: []
+              synonyms:
+                - live status
+                - dashboard status
+                - status now
+            - certification:
+                status: draft
+              definition: Number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration_error) plus total.
+              flags: []
+              id: status_count
+              lineage:
+                - api.status_count
+                - fx.rec.status_count
+                - code.models
+              name: Status count
+              not_to_confuse: []
+              synonyms:
+                - counts
+                - monitor counts
+                - summary counts
+            - certification:
+                status: draft
+              definition: 'The main measurement a monitor type reports in current status (for a website, response time): attribute_key, attribute_label, attribute_value and unit. s247cli prints value with its unit.'
+              flags:
+                - inferred
+              id: primary_attribute
+              lineage:
+                - fx.rec.current_status_monitor
+                - code.models
+              name: Primary attribute
+              not_to_confuse: []
+              synonyms:
+                - attribute
+                - attribute_value
+                - value
+                - metric value
+            - certification:
+                status: draft
+              definition: Site24x7's text explaining the current non-up status, e.g. a DNS or BGP error. s247cli prints it as "reason".
+              flags: []
+              id: down_reason
+              lineage:
+                - fx.rec.current_status
+                - code.models
+              name: Down reason
+              not_to_confuse: []
+              synonyms:
+                - reason
+                - error message
+                - failure reason
+            - certification:
+                status: draft
+              definition: How long the monitor has been in its current status, as duration text. downtime_millis gives the same span in milliseconds for monitors that are down.
+              flags:
+                - inferred
+              id: status_duration
+              lineage:
+                - fx.rec.current_status
+                - code.models
+              name: Status duration
+              not_to_confuse: []
+              synonyms:
+                - duration
+                - since
+                - downtime_millis
+            - certification:
+                status: draft
+              definition: When the monitor (or one location) last ran its check, in the Site24x7 date format.
+              flags: []
+              id: last_polled
+              lineage:
+                - fx.rec.current_status
+                - fx.rec.current_status_monitor
+              name: Last polled time
+              not_to_confuse: []
+              synonyms:
+                - last_polled_time
+                - last check
+                - last poll
+        enums:
+            - certification:
+                status: draft
+              concept: data_center
+              id: data_center_code
+              json_keys: []
+              lineage:
+                - api.root
+                - doc.constants
+                - code.dc
+              name: Data center codes
+              values:
+                - code: us
+                  label: United States
+                  meaning: accounts.zoho.com, www.site24x7.com/api
+                - code: eu
+                  label: Europe
+                  meaning: accounts.zoho.eu, www.site24x7.eu/api
+                - code: cn
+                  label: China
+                  meaning: accounts.zoho.com.cn, www.site24x7.cn/api
+                - code: in
+                  label: India
+                  meaning: accounts.zoho.in, www.site24x7.in/api
+                - code: au
+                  label: Australia
+                  meaning: accounts.zoho.com.au, www.site24x7.net.au/api
+                - code: jp
+                  label: Japan
+                  meaning: accounts.zoho.jp, app.site24x7.jp/api
+                - code: ca
+                  label: Canada
+                  meaning: accounts.zohocloud.ca, www.site24x7.ca/api
+                - code: uk
+                  label: United Kingdom
+                  meaning: accounts.zoho.uk, app.site24x7.uk/api
+                - code: ae
+                  label: United Arab Emirates
+                  meaning: accounts.zoho.ae, app.site24x7.ae/api
+                - code: sa
+                  label: Saudi Arabia
+                  meaning: accounts.zoho.sa, www.site24x7.sa/api
+            - certification:
+                status: draft
+              concept: oauth_scope
+              id: oauth_scope_value
+              json_keys: []
+              lineage:
+                - live.oauth_spike
+                - doc.m3
+                - doc.m4
+              name: OAuth scopes used by s247cli
+              values:
+                - code: Site24x7.Account.Read
+                  meaning: account details
+                - code: Site24x7.Admin.Read
+                  meaning: monitor and monitor group configuration
+                - code: Site24x7.Reports.Read
+                  meaning: current status, reports, log reports, dashboards
+                - code: Site24x7.Operations.Read
+                  meaning: operations data
+            - certification:
+                status: draft
+              concept: report_period
+              id: report_period_id
+              json_keys:
+                - period
+              lineage:
+                - api.constants.period
+                - doc.constants
+                - code.period
+              name: Report period constants
+              values:
+                - code: "0"
+                  name: 1h
+                  label: Last 1 hour
+                - code: "1"
+                  name: 24h
+                  label: Last 24 hours
+                - code: "2"
+                  name: 7d
+                  label: Last 7 Days
+                - code: "3"
+                  name: today
+                  label: Today
+                - code: "4"
+                  name: yesterday
+                  label: Yesterday
+                - code: "5"
+                  name: 30d
+                  label: Last 30 Days
+                - code: "7"
+                  name: last-month
+                  label: Last Month
+                - code: "8"
+                  name: this-year
+                  label: This Year
+                - code: "9"
+                  name: this-quarter
+                  label: This Quarter
+                - code: "11"
+                  name: this-week
+                  label: This Week
+                - code: "12"
+                  name: last-week
+                  label: Last Week
+                - code: "13"
+                  name: this-month
+                  label: This Month
+                - code: "17"
+                  name: 6h
+                  label: Last 6 hours
+                - code: "18"
+                  name: 12h
+                  label: Last 12 hours
+                - code: "22"
+                  name: last-quarter
+                  label: Last Quarter
+                - code: "25"
+                  name: 3mo
+                  label: Last 3 Months
+                - code: "50"
+                  name: custom
+                  label: Custom Period
+                  meaning: needs start_date and end_date (s247cli --from/--to)
+                - code: "51"
+                  name: last-poll
+                  label: Last Poll
+            - certification:
+                status: draft
+              concept: cli_envelope
+              id: exit_code
+              json_keys: []
+              lineage:
+                - code.errors
+              name: s247cli exit codes
+              values:
+                - code: "0"
+                  name: ok
+                  meaning: success
+                - code: "1"
+                  name: api
+                  meaning: API error or unexpected failure
+                - code: "2"
+                  name: usage
+                  meaning: bad command, flag or argument
+                - code: "3"
+                  name: auth
+                  meaning: not logged in, token expired or rejected, missing scope, or the plan has no API access
+                - code: "4"
+                  name: not_found
+                  meaning: the resource or command does not exist
+                - code: "5"
+                  name: retry
+                  meaning: rate limited, network timeout or temporary Site24x7 failure; retry later
+            - certification:
+                status: draft
+              concept: dashboard_selection
+              id: dashboard_selection_code
+              json_keys:
+                - selection_type
+              lineage:
+                - api.dashboards
+                - doc.m4
+              name: Dashboard selection type constants
+              values:
+                - code: "0"
+                  name: all
+                  meaning: all monitors
+                - code: "1"
+                  name: groups
+                  meaning: monitor groups
+                - code: "2"
+                  name: monitors
+                  meaning: chosen monitors
+            - certification:
+                status: draft
+              concept: monitor_state
+              id: monitor_state_code
+              json_keys:
+                - state
+              lineage:
+                - api.constants.state
+                - code.constants
+              name: Monitor state constants
+              values:
+                - code: "0"
+                  name: active
+                  label: Active
+                - code: "5"
+                  name: suspended
+                  label: Suspended
+            - certification:
+                status: draft
+              concept: monitor_type
+              id: monitor_type_code
+              json_keys:
+                - type
+                - monitor_type
+              lineage:
+                - api.constants.monitor_type
+                - code.constants
+                - fx.rec.monitors
+              name: Monitor type codes
+              values:
+                - code: URL
+                  label: Website
+                - code: HOMEPAGE
+                  label: Web Page Speed (Browser)
+                - code: URL-SEQ
+                  label: Web Transaction
+                - code: REALBROWSER
+                  label: Web Transaction (Browser)
+                - code: RESTAPI
+                  label: REST API
+                - code: FILEUPLOAD
+                  label: File Upload
+                - code: GRPC
+                  label: gRPC
+                - code: SSL_CERT
+                  label: SSL/TLS Certificate
+                - code: PING
+                  label: Ping
+                - code: PORT
+                  label: Port (Custom Protocol)
+                - code: UDP
+                  label: UDP
+                - code: DNS
+                  label: DNS Server
+                - code: PORT-POP
+                  label: POP Server
+                - code: PORT-SMTP
+                  label: SMTP Server
+                - code: PORT_FTP
+                  label: FTP Server
+                - code: SMTP
+                  label: Mail Delivery
+                - code: FTP
+                  label: FTP Transfer
+                - code: SERVER
+                  label: Server Monitor
+                - code: MSEXCHANGE
+                  label: MS Exchange Monitor
+                - code: AMAZON
+                  label: Amazon Cloud Services Monitor
+                - code: EC2INSTANCE
+                  label: EC2 Server Instance Monitor
+                - code: RDSINSTANCE
+                  label: RDS Instance Monitor
+                - code: BGP
+                  meaning: seen in recorded monitors; label not yet sourced
+                  flags:
+                    - inferred
+                - code: BRANDREPUTATION
+                  meaning: seen in recorded monitors; label not yet sourced
+                  flags:
+                    - inferred
+                - code: DOMAINEXPIRY
+                  meaning: seen in recorded monitors; label not yet sourced
+                  flags:
+                    - inferred
+                - code: ISP
+                  meaning: seen in recorded monitors; label not yet sourced
+                  flags:
+                    - inferred
+                - code: WEBSITEDEFACEMENT
+                  meaning: seen in recorded monitors; label not yet sourced
+                  flags:
+                    - inferred
+            - certification:
+                status: draft
+              concept: outage_type
+              id: outage_type_code
+              json_keys:
+                - type
+              lineage:
+                - api.constants.outage_type
+                - code.reports
+              name: Outage and alarm type constants
+              values:
+                - code: "0"
+                  name: down
+                  label: Down
+                - code: "2"
+                  name: trouble
+                  label: Trouble
+                - code: "3"
+                  name: critical
+                  label: Critical
+                - code: "7"
+                  name: maintenance
+                  label: Maintenance
+            - certification:
+                status: draft
+              concept: granularity
+              id: unit_of_time_code
+              json_keys:
+                - unit_of_time
+              lineage:
+                - api.constants.unit_of_time
+              name: Performance granularity constants
+              values:
+                - code: "1"
+                  name: raw
+                - code: "2"
+                  name: hourly
+                - code: "3"
+                  name: daily
+                - code: "4"
+                  name: weekly
+                - code: "5"
+                  name: monthly
+            - certification:
+                status: draft
+              concept: monitor_status
+              id: monitor_status_code
+              json_keys:
+                - status
+              lineage:
+                - api.constants.status
+                - doc.constants
+                - code.constants
+              name: Monitor status constants
+              values:
+                - code: "0"
+                  name: down
+                  label: Down
+                - code: "1"
+                  name: up
+                  label: Up
+                - code: "2"
+                  name: trouble
+                  label: Trouble
+                - code: "3"
+                  name: critical
+                  label: Critical
+                - code: "5"
+                  name: suspended
+                  label: Suspended
+                - code: "7"
+                  name: maintenance
+                  label: Maintenance
+                - code: "9"
+                  name: discovery
+                  label: Discovery
+                - code: "10"
+                  name: configuration_error
+                  label: Configuration Error
+        ontology_version: 0.1.0
+        relationships:
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: operations_dashboard
+              id: dashboard_shows_groups
+              lineage:
+                - doc.m4
+              to: monitor_group
+              traverse: s247cli dashboards get <id> (selection_type 1)
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: operations_dashboard
+              id: dashboard_shows_monitors
+              lineage:
+                - doc.m4
+              to: monitor
+              traverse: s247cli dashboards get <id> (selection_type 2)
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: monitor
+              id: monitor_in_group
+              lineage:
+                - fx.rec.monitors
+                - fx.rec.monitor_groups
+              to: monitor_group
+              traverse: s247cli monitors groups get <group_id> gives monitor_ids; s247cli status --group <group_id> gives their status.
+            - cardinality: one_to_many
+              certification:
+                status: draft
+              from: monitor_group
+              id: group_has_subgroups
+              lineage:
+                - code.models
+              to: subgroup
+              traverse: s247cli monitors groups list --subgroups
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: poll
+              id: poll_of_monitor
+              lineage:
+                - api.reports.log_reports
+              to: monitor
+              traverse: s247cli logs monitor <monitor_id>
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: poll
+              id: poll_at_location
+              lineage:
+                - fx.rec.log_report
+                - fx.rec.location_template
+                - code.logs
+              to: location
+              traverse: s247cli logs monitor <id> --by-location names each location.
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: applog
+              id: applog_of_monitor
+              lineage:
+                - live.m3
+              to: monitor
+              traverse: ""
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: monitor
+              id: monitor_uses_location_profile
+              lineage:
+                - fx.rec.monitor
+              to: location_profile
+              traverse: ""
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: location_profile
+              id: location_profile_has_locations
+              lineage:
+                - fx.rec.report_availability_summary
+              to: location
+              traverse: reports availability <id> --locations lists the locations that reported.
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: monitor
+              id: monitor_uses_threshold_profile
+              lineage:
+                - fx.rec.monitor
+              to: threshold_profile
+              traverse: ""
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: monitor
+              id: monitor_uses_notification_profile
+              lineage:
+                - fx.rec.monitor
+              to: notification_profile
+              traverse: ""
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: monitor
+              id: monitor_alerts_user_group
+              lineage:
+                - fx.rec.monitor
+              to: user_group
+              traverse: ""
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: outage
+              id: outage_of_monitor
+              lineage:
+                - fx.docs.report_outage
+              to: monitor
+              traverse: s247cli reports outages <monitor_id>
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: alarm
+              id: alarm_of_monitor
+              lineage:
+                - fx.rec.report_alarms
+              to: monitor
+              traverse: s247cli reports alarms [monitor_id]
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: current_status
+              id: current_outage
+              lineage:
+                - fx.rec.current_status
+              to: outage
+              traverse: ""
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: availability_report
+              id: report_of_monitor
+              lineage:
+                - fx.rec.report_availability
+              to: monitor
+              traverse: ""
+            - cardinality: one_to_many
+              certification:
+                status: draft
+              from: availability_report
+              id: availability_per_location
+              lineage:
+                - fx.rec.report_availability_summary
+              to: location
+              traverse: s247cli reports availability <id> --locations
+            - cardinality: one_to_many
+              certification:
+                status: draft
+              from: performance_report
+              id: performance_per_location
+              lineage:
+                - fx.rec.report_performance
+              to: location
+              traverse: s247cli reports performance <id> [--location <location_id>]
+            - cardinality: one_to_one
+              certification:
+                status: draft
+              from: current_status
+              id: status_of_monitor
+              lineage:
+                - fx.rec.current_status
+              to: monitor
+              traverse: s247cli status <monitor_id> gives one monitor with its locations.
+            - cardinality: one_to_many
+              certification:
+                status: draft
+              from: current_status
+              id: status_per_location
+              lineage:
+                - fx.rec.current_status_monitor
+              to: location
+              traverse: ""
+        sources:
+            - id: api.root
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: API Root Endpoint; Zoho Accounts Root Endpoint
+              checked: "2026-12-08"
+            - id: api.headers
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Request headers (Authorization, Accept version)
+              checked: "2026-12-08"
+            - id: api.constants.status
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Status constants
+              checked: "2026-12-08"
+            - id: api.constants.state
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: State constants
+              checked: "2026-12-08"
+            - id: api.constants.monitor_type
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Monitor Type constants
+              checked: "2026-12-08"
+            - id: api.constants.period
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Period and supported granularities
+              checked: "2026-12-08"
+            - id: api.constants.outage_type
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Outage and Alarms Type constants
+              checked: "2026-12-08"
+            - id: api.constants.unit_of_time
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Unit of time (performance report granularity)
+              checked: "2026-12-08"
+            - id: api.date_format
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Date format
+              checked: "2026-12-08"
+            - id: api.monitors.list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: List of Monitors
+              checked: "2026-12-08"
+            - id: api.monitors.get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Retrieve Monitor
+              checked: "2026-12-08"
+            - id: api.monitor_groups
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Monitor Groups
+              checked: "2026-12-08"
+            - id: api.current_status
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Current Status
+              checked: "2026-12-08"
+            - id: api.status_count
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: 'Current Status: monitor status count'
+              checked: "2026-12-08"
+            - id: api.location_template
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Location Template
+              checked: "2026-12-08"
+            - id: api.reports.availability
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Basic Availability by monitor
+              checked: "2026-12-08"
+            - id: api.reports.availability_summary
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Availability Summary by monitor
+              checked: "2026-12-08"
+            - id: api.reports.performance
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Performance Report by Monitor
+              checked: "2026-12-08"
+            - id: api.reports.outage
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Get Outage Details of Monitor
+              checked: "2026-12-08"
+            - id: api.reports.alarms
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Get Alarms; Get Alarms of Monitor
+              checked: "2026-12-08"
+            - id: api.reports.log_reports
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Log Report By Date; Log Report By Period
+              checked: "2026-12-08"
+            - id: api.dashboards
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Operations Dashboard
+              checked: "2026-12-08"
+            - id: api.oauth
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/
+              section: Authentication (Zoho OAuth)
+              checked: "2026-12-08"
+            - id: help.applog.export
+              kind: help_doc
+              ref: https://www.site24x7.com/help/log-management/export-logs.html
+              section: bulk export script
+              checked: "2026-12-08"
+            - id: help.applog.query_language
+              kind: help_doc
+              ref: https://www.site24x7.com/help/log-management/query-language.html
+              checked: "2026-12-08"
+            - id: help.monitor_summary_report
+              kind: help_doc
+              ref: https://www.site24x7.com/help/reports/monitor-reports/monitor-summary-report.html
+              section: Availability Summary; Monitor Suspended Summary
+              checked: "2026-12-09"
+              crawl_file: docs/help__reports__monitor-reports__monitor-summary-report.md
+            - id: help.group_availability_summary
+              kind: help_doc
+              ref: https://www.site24x7.com/help/reports/monitor-groups-report/availability-summary-report.html
+              section: Availability Summary (Total Uptime)
+              checked: "2026-12-09"
+              crawl_file: docs/help__reports__monitor-groups-report__availability-summary-report.md
+            - id: api.reports.availability.params
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#basic-availability-by-monitor
+              section: 'Basic Availability by monitor: query parameters'
+              checked: "2026-12-09"
+              crawl_file: api/07-basic-availability/001-basic-availability-by-monitor.md
+            - id: zoho.oauth
+              kind: help_doc
+              ref: https://www.zoho.com/accounts/protocol/oauth.html
+              checked: "2026-12-08"
+              note: Zoho OAuth protocol docs (API console hosts, revoke)
+            - id: fx.rec.monitors
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/monitors.json
+            - id: fx.rec.monitor
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/monitor.json
+            - id: fx.rec.monitor_groups
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/monitor_groups.json
+            - id: fx.rec.current_status
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/current_status.json
+            - id: fx.rec.current_status_monitor
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/current_status_monitor.json
+            - id: fx.rec.status_count
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/status_count.json
+            - id: fx.rec.location_template
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/location_template.json
+            - id: fx.rec.report_availability
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_availability.json
+            - id: fx.rec.report_availability_summary
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_availability_summary.json
+            - id: fx.rec.report_performance
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_performance.json
+            - id: fx.rec.report_outage
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_outage.json
+              note: 'no outages in the window: outage_details is absent'
+            - id: fx.rec.report_alarms
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_alarms.json
+            - id: fx.rec.report_alarm_monitor
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/report_alarm_monitor.json
+            - id: fx.rec.log_report
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/log_report.json
+            - id: fx.rec.dashboard_views
+              kind: recorded_fixture
+              ref: testdata/fixtures/recorded/dashboard_views.json
+            - id: fx.docs.report_outage
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/report_outage.json
+            - id: fx.docs.log_report_date
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/log_report_date.json
+            - id: fx.docs.monitor_groups
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/monitor_groups.json
+            - id: fx.docs.report_availability_summary
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/report_availability_summary.json
+            - id: fx.docs.dashboard_views
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/dashboard_views.json
+            - id: doc.constants
+              kind: repo_doc
+              ref: testdata/docs/site24x7_constants.txt
+            - id: doc.m3
+              kind: repo_doc
+              ref: testdata/docs/m3_endpoints.md
+            - id: doc.m4
+              kind: repo_doc
+              ref: testdata/docs/m4_endpoints.md
+            - id: doc.status
+              kind: repo_doc
+              ref: docs/STATUS.md
+            - id: code.constants
+              kind: code
+              ref: internal/site24x7/constants.go
+            - id: code.models
+              kind: code
+              ref: internal/site24x7/models.go
+            - id: code.reports
+              kind: code
+              ref: internal/site24x7/reports.go
+            - id: code.dc
+              kind: code
+              ref: internal/dc/dc.go
+            - id: code.period
+              kind: code
+              ref: internal/timeutil/period.go
+            - id: code.errors
+              kind: code
+              ref: internal/output/errors.go
+            - id: code.auth
+              kind: code
+              ref: internal/auth
+            - id: code.logs
+              kind: code
+              ref: internal/cli/logs.go
+            - id: live.oauth_spike
+              kind: live
+              ref: testdata/docs/site24x7_constants.txt
+              section: OAuth spike results
+              checked: "2026-12-08"
+            - id: live.m3
+              kind: live
+              ref: testdata/docs/m3_endpoints.md
+              section: Response shapes (live); Docs vs live differences
+              checked: "2026-12-08"
+            - id: live.m4
+              kind: live
+              ref: testdata/docs/m4_endpoints.md
+              checked: "2026-12-08"
+            - id: live.availability_monitored
+              kind: live
+              ref: testdata/fixtures/recorded/report_availability.json
+              checked: "2026-12-08"
+              note: 'monitor created inside the 24h window: availability_duration 3h8m, unmanaged 0, 100% available'
+            - id: live.network_timeouts
+              kind: live
+              ref: docs/STATUS.md
+              checked: "2026-12-09"
+              note: about 1 in 4 calls to site24x7.in timed out after ~21s

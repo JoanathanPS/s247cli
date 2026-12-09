@@ -1,0 +1,558 @@
+domain: reports
+description: Availability and performance reports, and the metrics they carry.
+
+concepts:
+  - id: report_window
+    name: Report window
+    definition: >-
+      The start and end time Site24x7 actually used for a report
+      (info.start_time, info.end_time), with the period's name
+      (info.period_name). It can differ from what the period name suggests.
+    synonyms: [window, report period, from, to, start_time, end_time]
+    not_to_confuse:
+      - {term: monitored_time, difference: "The window is the requested span; monitored time is the part Site24x7 counted."}
+    notes:
+      - "Period 2 (7d) is named \"Last 7 days (till yesterday)\": it runs from midnight 7 days ago to today's midnight, so today is left out (recorded)."
+      - "Report data may stop at info.generated_time if that is before end_time."
+    lineage: [fx.rec.report_availability, fx.rec.report_availability_summary, code.reports]
+    certification: {status: draft}
+
+  - id: availability_report
+    name: Availability report
+    definition: >-
+      Up, down, maintenance and unmanaged time of one monitor over a report
+      window, with counts, MTTR and MTBF; optionally broken down per location.
+    synonyms: [uptime, uptime report, SLA report, availability summary]
+    lineage: [api.reports.availability, api.reports.availability_summary, fx.rec.report_availability]
+    certification: {status: draft}
+
+  - id: group_uptime
+    name: Group uptime
+    definition: >-
+      The availability of a monitor group in the web UI's group reports: the
+      plain average of its monitors' availability percentages (sum divided by
+      the number of monitors), not weighted by monitored time.
+    not_to_confuse:
+      - {term: availability_report, difference: "A monitor's availability is up time over its monitored time; a group's is the average of those percentages, so a monitor monitored for 1 hour counts as much as one monitored all window."}
+    notes:
+      - "s247cli has no group availability command; this is for reading UI reports."
+    flags: [not_recorded]
+    lineage: [help.group_availability_summary]
+    certification: {status: draft}
+
+  - id: monitored_time
+    name: Monitored time
+    definition: >-
+      The time in the window that Site24x7 counted for a monitor: up +
+      down + maintenance. It leaves out unmanaged (suspended) time and time
+      the monitor did not exist or was not polled. All availability
+      percentages are shares of monitored time, not of the window.
+    synonyms: [monitored, counted time, measured time]
+    not_to_confuse:
+      - {term: report_window, difference: "A 24h window can have 3h of monitored time; 100% then means 3h up."}
+      - {term: unmanaged_time, difference: "Unmanaged time is outside monitored time."}
+    notes:
+      - "Recorded: a monitor created inside a 24h window had availability_duration 3h8m, unmanaged 0 and 100%: time before creation is neither monitored nor unmanaged."
+      - "s247cli prints it as summary.monitored and adds summary.note when it is more than 5 minutes shorter than the window."
+    lineage: [code.reports, doc.status, live.availability_monitored, fx.rec.report_availability, fx.docs.report_availability_summary]
+    certification: {status: draft}
+
+  - id: downtime
+    name: Downtime
+    definition: >-
+      Time in the window during which the monitor was down
+      (downtime_duration). Trouble and critical time are not downtime.
+    synonyms: [down time, outage time, downtime_duration]
+    flags: [inferred]
+    lineage: [fx.rec.report_availability, code.reports]
+    certification: {status: draft}
+
+  - id: maintenance_time
+    name: Maintenance time
+    definition: >-
+      Time the monitor spent in a scheduled maintenance window
+      (maintenance_duration). It is part of monitored time.
+    synonyms: [maintenance, maintenance_duration, scheduled maintenance]
+    lineage: [fx.rec.report_availability, code.reports]
+    certification: {status: draft}
+
+  - id: unmanaged_time
+    name: Unmanaged time
+    definition: >-
+      Time the monitor was suspended (unmanaged_duration). It is not part of
+      monitored time and does not lower availability.
+    synonyms: [unmanaged, suspended time, unmanaged_duration]
+    notes:
+      - "The API docs sample has a location with 91 days unmanaged and still 93.36% available."
+    lineage: [fx.docs.report_availability_summary, code.reports]
+    certification: {status: draft}
+
+  - id: down_count
+    name: Down count
+    definition: >-
+      Number of times the monitor went down in the window (down_count).
+      MTTR and MTBF divide by it.
+    synonyms: [outage count, number of outages, downs]
+    lineage: [fx.rec.report_alarms, fx.docs.report_availability_summary]
+    certification: {status: draft}
+
+  - id: alarm_count
+    name: Alarm count
+    definition: >-
+      Number of alarms in the window (alarm_count). It can be much larger
+      than down_count (docs sample: 229 alarms, 19 downs), so it likely also
+      counts trouble and critical alarms. Not present in every response.
+    synonyms: [alarms, alert count]
+    flags: [inferred]
+    lineage: [fx.docs.report_availability_summary, fx.rec.report_alarms]
+    certification: {status: draft}
+
+  - id: performance_report
+    name: Performance report
+    definition: >-
+      Per-metric aggregates (average, min, max, 95th percentile) and optional
+      time series for one monitor over a window, per location and for all
+      locations together (location "0").
+    synonyms: [response time report, performance]
+    lineage: [api.reports.performance, fx.rec.report_performance, doc.m3]
+    certification: {status: draft}
+
+  - id: performance_metric
+    name: Performance metric
+    definition: >-
+      One measured quantity in a performance report, keyed by an upper-case
+      key (RESPONSETIME, ...), with a title and unit. Which keys exist depends
+      on the monitor type.
+    synonyms: [metric, RESPONSETIME, response time, table_data]
+    lineage: [fx.rec.report_performance, code.reports]
+    certification: {status: draft}
+
+  - id: aggregate_location
+    name: All-locations aggregate
+    definition: >-
+      In performance table_data, the key "0" holds the aggregate over all
+      locations. Other keys are location IDs. s247cli prints "0" as "all".
+    synonyms: [location 0, all locations, overall]
+    flags: [docs_vs_live]
+    lineage: [live.m3, code.reports]
+    certification: {status: draft}
+
+  - id: granularity
+    name: Granularity
+    definition: >-
+      The aggregation step of a performance report (unit_of_time): raw,
+      hourly, daily, weekly or monthly. Site24x7 allows only some
+      granularities per period and rejects the rest. The response names it in
+      info.metric_aggregation_name.
+    synonyms: [unit_of_time, aggregation, resolution]
+    lineage: [api.constants.unit_of_time, fx.rec.report_performance]
+    certification: {status: draft}
+
+enums:
+  - id: unit_of_time_code
+    name: Performance granularity constants
+    concept: granularity
+    json_keys: [unit_of_time]
+    cli_flag: --granularity
+    values:
+      - {code: "1", name: raw}
+      - {code: "2", name: hourly}
+      - {code: "3", name: daily}
+      - {code: "4", name: weekly}
+      - {code: "5", name: monthly}
+    lineage: [api.constants.unit_of_time]
+    certification: {status: draft}
+
+mappings:
+  - id: map.availability
+    concept: availability_report
+    endpoint: GET /availability/monitor/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports availability
+    fixture: recorded/report_availability.json
+    fields:
+      - {path: data.info.resource_id, term: monitor_id, type: String, cli: monitor_id}
+      - {path: data.info.resource_name, term: monitor_name, type: String, cli: monitor}
+      - {path: data.info.monitor_type, term: monitor_type, type: String, cli: type}
+      - {path: data.info.period, term: report_period, type: Integer}
+      - {path: data.info.period_name, term: report_window, type: String, cli: period}
+      - {path: data.info.start_time, term: report_window, type: DateTimeTz, cli: from}
+      - {path: data.info.end_time, term: report_window, type: DateTimeTz, cli: to}
+      - {path: data.info.generated_time, term: report_window, type: DateTimeTz}
+      - {path: data.summary_details.availability_percentage, term: availability_pct, type: Float, cli: availability_pct}
+      - {path: data.summary_details.downtime_percentage, term: downtime_pct, type: Float, cli: downtime_pct}
+      - {path: data.summary_details.maintenance_percentage, term: maintenance_pct, type: Float, cli: maintenance_pct}
+      - {path: data.summary_details.unmanaged_percentage, term: unmanaged_pct, type: Float, cli: unmanaged_pct}
+      - {path: data.summary_details.availability_duration, term: monitored_time, type: String, meaning: "up time, as duration text"}
+      - {path: data.summary_details.downtime_duration, term: downtime, type: String, cli: downtime}
+      - {path: data.summary_details.maintenance_duration, term: maintenance_time, type: String}
+      - {path: data.summary_details.unmanaged_duration, term: unmanaged_time, type: String}
+      - {path: data.summary_details.down_count, term: down_count, type: Integer, cli: down_count}
+      - {path: data.summary_details.alarm_count, term: alarm_count, type: Integer, cli: alarm_count}
+      - {path: data.summary_details.mttr, term: mttr, type: String, cli: mttr}
+      - {path: data.summary_details.mtbf, term: mtbf, type: String, cli: mtbf}
+    lineage: [api.reports.availability, fx.rec.report_availability, code.reports, doc.m3]
+    certification: {status: draft}
+
+  - id: map.availability_summary
+    concept: availability_report
+    endpoint: GET /reports/availability_summary/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports availability
+    fixture: recorded/report_availability_summary.json
+    fields:
+      - {path: data.info.period_name, term: report_window, type: String, cli: period}
+      - {path: data.summary_details.availability_percentage, term: availability_pct, type: Float, cli: availability_pct}
+      - {path: "data.availability_details[].name", term: location, type: String, cli: location}
+      - {path: "data.availability_details[].location_id", term: location, type: String}
+      - {path: "data.availability_details[].availability_percentage", term: availability_pct, type: Opaque, cli: availability_pct, meaning: "per-location availability; \"-\" when nothing was monitored there"}
+      - {path: "data.availability_details[].availability_duration", term: monitored_time, type: String}
+      - {path: "data.availability_details[].downtime_duration", term: downtime, type: String, cli: downtime}
+      - {path: "data.availability_details[].maintenance_duration", term: maintenance_time, type: String}
+      - {path: "data.availability_details[].down_count", term: down_count, type: Integer, cli: down_count}
+      - {path: "data.profile_details.location_profiles[].name", term: location_profile, type: String}
+      - {path: "data.profile_details.location_profiles[].locations", term: location, type: Opaque}
+      - {path: "data.profile_details.threshold_profiles[].down_condition", term: threshold_profile, type: Opaque}
+      - {path: "data.availability_details[].last_down", term: down_count, type: DateTimeTz, cli: last_down, fixture: docs/report_availability_summary.json, flags: [not_recorded], meaning: "start of the last down event at that location"}
+    notes:
+      - "outage_details was null live, although the docs sample has it."
+    lineage: [api.reports.availability_summary, fx.rec.report_availability_summary, fx.docs.report_availability_summary, live.m3]
+    certification: {status: draft}
+
+  - id: map.performance
+    concept: performance_report
+    endpoint: GET /reports/performance/{id}
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: reports performance
+    fixture: recorded/report_performance.json
+    fields:
+      - {path: data.info.metric_aggregation_name, term: granularity, type: String, cli: aggregation}
+      - {path: "data.table_data.*", term: aggregate_location, type: Opaque, cli: location, meaning: "keys are location IDs; \"0\" is all locations"}
+      - {path: "data.table_data.*.*.title", term: performance_metric, type: String, cli: metric}
+      - {path: "data.table_data.*.*.base_unit", term: performance_metric, type: String, cli: unit}
+      - {path: "data.table_data.*.*.unit", term: performance_metric, type: String}
+      - {path: "data.table_data.*.*.average", term: perf_average, type: Float, cli: avg}
+      - {path: "data.table_data.*.*.min", term: perf_min, type: Float, cli: min}
+      - {path: "data.table_data.*.*.max", term: perf_max, type: Float, cli: max}
+      - {path: "data.table_data.*.*.95_percentile", term: perf_p95, type: Float, cli: p95}
+      - {path: "data.table_data.*.*.chart_data[]", term: performance_metric, type: Opaque, cli: points, meaning: "[time, value] pairs"}
+    lineage: [api.reports.performance, fx.rec.report_performance, code.reports, live.m3]
+    certification: {status: draft}
+
+relationships:
+  - id: report_of_monitor
+    from: availability_report
+    to: monitor
+    cardinality: many_to_one
+    via:
+      - {mapping: map.availability, path: data.info.resource_id}
+    lineage: [fx.rec.report_availability]
+    certification: {status: draft}
+
+  - id: availability_per_location
+    from: availability_report
+    to: location
+    cardinality: one_to_many
+    via:
+      - {mapping: map.availability_summary, path: "data.availability_details[].location_id"}
+    traverse: "s247cli reports availability <id> --locations"
+    lineage: [fx.rec.report_availability_summary]
+    certification: {status: draft}
+
+  - id: performance_per_location
+    from: performance_report
+    to: location
+    cardinality: one_to_many
+    via:
+      - {mapping: map.performance, path: "data.table_data.*"}
+    traverse: "s247cli reports performance <id> [--location <location_id>]"
+    lineage: [fx.rec.report_performance]
+    certification: {status: draft}
+
+metrics:
+  - id: availability_pct
+    name: Availability %
+    concept: availability_report
+    definition: Share of monitored time in which the monitor was up.
+    formula:
+      numerator: [availability_duration]
+      denominator: [availability_duration, downtime_duration, maintenance_duration]
+      scale: 100
+      expression: "100 * availability_duration / (availability_duration + downtime_duration + maintenance_duration)"
+    excludes: >-
+      Unmanaged (suspended) time and time the monitor did not exist or was not
+      polled. The denominator is monitored time, not the report window.
+    unit: percent
+    grain: monitor x report window (x location with --locations)
+    rounding: >-
+      The API gives 2 decimals; the web UI shows 3. s247cli recomputes 3
+      decimals from the durations, which are themselves given to the minute.
+    empty: >-
+      When nothing was monitored (all durations 0), the API still says 100 for
+      the summary and "-" per location (recorded).
+    pitfalls:
+      - "Reported case: a monitor created 1h32m into a 24h window and down since showed 0.03% available with 22h28m down (UI: 0.029%). That is correct: the 1h32m before it existed is not monitored time. Compare summary.monitored with the window before reading the percentage."
+      - "For reports alarms without a monitor ID, durations and counts are summed over all monitors (recorded: 11 days of up time in a 24h window)."
+      - "The API takes maintenance_required=true to count maintenance as up time. s247cli does not send it, so maintenance stays its own share. The web UI has the same choice (\"Maintenance time for uptime calculation\"), so a UI report can differ from s247cli."
+    cli:
+      - {command: reports availability, field: summary.availability_pct}
+      - {command: reports availability, field: locations.availability_pct}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.availability_percentage}
+      - {mapping: map.availability, path: data.summary_details.availability_duration}
+      - {mapping: map.availability, path: data.summary_details.downtime_duration}
+      - {mapping: map.availability, path: data.summary_details.maintenance_duration}
+    lineage: [code.reports, doc.status, live.availability_monitored, fx.rec.report_availability, fx.rec.report_availability_summary, fx.docs.report_availability_summary, api.reports.availability.params, help.monitor_summary_report]
+    certification: {status: draft}
+
+  - id: downtime_pct
+    name: Downtime %
+    concept: availability_report
+    definition: Share of monitored time in which the monitor was down.
+    formula:
+      numerator: [downtime_duration]
+      denominator: [availability_duration, downtime_duration, maintenance_duration]
+      scale: 100
+      expression: "100 * downtime_duration / (availability_duration + downtime_duration + maintenance_duration)"
+    unit: percent
+    grain: monitor x report window
+    rounding: same as availability_pct
+    pitfalls:
+      - "availability_pct + downtime_pct + maintenance_pct = 100 (up to rounding); unmanaged_pct is not part of that sum."
+    cli:
+      - {command: reports availability, field: summary.downtime_pct}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.downtime_percentage}
+      - {mapping: map.availability, path: data.summary_details.availability_duration}
+      - {mapping: map.availability, path: data.summary_details.downtime_duration}
+      - {mapping: map.availability, path: data.summary_details.maintenance_duration}
+    lineage: [code.reports, fx.rec.report_alarms]
+    certification: {status: draft}
+
+  - id: maintenance_pct
+    name: Maintenance %
+    concept: availability_report
+    definition: Share of monitored time spent in scheduled maintenance.
+    formula:
+      numerator: [maintenance_duration]
+      denominator: [availability_duration, downtime_duration, maintenance_duration]
+      scale: 100
+      expression: "100 * maintenance_duration / (availability_duration + downtime_duration + maintenance_duration)"
+    unit: percent
+    grain: monitor x report window
+    rounding: same as availability_pct
+    cli:
+      - {command: reports availability, field: summary.maintenance_pct}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.maintenance_percentage}
+      - {mapping: map.availability, path: data.summary_details.availability_duration}
+      - {mapping: map.availability, path: data.summary_details.downtime_duration}
+      - {mapping: map.availability, path: data.summary_details.maintenance_duration}
+    lineage: [code.reports]
+    certification: {status: draft}
+
+  - id: unmanaged_pct
+    name: Unmanaged %
+    concept: availability_report
+    definition: >-
+      Site24x7's unmanaged_percentage, passed through (rounded to 3
+      decimals). Its denominator is not documented: it is not a share of
+      monitored time (docs sample: 66.73% unmanaged next to 93.36% available).
+    formula:
+      expression: "unmanaged_percentage (as given by the API)"
+    unit: percent
+    grain: monitor x report window
+    flags: [inferred]
+    cli:
+      - {command: reports availability, field: summary.unmanaged_pct}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.unmanaged_percentage}
+    lineage: [fx.docs.report_availability_summary, code.reports]
+    certification: {status: draft}
+
+  - id: monitored_duration
+    name: Monitored time (duration)
+    concept: monitored_time
+    definition: Up + down + maintenance time, the denominator of the availability percentages.
+    formula:
+      expression: "availability_duration + downtime_duration + maintenance_duration"
+    unit: duration
+    grain: monitor x report window
+    pitfalls:
+      - "Shorter than the window when the monitor was created, suspended or not polled during part of it."
+    cli:
+      - {command: reports availability, field: summary.monitored}
+      - {command: reports availability, field: summary.note}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.availability_duration}
+      - {mapping: map.availability, path: data.summary_details.downtime_duration}
+      - {mapping: map.availability, path: data.summary_details.maintenance_duration}
+    lineage: [code.reports, live.availability_monitored]
+    certification: {status: draft}
+
+  - id: downtime_duration
+    name: Downtime duration
+    concept: downtime
+    definition: Total time down in the window, as duration text.
+    formula:
+      expression: "downtime_duration (as given by the API)"
+    unit: duration
+    grain: monitor x report window (x location)
+    cli:
+      - {command: reports availability, field: summary.downtime}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.downtime_duration}
+    lineage: [fx.rec.report_availability]
+    certification: {status: draft}
+
+  - id: mttr
+    name: MTTR (mean time to repair)
+    concept: availability_report
+    definition: Average length of a down event in the window.
+    formula:
+      numerator: [downtime_duration]
+      denominator: [down_count]
+      expression: "downtime_duration / down_count"
+    unit: duration
+    grain: monitor x report window (x location)
+    empty: "0 Mins 0 Secs when down_count is 0."
+    pitfalls:
+      - "Only down time counts; trouble and critical periods are not repairs here."
+    cli:
+      - {command: reports availability, field: summary.mttr}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.mttr}
+      - {mapping: map.availability, path: data.summary_details.downtime_duration}
+      - {mapping: map.availability, path: data.summary_details.down_count}
+    notes:
+      - "Checked on fixtures: 9h8m / 5 = 1h50m (recorded alarms); 7d15h36m / 19 = 9h40m (docs sample)."
+    lineage: [fx.rec.report_alarms, fx.docs.report_availability_summary]
+    certification: {status: draft}
+
+  - id: mtbf
+    name: MTBF (mean time between failures)
+    concept: availability_report
+    definition: Average up time per down event in the window.
+    formula:
+      numerator: [availability_duration]
+      denominator: [down_count]
+      expression: "availability_duration / down_count"
+    unit: duration
+    grain: monitor x report window (x location)
+    empty: >-
+      Not consistent when down_count is 0: for the same monitor and window,
+      /availability/monitor returned the up time (3h8m) while /reports/alarm/{id}
+      returned "0 Mins 0 Secs" (recorded).
+    pitfalls:
+      - "With no failures MTBF is undefined; treat 0 or the full up time as \"no failures\", not as a measurement."
+    cli:
+      - {command: reports availability, field: summary.mtbf}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.mtbf}
+      - {mapping: map.availability, path: data.summary_details.availability_duration}
+      - {mapping: map.availability, path: data.summary_details.down_count}
+    notes:
+      - "Checked on fixtures: 11d3h51m / 5 = 2d5h34m (recorded alarms); 128d7h57m / 19 = 6d18h6m (docs sample)."
+    lineage: [fx.rec.report_alarms, fx.rec.report_availability, fx.docs.report_availability_summary]
+    certification: {status: draft}
+
+  - id: down_count_metric
+    name: Down count
+    concept: down_count
+    definition: Number of down events in the window.
+    formula:
+      expression: "down_count (as given by the API)"
+    unit: events
+    grain: monitor x report window (x location)
+    cli:
+      - {command: reports availability, field: summary.down_count}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.down_count}
+    lineage: [fx.rec.report_availability]
+    certification: {status: draft}
+
+  - id: alarm_count_metric
+    name: Alarm count
+    concept: alarm_count
+    definition: Number of alarms in the window, as given by the API.
+    formula:
+      expression: "alarm_count (as given by the API)"
+    unit: alarms
+    grain: monitor x report window
+    flags: [inferred]
+    pitfalls:
+      - "Not the same as down_count; which statuses it counts is not documented here."
+      - "Absent from some responses; s247cli then leaves the field out."
+    cli:
+      - {command: reports availability, field: summary.alarm_count}
+    api_fields:
+      - {mapping: map.availability, path: data.summary_details.alarm_count}
+    lineage: [fx.rec.report_availability, fx.docs.report_availability_summary]
+    certification: {status: draft}
+
+  - id: perf_average
+    name: Performance average
+    concept: performance_metric
+    definition: Mean of a performance metric over the window at the chosen granularity.
+    formula:
+      expression: "table_data.<location>.<METRIC>.average"
+    unit: the metric's unit (base_unit, e.g. ms)
+    grain: monitor x metric x location x report window
+    pitfalls:
+      - "Location \"0\" (\"all\") aggregates every location; per-location values can differ widely."
+    cli:
+      - {command: reports performance, field: metrics.avg}
+    api_fields:
+      - {mapping: map.performance, path: "data.table_data.*.*.average"}
+    lineage: [fx.rec.report_performance, code.reports]
+    certification: {status: draft}
+
+  - id: perf_min
+    name: Performance minimum
+    concept: performance_metric
+    definition: Smallest value of a performance metric in the window.
+    formula:
+      expression: "table_data.<location>.<METRIC>.min"
+    unit: the metric's unit
+    grain: monitor x metric x location x report window
+    cli:
+      - {command: reports performance, field: metrics.min}
+    api_fields:
+      - {mapping: map.performance, path: "data.table_data.*.*.min"}
+    lineage: [fx.rec.report_performance]
+    certification: {status: draft}
+
+  - id: perf_max
+    name: Performance maximum
+    concept: performance_metric
+    definition: Largest value of a performance metric in the window.
+    formula:
+      expression: "table_data.<location>.<METRIC>.max"
+    unit: the metric's unit
+    grain: monitor x metric x location x report window
+    cli:
+      - {command: reports performance, field: metrics.max}
+    api_fields:
+      - {mapping: map.performance, path: "data.table_data.*.*.max"}
+    lineage: [fx.rec.report_performance]
+    certification: {status: draft}
+
+  - id: perf_p95
+    name: Performance 95th percentile
+    concept: performance_metric
+    definition: 95th percentile of a performance metric in the window.
+    formula:
+      expression: "table_data.<location>.<METRIC>.95_percentile"
+    unit: the metric's unit
+    grain: monitor x metric x location x report window
+    pitfalls:
+      - "Not always present; s247cli leaves p95 out when the API has none."
+    cli:
+      - {command: reports performance, field: metrics.p95}
+    api_fields:
+      - {mapping: map.performance, path: "data.table_data.*.*.95_percentile"}
+    lineage: [fx.rec.report_performance]
+    certification: {status: draft}

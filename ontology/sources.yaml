@@ -1,0 +1,94 @@
+# Lineage registry. Every ontology element lists source ids from here.
+#
+# kind:
+#   api_doc           Site24x7 API reference section (ref = URL, section = heading)
+#   help_doc / kb     Site24x7 help or knowledge-base page (ref = canonical URL)
+#   ui                Site24x7 web UI screen (ref = menu path), checked by a person
+#   recorded_fixture  scrubbed live response in testdata/fixtures/recorded
+#   docs_fixture      response sample copied from the API reference, testdata/fixtures/docs
+#   repo_doc          endpoint notes in testdata/docs
+#   code              s247cli Go source
+#   live              a dated live observation (read-only calls), written up in repo_doc
+#
+# crawl_file, when set, names the page's file in the (uncommitted) crawl knowledge base.
+
+sources:
+  # API reference
+  - {id: api.root, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "API Root Endpoint; Zoho Accounts Root Endpoint", checked: "2026-12-08"}
+  - {id: api.headers, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Request headers (Authorization, Accept version)", checked: "2026-12-08"}
+  - {id: api.constants.status, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Status constants", checked: "2026-12-08"}
+  - {id: api.constants.state, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "State constants", checked: "2026-12-08"}
+  - {id: api.constants.monitor_type, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Monitor Type constants", checked: "2026-12-08"}
+  - {id: api.constants.period, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Period and supported granularities", checked: "2026-12-08"}
+  - {id: api.constants.outage_type, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Outage and Alarms Type constants", checked: "2026-12-08"}
+  - {id: api.constants.unit_of_time, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Unit of time (performance report granularity)", checked: "2026-12-08"}
+  - {id: api.date_format, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Date format", checked: "2026-12-08"}
+  - {id: api.monitors.list, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "List of Monitors", checked: "2026-12-08"}
+  - {id: api.monitors.get, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Retrieve Monitor", checked: "2026-12-08"}
+  - {id: api.monitor_groups, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Monitor Groups", checked: "2026-12-08"}
+  - {id: api.current_status, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Current Status", checked: "2026-12-08"}
+  - {id: api.status_count, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Current Status: monitor status count", checked: "2026-12-08"}
+  - {id: api.location_template, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Location Template", checked: "2026-12-08"}
+  - {id: api.reports.availability, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Basic Availability by monitor", checked: "2026-12-08"}
+  - {id: api.reports.availability_summary, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Availability Summary by monitor", checked: "2026-12-08"}
+  - {id: api.reports.performance, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Performance Report by Monitor", checked: "2026-12-08"}
+  - {id: api.reports.outage, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Get Outage Details of Monitor", checked: "2026-12-08"}
+  - {id: api.reports.alarms, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Get Alarms; Get Alarms of Monitor", checked: "2026-12-08"}
+  - {id: api.reports.log_reports, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Log Report By Date; Log Report By Period", checked: "2026-12-08"}
+  - {id: api.dashboards, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Operations Dashboard", checked: "2026-12-08"}
+  - {id: api.oauth, kind: api_doc, ref: "https://www.site24x7.com/help/api/", section: "Authentication (Zoho OAuth)", checked: "2026-12-08"}
+
+  # Help pages (outside the API reference)
+  - {id: help.applog.export, kind: help_doc, ref: "https://www.site24x7.com/help/log-management/export-logs.html", section: "bulk export script", checked: "2026-12-08"}
+  - {id: help.applog.query_language, kind: help_doc, ref: "https://www.site24x7.com/help/log-management/query-language.html", checked: "2026-12-08"}
+  - {id: help.monitor_summary_report, kind: help_doc, ref: "https://www.site24x7.com/help/reports/monitor-reports/monitor-summary-report.html", section: "Availability Summary; Monitor Suspended Summary", crawl_file: "docs/help__reports__monitor-reports__monitor-summary-report.md", checked: "2026-12-09"}
+  - {id: help.group_availability_summary, kind: help_doc, ref: "https://www.site24x7.com/help/reports/monitor-groups-report/availability-summary-report.html", section: "Availability Summary (Total Uptime)", crawl_file: "docs/help__reports__monitor-groups-report__availability-summary-report.md", checked: "2026-12-09"}
+  - {id: api.reports.availability.params, kind: api_doc, ref: "https://www.site24x7.com/help/api/#basic-availability-by-monitor", section: "Basic Availability by monitor: query parameters", crawl_file: "api/07-basic-availability/001-basic-availability-by-monitor.md", checked: "2026-12-09"}
+  - {id: zoho.oauth, kind: help_doc, ref: "https://www.zoho.com/accounts/protocol/oauth.html", note: "Zoho OAuth protocol docs (API console hosts, revoke)", checked: "2026-12-08"}
+
+  # Recorded fixtures (scrubbed, IN DC, 2026-12-08)
+  - {id: fx.rec.monitors, kind: recorded_fixture, ref: testdata/fixtures/recorded/monitors.json}
+  - {id: fx.rec.monitor, kind: recorded_fixture, ref: testdata/fixtures/recorded/monitor.json}
+  - {id: fx.rec.monitor_groups, kind: recorded_fixture, ref: testdata/fixtures/recorded/monitor_groups.json}
+  - {id: fx.rec.current_status, kind: recorded_fixture, ref: testdata/fixtures/recorded/current_status.json}
+  - {id: fx.rec.current_status_monitor, kind: recorded_fixture, ref: testdata/fixtures/recorded/current_status_monitor.json}
+  - {id: fx.rec.status_count, kind: recorded_fixture, ref: testdata/fixtures/recorded/status_count.json}
+  - {id: fx.rec.location_template, kind: recorded_fixture, ref: testdata/fixtures/recorded/location_template.json}
+  - {id: fx.rec.report_availability, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_availability.json}
+  - {id: fx.rec.report_availability_summary, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_availability_summary.json}
+  - {id: fx.rec.report_performance, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_performance.json}
+  - {id: fx.rec.report_outage, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_outage.json, note: "no outages in the window: outage_details is absent"}
+  - {id: fx.rec.report_alarms, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_alarms.json}
+  - {id: fx.rec.report_alarm_monitor, kind: recorded_fixture, ref: testdata/fixtures/recorded/report_alarm_monitor.json}
+  - {id: fx.rec.log_report, kind: recorded_fixture, ref: testdata/fixtures/recorded/log_report.json}
+  - {id: fx.rec.dashboard_views, kind: recorded_fixture, ref: testdata/fixtures/recorded/dashboard_views.json}
+
+  # Docs fixtures (samples from the API reference)
+  - {id: fx.docs.report_outage, kind: docs_fixture, ref: testdata/fixtures/docs/report_outage.json}
+  - {id: fx.docs.log_report_date, kind: docs_fixture, ref: testdata/fixtures/docs/log_report_date.json}
+  - {id: fx.docs.monitor_groups, kind: docs_fixture, ref: testdata/fixtures/docs/monitor_groups.json}
+  - {id: fx.docs.report_availability_summary, kind: docs_fixture, ref: testdata/fixtures/docs/report_availability_summary.json}
+  - {id: fx.docs.dashboard_views, kind: docs_fixture, ref: testdata/fixtures/docs/dashboard_views.json}
+
+  # Repo notes
+  - {id: doc.constants, kind: repo_doc, ref: testdata/docs/site24x7_constants.txt}
+  - {id: doc.m3, kind: repo_doc, ref: testdata/docs/m3_endpoints.md}
+  - {id: doc.m4, kind: repo_doc, ref: testdata/docs/m4_endpoints.md}
+  - {id: doc.status, kind: repo_doc, ref: docs/STATUS.md}
+
+  # Code
+  - {id: code.constants, kind: code, ref: internal/site24x7/constants.go}
+  - {id: code.models, kind: code, ref: internal/site24x7/models.go}
+  - {id: code.reports, kind: code, ref: internal/site24x7/reports.go}
+  - {id: code.dc, kind: code, ref: internal/dc/dc.go}
+  - {id: code.period, kind: code, ref: internal/timeutil/period.go}
+  - {id: code.errors, kind: code, ref: internal/output/errors.go}
+  - {id: code.auth, kind: code, ref: internal/auth}
+  - {id: code.logs, kind: code, ref: internal/cli/logs.go}
+
+  # Live observations (read-only calls, IN DC)
+  - {id: live.oauth_spike, kind: live, ref: testdata/docs/site24x7_constants.txt, section: "OAuth spike results", checked: "2026-12-08"}
+  - {id: live.m3, kind: live, ref: testdata/docs/m3_endpoints.md, section: "Response shapes (live); Docs vs live differences", checked: "2026-12-08"}
+  - {id: live.m4, kind: live, ref: testdata/docs/m4_endpoints.md, checked: "2026-12-08"}
+  - {id: live.availability_monitored, kind: live, ref: testdata/fixtures/recorded/report_availability.json, checked: "2026-12-08", note: "monitor created inside the 24h window: availability_duration 3h8m, unmanaged 0, 100% available"}
+  - {id: live.network_timeouts, kind: live, ref: docs/STATUS.md, checked: "2026-12-09", note: "about 1 in 4 calls to site24x7.in timed out after ~21s"}

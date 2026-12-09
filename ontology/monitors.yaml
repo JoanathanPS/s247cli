@@ -1,0 +1,287 @@
+domain: monitors
+description: Monitors, their types and configuration, and monitoring locations.
+
+concepts:
+  - id: monitor
+    name: Monitor
+    definition: >-
+      One configured check that Site24x7 runs on a schedule against a target
+      (a website, DNS server, host, certificate, BGP prefix, ...) from one or
+      more locations. Status, reports, outages and poll logs are all per monitor.
+    synonyms: [check, probe, resource, monitored resource]
+    not_to_confuse:
+      - {term: monitor_group, difference: "A group is a named set of monitors; it has its own status but is not polled."}
+      - {term: monitor_state, difference: "State is the configuration switch (active/suspended); status is the last poll's result."}
+    notes:
+      - "Reports call the monitor a resource: info.resource_id / resource_name, resource_type_name \"Monitor\"."
+    lineage: [api.monitors.list, api.monitors.get, fx.rec.monitors, fx.rec.monitor]
+    certification: {status: draft}
+
+  - id: monitor_id
+    name: Monitor ID
+    definition: >-
+      Numeric ID of a monitor, sent and returned as a string of digits.
+      Same value as resource_id in reports and monitor_id in status, outage
+      and log data. s247cli accepts only digits.
+    synonyms: [resource_id, monitor id]
+    lineage: [fx.rec.monitors, fx.rec.report_availability, code.models]
+    certification: {status: draft}
+
+  - id: monitor_name
+    name: Monitor display name
+    definition: >-
+      The monitor's display name. It is "display_name" in configuration and
+      outage data, "name" in current status, and "resource_name" in reports.
+      Names are not unique; use the ID to identify a monitor.
+    synonyms: [display_name, name, resource_name]
+    flags: [inferred]
+    lineage: [fx.rec.monitors, fx.rec.current_status, fx.rec.report_availability]
+    certification: {status: draft}
+
+  - id: monitor_type
+    name: Monitor type
+    definition: >-
+      The kind of check a monitor performs, as an upper-case code such as URL
+      (website), DNS, SSL_CERT or BGP. It is "type" in configuration and
+      "monitor_type" in status and reports. The type decides which fields a
+      monitor has and which performance metrics it reports.
+    synonyms: [type, monitor kind, check type]
+    lineage: [api.constants.monitor_type, code.constants, fx.rec.monitors]
+    certification: {status: draft}
+
+  - id: monitor_state
+    name: Monitor state
+    definition: >-
+      Whether a monitor is switched on. 0 active, 5 suspended. Suspended
+      monitors are not polled; their time counts as unmanaged in reports.
+    synonyms: [state, active, suspended, enabled]
+    not_to_confuse:
+      - {term: monitor_status, difference: "Status 5 also means suspended, but status is the current-status value, and it has more values (up, down, ...)."}
+    lineage: [api.constants.state, code.constants, fx.rec.monitor]
+    certification: {status: draft}
+
+  - id: check_frequency
+    name: Check frequency
+    definition: >-
+      How often the monitor polls, in minutes, as a string ("5"). s247cli
+      prints it as check_frequency_min.
+    synonyms: [polling interval, poll frequency, interval]
+    flags: [inferred]
+    lineage: [fx.rec.monitors, code.models]
+    certification: {status: draft}
+
+  - id: monitor_target
+    name: Monitor target
+    definition: >-
+      What the monitor checks. Each type stores it in its own field: website,
+      url, host_name, hostname, domain_name, dns_host, ip_address, endpoint,
+      server or prefix. s247cli prints the first of these that is set as
+      "target".
+    synonyms: [target, url, host, domain]
+    flags: [inferred]
+    lineage: [code.models, fx.rec.monitors]
+    certification: {status: draft}
+
+  - id: location
+    name: Monitoring location
+    definition: >-
+      A Site24x7 probe location (city/country) that polls monitors. Identified
+      by location_id; names come from GET /location_template. In performance
+      reports, location "0" is the aggregate over all locations (s247cli
+      prints it as "all").
+    synonyms: [probe location, poll location, vantage point, location_id]
+    lineage: [api.location_template, fx.rec.location_template, doc.m3]
+    certification: {status: draft}
+
+  - id: location_profile
+    name: Location profile
+    definition: >-
+      A named set of locations assigned to a monitor (location_profile_id).
+      Reports list the profile with its locations under location_profiles.
+    synonyms: [location_profile_id]
+    lineage: [fx.rec.monitor, fx.rec.report_availability_summary]
+    certification: {status: draft}
+
+  - id: threshold_profile
+    name: Threshold profile
+    definition: >-
+      Rules that decide when a poll result counts as trouble or down, assigned
+      to a monitor (threshold_profile_id). Reports show its down_condition.
+    synonyms: [threshold_profile_id, thresholds]
+    lineage: [fx.rec.monitor, fx.rec.report_availability_summary]
+    certification: {status: draft}
+
+  - id: notification_profile
+    name: Notification profile
+    definition: >-
+      Settings that decide how and when alerts are sent for a monitor
+      (notification_profile_id).
+    synonyms: [notification_profile_id, alert settings]
+    flags: [inferred]
+    lineage: [fx.rec.monitor]
+    certification: {status: draft}
+
+  - id: user_group
+    name: User group
+    definition: >-
+      A group of users who receive a monitor's alerts (user_group_ids).
+    synonyms: [user_group_ids, alert contacts]
+    flags: [inferred]
+    lineage: [fx.rec.monitor]
+    certification: {status: draft}
+
+enums:
+  - id: monitor_state_code
+    name: Monitor state constants
+    concept: monitor_state
+    json_keys: [state]
+    values:
+      - {code: "0", name: active, label: Active}
+      - {code: "5", name: suspended, label: Suspended}
+    lineage: [api.constants.state, code.constants]
+    certification: {status: draft}
+
+  - id: monitor_type_code
+    name: Monitor type codes
+    concept: monitor_type
+    json_keys: [type, monitor_type]
+    cli_flag: --type
+    notes:
+      - "Site24x7 has many more types than listed here; s247cli passes unknown codes through."
+    values:
+      - {code: URL, label: Website}
+      - {code: HOMEPAGE, label: Web Page Speed (Browser)}
+      - {code: URL-SEQ, label: Web Transaction}
+      - {code: REALBROWSER, label: Web Transaction (Browser)}
+      - {code: RESTAPI, label: REST API}
+      - {code: FILEUPLOAD, label: File Upload}
+      - {code: GRPC, label: gRPC}
+      - {code: SSL_CERT, label: SSL/TLS Certificate}
+      - {code: PING, label: Ping}
+      - {code: PORT, label: Port (Custom Protocol)}
+      - {code: UDP, label: UDP}
+      - {code: DNS, label: DNS Server}
+      - {code: PORT-POP, label: POP Server}
+      - {code: PORT-SMTP, label: SMTP Server}
+      - {code: PORT_FTP, label: FTP Server}
+      - {code: SMTP, label: Mail Delivery}
+      - {code: FTP, label: FTP Transfer}
+      - {code: SERVER, label: Server Monitor}
+      - {code: MSEXCHANGE, label: MS Exchange Monitor}
+      - {code: AMAZON, label: Amazon Cloud Services Monitor}
+      - {code: EC2INSTANCE, label: EC2 Server Instance Monitor}
+      - {code: RDSINSTANCE, label: RDS Instance Monitor}
+      - {code: BGP, meaning: "seen in recorded monitors; label not yet sourced", flags: [inferred]}
+      - {code: BRANDREPUTATION, meaning: "seen in recorded monitors; label not yet sourced", flags: [inferred]}
+      - {code: DOMAINEXPIRY, meaning: "seen in recorded monitors; label not yet sourced", flags: [inferred]}
+      - {code: ISP, meaning: "seen in recorded monitors; label not yet sourced", flags: [inferred]}
+      - {code: WEBSITEDEFACEMENT, meaning: "seen in recorded monitors; label not yet sourced", flags: [inferred]}
+    lineage: [api.constants.monitor_type, code.constants, fx.rec.monitors]
+    certification: {status: draft}
+
+mappings:
+  - id: map.monitors_list
+    concept: monitor
+    endpoint: GET /monitors
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: monitors list
+    fixture: recorded/monitors.json
+    fields:
+      - {path: "data[].monitor_id", term: monitor_id, type: String, cli: id}
+      - {path: "data[].display_name", term: monitor_name, type: String, cli: name}
+      - {path: "data[].type", term: monitor_type, type: String, cli: type}
+      - {path: "data[].state", term: monitor_state, type: Integer, cli: state}
+      - {path: "data[].check_frequency", term: check_frequency, type: String, cli: check_frequency_min}
+      - {path: "data[].domain_name", term: monitor_target, type: String, cli: target, meaning: "target of DNS monitors (one of several per-type target keys)"}
+      - {path: "data[].monitor_groups[]", term: monitor_group, type: String, meaning: "IDs of the groups the monitor belongs to"}
+      - {path: "data[].location_profile_id", term: location_profile, type: String}
+      - {path: "data[].notification_profile_id", term: notification_profile, type: String}
+      - {path: "data[].created_time", type: DateTimeTz, meaning: "when the monitor was created; reports leave out time before it"}
+      - {path: "data[].last_updated_time", type: DateTimeTz, meaning: "last configuration change"}
+    lineage: [api.monitors.list, fx.rec.monitors, code.models]
+    certification: {status: draft}
+
+  - id: map.monitor_get
+    concept: monitor
+    endpoint: GET /monitors/{id}
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    command: monitors get
+    fixture: recorded/monitor.json
+    fields:
+      - {path: data.monitor_id, term: monitor_id, type: String, cli: id}
+      - {path: data.display_name, term: monitor_name, type: String, cli: name}
+      - {path: data.type, term: monitor_type, type: String, cli: type}
+      - {path: data.state, term: monitor_state, type: Integer, cli: state}
+      - {path: data.check_frequency, term: check_frequency, type: String, cli: check_frequency_min}
+      - {path: "data.monitor_groups[]", term: monitor_group, type: String}
+      - {path: data.location_profile_id, term: location_profile, type: String}
+      - {path: data.threshold_profile_id, term: threshold_profile, type: String}
+      - {path: data.notification_profile_id, term: notification_profile, type: String}
+      - {path: "data.user_group_ids[]", term: user_group, type: String}
+    lineage: [api.monitors.get, fx.rec.monitor, doc.status]
+    certification: {status: draft}
+
+  - id: map.location_template
+    concept: location
+    endpoint: GET /location_template
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    command: logs monitor
+    fixture: recorded/location_template.json
+    fields:
+      - {path: "data.locations[].location_id", term: location, type: String, meaning: "location ID used in reports and poll logs"}
+      - {path: "data.locations[].display_name", type: String, cli: location, meaning: "location name s247cli shows in poll logs"}
+      - {path: "data.locations[].city_name", type: String}
+      - {path: "data.locations[].country_name", type: String}
+      - {path: "data.locations[].continent", type: String}
+    lineage: [api.location_template, fx.rec.location_template, code.logs]
+    certification: {status: draft}
+
+relationships:
+  - id: monitor_uses_location_profile
+    from: monitor
+    to: location_profile
+    cardinality: many_to_one
+    via:
+      - {mapping: map.monitor_get, path: data.location_profile_id}
+    lineage: [fx.rec.monitor]
+    certification: {status: draft}
+
+  - id: location_profile_has_locations
+    from: location_profile
+    to: location
+    cardinality: many_to_many
+    via:
+      - {mapping: map.availability_summary, path: "data.profile_details.location_profiles[].locations"}
+    traverse: "reports availability <id> --locations lists the locations that reported."
+    lineage: [fx.rec.report_availability_summary]
+    certification: {status: draft}
+
+  - id: monitor_uses_threshold_profile
+    from: monitor
+    to: threshold_profile
+    cardinality: many_to_one
+    via:
+      - {mapping: map.monitor_get, path: data.threshold_profile_id}
+    lineage: [fx.rec.monitor]
+    certification: {status: draft}
+
+  - id: monitor_uses_notification_profile
+    from: monitor
+    to: notification_profile
+    cardinality: many_to_one
+    via:
+      - {mapping: map.monitor_get, path: data.notification_profile_id}
+    lineage: [fx.rec.monitor]
+    certification: {status: draft}
+
+  - id: monitor_alerts_user_group
+    from: monitor
+    to: user_group
+    cardinality: many_to_many
+    via:
+      - {mapping: map.monitor_get, path: "data.user_group_ids[]"}
+    lineage: [fx.rec.monitor]
+    certification: {status: draft}
