@@ -508,6 +508,48 @@ paths:
                 - map.location_template
             x-s247cli-certification: draft
     /maintenance:
+        get:
+            operationId: maintenance_list
+            summary: Scheduled maintenance (maintenance list)
+            description: |-
+                A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.
+
+                s247cli command: `maintenance list`. Mapping: map.maintenance_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - scheduled_maintenance
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Read
+            x-s247cli-kind: read
+            x-s247cli-command: maintenance list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.maintenance_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
         post:
             operationId: maintenance_create
             summary: Scheduled maintenance (maintenance create)
@@ -558,6 +600,56 @@ paths:
                 confirm: --yes
                 reversible: "yes"
                 undo: DELETE /maintenance/{maintenance_id} (s247cli maintenance delete)
+    /maintenance/{id}:
+        get:
+            operationId: maintenance_get
+            summary: Scheduled maintenance (maintenance get)
+            description: |-
+                A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window.
+
+                s247cli command: `maintenance get`. Mapping: map.maintenance_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - scheduled_maintenance
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Read
+            x-s247cli-kind: read
+            x-s247cli-command: maintenance get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.maintenance_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /maintenance/{maintenance_id}:
         delete:
             operationId: maintenance_delete
@@ -1754,6 +1846,7 @@ components:
                         Site24x7.Admin.Update: Changes Site24x7 data (write).
                         Site24x7.Operations.Create: Changes Site24x7 data (write).
                         Site24x7.Operations.Delete: Changes Site24x7 data (write).
+                        Site24x7.Operations.Read: Read Site24x7 data.
                         Site24x7.Operations.Update: Changes Site24x7 data (write).
                         Site24x7.Reports.Read: Read Site24x7 data.
                     tokenUrl: https://accounts.zoho.com/oauth/v2/token

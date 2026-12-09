@@ -14,7 +14,37 @@ concepts:
       - "maintenance_type: 1 daily, 2 weekly by time, 8 weekly by day, 3 once, 5 monthly by date, 6 monthly by day, 9 yearly. s247cli creates once, daily and weekly (8)."
       - "selection_type: 1 monitor groups, 2 monitors, 3 tags. 0 (all monitors) is not supported by the API for maintenance and s247cli refuses it."
       - "Update Maintenance takes the full body: s247cli reads the window first and changes only the given fields."
-    lineage: [api.maintenance.write, doc.writes]
+    not_to_confuse:
+      - {term: maintenance_mode, difference: "maintenance_mode is a report duration (time a monitor spent in maintenance); a scheduled maintenance is the window that causes it."}
+      - {term: maintenance_time, difference: "maintenance_time is the measured time in maintenance inside a report window."}
+    lineage: [api.maintenance.write, api.maintenance_list, doc.writes]
+    certification: {status: draft}
+
+enums:
+  - id: maintenance_type_code
+    name: Schedule maintenance constants
+    concept: scheduled_maintenance
+    json_keys: [maintenance_type]
+    values:
+      - {code: "1", name: daily}
+      - {code: "2", name: weekly_by_time}
+      - {code: "3", name: once}
+      - {code: "5", name: monthly_by_date}
+      - {code: "6", name: monthly_by_day}
+      - {code: "8", name: weekly_by_day}
+      - {code: "9", name: yearly}
+    lineage: [api.constants.maintenance, code.t8]
+    certification: {status: draft}
+
+  - id: maintenance_status_code
+    name: Schedule maintenance status constants
+    concept: scheduled_maintenance
+    json_keys: [maintenance_status]
+    values:
+      - {code: I, name: in_progress, meaning: "maintenance in progress"}
+      - {code: C, name: completed, meaning: "maintenance completed"}
+      - {code: V, name: scheduled, meaning: "recurring maintenance that will run on its next cycle"}
+    lineage: [api.constants.maintenance, code.t8]
     certification: {status: draft}
 
 mappings:
@@ -73,4 +103,73 @@ mappings:
     flags: [not_recorded]
     fields: []
     lineage: [api.maintenance.write, doc.writes]
+    certification: {status: draft}
+
+  - id: map.maintenance_list
+    kind: read
+    concept: scheduled_maintenance
+    endpoint: GET /maintenance
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    command: maintenance list
+    fixture: docs/maintenance.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].maintenance_id", term: scheduled_maintenance, type: String, cli: id}
+      - {path: "data[].display_name", type: String, cli: name}
+      - {path: "data[].maintenance_type", term: maintenance_type_code, type: Integer, cli: type}
+      - {path: "data[].maintenance_status", term: maintenance_status_code, type: String, cli: status}
+      - {path: "data[].timezone", type: String, cli: timezone}
+      - {path: "data[].maintenance_start_on", type: String, cli: starts_on}
+      - {path: "data[].perform_monitoring", type: Boolean, cli: perform_monitoring}
+      - {path: "data[].monitors[]", term: monitor_id, type: String, cli: monitor_ids}
+    lineage: [api.maintenance_list, fx.docs.maintenance, code.t8]
+    certification: {status: draft}
+
+  - id: map.maintenance_get
+    kind: read
+    concept: scheduled_maintenance
+    endpoint: GET /maintenance/{id}
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    command: maintenance get
+    fixture: docs/maintenance_one.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.maintenance_id, term: scheduled_maintenance, type: String, cli: id}
+      - {path: data.display_name, type: String, cli: name}
+      - {path: data.maintenance_type, term: maintenance_type_code, type: Integer, cli: type}
+      - {path: data.maintenance_status, term: maintenance_status_code, type: String, cli: status}
+      - {path: "data.monitors[]", term: monitor_id, type: String, cli: monitor_ids}
+    lineage: [api.maintenance_get, fx.docs.maintenance_one, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: maintenance_covers_monitor
+    from: scheduled_maintenance
+    to: monitor
+    cardinality: many_to_many
+    via:
+      - {mapping: map.maintenance_list, path: "data[].monitors[]"}
+    traverse: "s247cli maintenance list --monitor <id> (windows that list the monitor directly; group and tag coverage is not matched)"
+    flags: [not_recorded]
+    lineage: [api.maintenance_list, fx.docs.maintenance]
+    certification: {status: draft}
+
+  - id: maintenance_covers_group
+    from: scheduled_maintenance
+    to: monitor_group
+    cardinality: many_to_many
+    traverse: "s247cli maintenance get <id> (group_ids, when selection is monitor groups)"
+    flags: [not_recorded]
+    lineage: [api.maintenance_get]
+    certification: {status: draft}
+
+  - id: maintenance_covers_tag
+    from: scheduled_maintenance
+    to: tag
+    cardinality: many_to_many
+    traverse: "s247cli maintenance get <id> (tag_ids, when selection is tags)"
+    flags: [not_recorded]
+    lineage: [api.maintenance_get]
     certification: {status: draft}

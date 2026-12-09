@@ -194,5 +194,6 @@ func t8Runs() [][]string {
 		{"monitor-profiles", "location", "list"}, {"monitor-profiles", "location", "get", "726000000002465"},
 		{"users", "list"}, {"users", "get", "113770000041267039"},
 		{"users", "groups", "list"}, {"users", "groups", "get", "113770000041195204"},
+		{"maintenance", "list"}, {"maintenance", "get", "113770000041409009"},
 	}
 }

@@ -81,3 +81,18 @@ func TestNotificationMediumsAreSortedUnion(t *testing.T) {
 		t.Errorf("no config should give an empty list, got %v", m)
 	}
 }
+
+func TestMaintenanceSchedule(t *testing.T) {
+	r := rec(t, `{"maintenance_id":"1","display_name":"w","maintenance_type":8,"maintenance_status":"V","week_days":[3,5],"start_time":"14:26","duration":90,"maintenance_start_on":"2022-08-03"}`)
+	m := MaintenanceFrom(r)
+	if m.Schedule != "Wed,Fri 2022-08-03 14:26 for 1 Hrs 30 Mins" || m.Type != "weekly_by_day" || m.Status != "scheduled" {
+		t.Errorf("%+v", m)
+	}
+	once := rec(t, `{"maintenance_type":3,"maintenance_status":"C","start_date":"2026-12-20","start_time":"22:00","end_time":"23:00"}`)
+	if s := MaintenanceSchedule(once); s != "2026-12-20 22:00 to 23:00" {
+		t.Errorf("once %q", s)
+	}
+	if MaintenanceTypeName(4) != "4" || MaintenanceStatusName("X") != "X" {
+		t.Error("unknown codes should pass through")
+	}
+}

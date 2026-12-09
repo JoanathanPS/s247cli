@@ -790,6 +790,10 @@ A window, once or recurring, in which Site24x7 treats the selected monitors, mon
 
 Also called: maintenance, maintenance window, schedule maintenance, maintenance_id.
 
+Not the same as maintenance_mode: maintenance_mode is a report duration (time a monitor spent in maintenance); a scheduled maintenance is the window that causes it.
+
+Not the same as maintenance_time: maintenance_time is the measured time in maintenance inside a report window.
+
 Note: maintenance_type: 1 daily, 2 weekly by time, 8 weekly by day, 3 once, 5 monthly by date, 6 monthly by day, 9 yearly. s247cli creates once, daily and weekly (8).
 
 Note: selection_type: 1 monitor groups, 2 monitors, 3 tags. 0 (all monitors) is not supported by the API for maintenance and s247cli refuses it.
@@ -1149,6 +1153,34 @@ Codes for the concept Report section. CLI flag: `--sections`.
 | activity | Recent changes |  |
 | maintenance | Maintenance windows |  |
 | automation | IT automation |  |
+
+Certification: draft.
+
+### Schedule maintenance status constants (`maintenance_status_code`)
+
+Codes for the concept Scheduled maintenance. JSON keys: maintenance_status.
+
+| Code | Name | Meaning |
+|---|---|---|
+| I | in_progress | maintenance in progress |
+| C | completed | maintenance completed |
+| V | scheduled | recurring maintenance that will run on its next cycle |
+
+Certification: draft.
+
+### Schedule maintenance constants (`maintenance_type_code`)
+
+Codes for the concept Scheduled maintenance. JSON keys: maintenance_type.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | daily |  |
+| 2 | weekly_by_time |  |
+| 3 | once |  |
+| 5 | monthly_by_date |  |
+| 6 | monthly_by_day |  |
+| 8 | weekly_by_day |  |
+| 9 | yearly |  |
 
 Certification: draft.
 
@@ -1630,6 +1662,9 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 - `dashboard_shows_monitors`: Operations dashboard to Monitor, many to many. s247cli dashboards get <id> (selection_type 2)
 - `group_has_subgroups`: Monitor group to Subgroup, one to many. s247cli monitors groups list --subgroups
 - `location_profile_has_locations`: Location profile to Monitoring location, many to many. reports availability <id> --locations lists the locations that reported.
+- `maintenance_covers_group`: Scheduled maintenance to Monitor group, many to many. s247cli maintenance get <id> (group_ids, when selection is monitor groups)
+- `maintenance_covers_monitor`: Scheduled maintenance to Monitor, many to many. s247cli maintenance list --monitor <id> (windows that list the monitor directly; group and tag coverage is not matched)
+- `maintenance_covers_tag`: Scheduled maintenance to Tag, many to many. s247cli maintenance get <id> (tag_ids, when selection is tags)
 - `monitor_alerts_user_group`: Monitor to User group, many to many.
 - `monitor_in_group`: Monitor to Monitor group, many to many. s247cli monitors groups get <group_id> gives monitor_ids; s247cli status --group <group_id> gives their status.
 - `monitor_uses_location_profile`: Monitor to Location profile, many to one.
@@ -1662,6 +1697,8 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /location_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles location list` | Location profile |
 | read | `GET /location_template` | 2.0 | Site24x7.Reports.Read | `logs monitor` | Monitoring location |
 | read | `GET /reports/log_reports/{id}` | 2.0 | Site24x7.Reports.Read | `logs monitor` | Poll |
+| read | `GET /maintenance/{id}` | 2.0 | Site24x7.Operations.Read | `maintenance get` | Scheduled maintenance |
+| read | `GET /maintenance` | 2.0 | Site24x7.Operations.Read | `maintenance list` | Scheduled maintenance |
 | read | `GET /monitors/{id}` | 2.1 | Site24x7.Admin.Read | `monitors get` | Monitor |
 | read | `GET /monitors` | 2.0 | Site24x7.Admin.Read | `monitors list` | Monitor |
 | read | `GET /notification_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification get` | Notification profile |
