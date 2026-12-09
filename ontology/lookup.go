@@ -207,6 +207,7 @@ type Card struct {
 
 // CardMapping is where a term appears in the API and the CLI.
 type CardMapping struct {
+	Kind       string   `json:"kind" yaml:"kind"`
 	Endpoint   string   `json:"endpoint" yaml:"endpoint"`
 	APIVersion string   `json:"api_version" yaml:"api_version"`
 	Scope      string   `json:"scope" yaml:"scope"`
@@ -228,7 +229,7 @@ type CardRel struct {
 }
 
 func (o *Ontology) cardMapping(m *Mapping, f *Field) CardMapping {
-	return CardMapping{Endpoint: m.Endpoint, APIVersion: m.APIVersion, Scope: m.Scope, Path: f.Path, Type: f.Type,
+	return CardMapping{Kind: m.Kind, Endpoint: m.Endpoint, APIVersion: m.APIVersion, Scope: m.Scope, Path: f.Path, Type: f.Type,
 		Command: m.Command, CLIField: f.CLI, Meaning: f.Meaning, Flags: f.Flags}
 }
 

@@ -182,6 +182,7 @@ enums:
 
 mappings:
   - id: map.availability
+    kind: read
     concept: availability_report
     endpoint: GET /reports/availability_summary/{id}
     api_version: "2.0"
@@ -228,6 +229,7 @@ mappings:
 
 
   - id: map.performance
+    kind: read
     concept: performance_report
     endpoint: GET /reports/performance/{id}
     api_version: "2.0"

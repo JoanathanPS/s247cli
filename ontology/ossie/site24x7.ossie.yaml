@@ -81,6 +81,7 @@ datasets:
             fixture: recorded/dashboard_views.json
             flags: []
             id: map.dashboards_list
+            kind: read
             lineage:
                 - api.dashboards
                 - fx.rec.dashboard_views
@@ -175,6 +176,7 @@ datasets:
             fixture: recorded/monitor_groups.json
             flags: []
             id: map.groups_list
+            kind: read
             lineage:
                 - api.monitor_groups
                 - fx.rec.monitor_groups
@@ -236,6 +238,7 @@ datasets:
             flags:
                 - not_recorded
             id: map.group_get
+            kind: read
             lineage:
                 - api.monitor_groups
                 - code.models
@@ -420,6 +423,7 @@ datasets:
             fixture: recorded/log_report.json
             flags: []
             id: map.log_report
+            kind: read
             lineage:
                 - api.reports.log_reports
                 - fx.rec.log_report
@@ -550,6 +554,7 @@ datasets:
                 - not_recorded
                 - undocumented
             id: map.applog_search
+            kind: read
             lineage:
                 - help.applog.export
                 - live.m3
@@ -706,6 +711,7 @@ datasets:
             fixture: recorded/monitors.json
             flags: []
             id: map.monitors_list
+            kind: read
             lineage:
                 - api.monitors.list
                 - fx.rec.monitors
@@ -853,6 +859,7 @@ datasets:
             fixture: recorded/monitor.json
             flags: []
             id: map.monitor_get
+            kind: read
             lineage:
                 - api.monitors.get
                 - fx.rec.monitor
@@ -925,6 +932,7 @@ datasets:
             fixture: recorded/location_template.json
             flags: []
             id: map.location_template
+            kind: read
             lineage:
                 - api.location_template
                 - fx.rec.location_template
@@ -1143,6 +1151,7 @@ datasets:
             fixture: recorded/report_outage.json
             flags: []
             id: map.outages
+            kind: read
             lineage:
                 - api.reports.outage
                 - fx.rec.report_outage
@@ -1351,6 +1360,7 @@ datasets:
             flags:
                 - docs_vs_live
             id: map.alarms
+            kind: read
             lineage:
                 - api.reports.alarms
                 - fx.rec.report_alarms
@@ -1435,6 +1445,7 @@ datasets:
             fixture: recorded/report_alarm_monitor.json
             flags: []
             id: map.alarms_monitor
+            kind: read
             lineage:
                 - api.reports.alarms
                 - fx.rec.report_alarm_monitor
@@ -1851,6 +1862,7 @@ datasets:
             fixture: recorded/report_availability_7d.json
             flags: []
             id: map.availability
+            kind: read
             lineage:
                 - api.reports.availability
                 - api.reports.availability_summary
@@ -2010,6 +2022,7 @@ datasets:
             fixture: recorded/report_performance.json
             flags: []
             id: map.performance
+            kind: read
             lineage:
                 - api.reports.performance
                 - fx.rec.report_performance
@@ -2243,6 +2256,7 @@ datasets:
             fixture: recorded/current_status.json
             flags: []
             id: map.current_status
+            kind: read
             lineage:
                 - api.current_status
                 - fx.rec.current_status
@@ -2386,6 +2400,7 @@ datasets:
             fixture: recorded/current_status_monitor.json
             flags: []
             id: map.current_status_monitor
+            kind: read
             lineage:
                 - api.current_status
                 - fx.rec.current_status_monitor
@@ -2532,6 +2547,7 @@ datasets:
             fixture: recorded/status_count.json
             flags: []
             id: map.status_count
+            kind: read
             lineage:
                 - api.status_count
                 - fx.rec.status_count

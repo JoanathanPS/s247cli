@@ -51,6 +51,7 @@ concepts:
 
 mappings:
   - id: map.groups_list
+    kind: read
     concept: monitor_group
     endpoint: GET /monitor_groups
     api_version: "2.1"
@@ -68,6 +69,7 @@ mappings:
     certification: {status: draft}
 
   - id: map.group_get
+    kind: read
     concept: monitor_group
     endpoint: GET /monitor_groups/{id}
     api_version: "2.1"

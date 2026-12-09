@@ -98,6 +98,7 @@ enums:
 
 mappings:
   - id: map.current_status
+    kind: read
     concept: current_status
     endpoint: GET /current_status
     api_version: "2.0"
@@ -126,6 +127,7 @@ mappings:
     certification: {status: draft}
 
   - id: map.current_status_monitor
+    kind: read
     concept: current_status
     endpoint: GET /current_status/{id}
     api_version: "2.0"
@@ -147,6 +149,7 @@ mappings:
     certification: {status: draft}
 
   - id: map.status_count
+    kind: read
     concept: status_count
     endpoint: GET /monitors/status/count
     api_version: "2.0"

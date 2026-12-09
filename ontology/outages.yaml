@@ -78,6 +78,7 @@ enums:
 
 mappings:
   - id: map.outages
+    kind: read
     concept: outage
     endpoint: GET /reports/outage/{id}
     api_version: "2.0"
@@ -104,6 +105,7 @@ mappings:
     certification: {status: draft}
 
   - id: map.alarms
+    kind: read
     concept: alarm
     endpoint: GET /reports/alarm
     api_version: "2.0"
@@ -133,6 +135,7 @@ mappings:
     certification: {status: draft}
 
   - id: map.alarms_monitor
+    kind: read
     concept: alarm
     endpoint: GET /reports/alarm/{id}
     api_version: "2.0"

@@ -127,17 +127,52 @@ func (f Field) Key() string {
 	return f.Path
 }
 
+// Mapping kinds. A read mapping is a GET whose response fields map to terms.
+// A write mapping changes Site24x7: it is planned, not used by any command yet,
+// and must carry a Write spec (dry-run, --yes, its own write scope).
+const (
+	MappingRead  = "read"
+	MappingWrite = "write"
+)
+
+// ID prefixes keep the two kinds apart wherever an id is quoted.
+const (
+	ReadIDPrefix  = "map."
+	WriteIDPrefix = "write."
+)
+
+// WriteSpec is what a write mapping must state before a command may use it.
+type WriteSpec struct {
+	// Effect says what changes in Site24x7, in one sentence.
+	Effect string `yaml:"effect" json:"effect"`
+	// DryRun says what --dry-run prints instead of sending the request.
+	DryRun string `yaml:"dry_run" json:"dry_run"`
+	// Confirm is the flag that must be passed to send it: always "--yes".
+	Confirm string `yaml:"confirm" json:"confirm"`
+	// Reversible is yes, no or partly; Undo says how, when it can be undone.
+	Reversible string `yaml:"reversible" json:"reversible"`
+	Undo       string `yaml:"undo,omitempty" json:"undo,omitempty"`
+}
+
+// ConfirmFlag is the only accepted WriteSpec.Confirm.
+const ConfirmFlag = "--yes"
+
+// Reversibilities a write may have.
+var Reversibilities = []string{"yes", "no", "partly"}
+
 // Mapping ties a concept to an endpoint, its response fields and the CLI
 // command that calls it.
 type Mapping struct {
 	Base       `yaml:",inline"`
-	Concept    string  `yaml:"concept" json:"concept"`
-	Endpoint   string  `yaml:"endpoint" json:"endpoint"`
-	APIVersion string  `yaml:"api_version" json:"api_version"`
-	Scope      string  `yaml:"scope" json:"scope"`
-	Command    string  `yaml:"command" json:"command"`
-	Fixture    string  `yaml:"fixture" json:"fixture"` // relative to testdata/fixtures, or "none"
-	Fields     []Field `yaml:"fields" json:"fields"`
+	Kind       string     `yaml:"kind" json:"kind"` // read or write
+	Write      *WriteSpec `yaml:"write,omitempty" json:"write,omitempty"`
+	Concept    string     `yaml:"concept" json:"concept"`
+	Endpoint   string     `yaml:"endpoint" json:"endpoint"`
+	APIVersion string     `yaml:"api_version" json:"api_version"`
+	Scope      string     `yaml:"scope" json:"scope"`
+	Command    string     `yaml:"command" json:"command"`
+	Fixture    string     `yaml:"fixture" json:"fixture"` // relative to testdata/fixtures, or "none"
+	Fields     []Field    `yaml:"fields" json:"fields"`
 }
 
 // FieldRef points at one field of one mapping.

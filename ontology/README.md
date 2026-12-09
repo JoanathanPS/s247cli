@@ -50,7 +50,40 @@ Code tables, such as status `2` = trouble, are `enums`.
 - **Certification.** New elements are `draft`. A person who checks an element against
   its sources sets `reviewed`, and `certified` once it is relied on, with `by` and `date`.
   Never certify an element with the `inferred` flag without a source that states it.
-- **Read-only.** Mappings describe GET endpoints only.
+- **Reads now, writes later.** Every mapping has a `kind`. All current mappings are reads.
+  Write mappings are planned, but none exist yet. See [Read and write mappings](#read-and-write-mappings).
+
+## Read and write mappings
+
+| | `kind: read` | `kind: write` |
+|---|---|---|
+| Id | `map.<name>` | `write.<name>` |
+| Endpoint | `GET /...` | `POST`, `PUT`, `PATCH` or `DELETE /...` |
+| Scope | ends in `.Read` (e.g. `Site24x7.Reports.Read`) | a separate write scope, never `.Read` (e.g. `Site24x7.Admin.Update`) |
+| `write` block | not allowed | required |
+
+The `write` block says what the command must show and ask before it changes anything:
+
+```yaml
+  - id: write.monitor_suspend
+    kind: write
+    write:
+      effect: Suspends one monitor; it stops polling and alerting.
+      dry_run: Prints the request and the monitor it would suspend; sends nothing.
+      confirm: "--yes"          # the only accepted value
+      reversible: "yes"         # yes, no or partly
+      undo: PUT /monitors/activate/{id}
+    concept: monitor
+    endpoint: PUT /monitors/suspend/{id}
+    scope: Site24x7.Admin.Update
+    ...
+```
+
+`Validate` enforces every rule in the table and the `write` block (`kind_test.go`). Put write
+mappings after the reads in each file, under a `# --- writes ---` comment, so they stand out.
+Adding a write mapping does not make the CLI write. The command still needs its own
+`--dry-run` and `--yes` handling and tests, and the GET-only tests in `internal/cli` must
+change on purpose.
 
 ## Adding a term
 

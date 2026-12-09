@@ -145,10 +145,13 @@ func (o *Ontology) ExportOssie() ([]byte, error) {
 			Description: o.Element(m.Concept).(*Concept).Definition,
 			AIContext:   map[string]any{"instructions": "s247cli command: " + m.Command},
 			Extensions: []ossieVendor{{VendorName: VendorName, Data: map[string]any{
-				"id": m.ID, "concept": m.Concept, "api_version": m.APIVersion, "scope": m.Scope,
+				"id": m.ID, "kind": m.Kind, "concept": m.Concept, "api_version": m.APIVersion, "scope": m.Scope,
 				"command": m.Command, "fixture": m.Fixture, "flags": m.Flags,
 				"lineage": m.Lineage, "certification": certMap(m.Certification),
 			}}},
+		}
+		if m.Write != nil {
+			ds.Extensions[0].Data["write"] = writeMap(m.Write)
 		}
 		for _, f := range m.Fields {
 			of := ossieField{
@@ -276,4 +279,13 @@ func cleanMap(m map[string]any) map[string]any {
 		out[k] = v
 	}
 	return out
+}
+
+// writeMap is a write spec for the export, or nil for a read.
+func writeMap(w *WriteSpec) map[string]any {
+	if w == nil {
+		return nil
+	}
+	return cleanMap(map[string]any{"effect": w.Effect, "dry_run": w.DryRun, "confirm": w.Confirm,
+		"reversible": w.Reversible, "undo": w.Undo})
 }

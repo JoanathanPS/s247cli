@@ -181,6 +181,7 @@ enums:
 
 mappings:
   - id: map.monitors_list
+    kind: read
     concept: monitor
     endpoint: GET /monitors
     api_version: "2.0"
@@ -203,6 +204,7 @@ mappings:
     certification: {status: draft}
 
   - id: map.monitor_get
+    kind: read
     concept: monitor
     endpoint: GET /monitors/{id}
     api_version: "2.1"
@@ -224,6 +226,7 @@ mappings:
     certification: {status: draft}
 
   - id: map.location_template
+    kind: read
     concept: location
     endpoint: GET /location_template
     api_version: "2.0"

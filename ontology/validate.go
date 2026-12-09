@@ -87,9 +87,7 @@ func (o *Ontology) Validate() []error {
 			if !isConcept(e.Concept) {
 				bad("%s: concept %q unknown", where, e.Concept)
 			}
-			if !strings.HasPrefix(e.Endpoint, "GET /") {
-				bad("%s: endpoint %q is not a GET", where, e.Endpoint)
-			}
+			o.checkMappingKind(e, bad)
 			if e.APIVersion == "" || e.Scope == "" || e.Command == "" {
 				bad("%s: needs api_version, scope and command", where)
 			}
@@ -171,4 +169,58 @@ func (o *Ontology) hasSourceKind(ids []string, kind string) bool {
 		}
 	}
 	return false
+}
+
+// writeMethods are the HTTP methods a write mapping may use.
+var writeMethods = []string{"POST", "PUT", "PATCH", "DELETE"}
+
+// checkMappingKind keeps reads and writes apart. A read is a GET with a
+// ".Read" scope and a "map." id. A write uses another method and a scope that
+// is not ".Read", has a "write." id, and states its effect, dry-run output,
+// reversibility and the --yes confirmation.
+func (o *Ontology) checkMappingKind(e *Mapping, bad func(string, ...any)) {
+	where := "mapping " + e.ID
+	method, _, _ := strings.Cut(e.Endpoint, " ")
+	readScope := strings.HasSuffix(e.Scope, ".Read")
+	switch e.Kind {
+	case MappingRead:
+		if method != "GET" || !strings.HasPrefix(e.Endpoint, "GET /") {
+			bad("%s: a read endpoint must be GET /..., got %q", where, e.Endpoint)
+		}
+		if !readScope {
+			bad("%s: a read needs a .Read scope, got %q", where, e.Scope)
+		}
+		if !strings.HasPrefix(e.ID, ReadIDPrefix) {
+			bad("%s: a read id starts with %q", where, ReadIDPrefix)
+		}
+		if e.Write != nil {
+			bad("%s: a read has no write block", where)
+		}
+	case MappingWrite:
+		if !contains(writeMethods, method) || !strings.HasPrefix(e.Endpoint, method+" /") {
+			bad("%s: a write endpoint must be POST, PUT, PATCH or DELETE /..., got %q", where, e.Endpoint)
+		}
+		if readScope {
+			bad("%s: a write needs its own write scope, not %q", where, e.Scope)
+		}
+		if !strings.HasPrefix(e.ID, WriteIDPrefix) {
+			bad("%s: a write id starts with %q", where, WriteIDPrefix)
+		}
+		w := e.Write
+		if w == nil {
+			bad("%s: a write needs a write block (effect, dry_run, confirm, reversible)", where)
+			return
+		}
+		if w.Effect == "" || w.DryRun == "" {
+			bad("%s: write needs effect and dry_run", where)
+		}
+		if w.Confirm != ConfirmFlag {
+			bad("%s: write confirm must be %q, got %q", where, ConfirmFlag, w.Confirm)
+		}
+		if !contains(Reversibilities, w.Reversible) {
+			bad("%s: write reversible must be yes, no or partly, got %q", where, w.Reversible)
+		}
+	default:
+		bad("%s: kind must be read or write, got %q", where, e.Kind)
+	}
 }
