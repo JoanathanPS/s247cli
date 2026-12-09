@@ -149,3 +149,25 @@ func TestParseLogSearch(t *testing.T) {
 		t.Error("other error codes must fail")
 	}
 }
+
+func TestParseAvailabilityMaintenanceAsUp(t *testing.T) {
+	raw := fixture(t, "report_availability_summary.json")
+	sep, err := ParseAvailabilityMode(raw, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	up, err := ParseAvailabilityMode(raw, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// up 128d7h57m, down 7d15h36m, maintenance 1d11h12m.
+	if s := sep.Summary; s.MaintenanceMode != MaintenanceSeparate || s.AvailabilityPct != 93.367 || s.MaintenancePct != 1.067 {
+		t.Errorf("separate: %+v", s)
+	}
+	if s := up.Summary; s.MaintenanceMode != MaintenanceAsUp || s.AvailabilityPct != 94.434 || s.MaintenancePct != 0 || s.DowntimePct != 5.566 {
+		t.Errorf("as up: %+v", s)
+	}
+	if up.Summary.Monitored != sep.Summary.Monitored {
+		t.Errorf("monitored time changed: %q vs %q", up.Summary.Monitored, sep.Summary.Monitored)
+	}
+}

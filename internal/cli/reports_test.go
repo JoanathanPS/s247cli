@@ -118,6 +118,35 @@ func TestReportsOutagesAndAlarms(t *testing.T) {
 	}
 }
 
+func TestReportsAvailabilityMaintenanceAsUp(t *testing.T) {
+	h := reportsHarness(t)
+	h.routes["/availability/monitor/123123124"] = docFixture(t, "report_availability_summary.json")
+	if code := h.run("reports", "availability", "123123124"); code != 0 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	s := h.json()["data"].(map[string]any)["summary"].(map[string]any)
+	if s["maintenance_mode"] != "separate" || s["maintenance_pct"] == 0.0 || lastQuery(t, h).Has("maintenance_required") {
+		t.Errorf("default: %v query %v", s, lastQuery(t, h))
+	}
+	if code := h.run("reports", "availability", "123123124", "--maintenance-as-up"); code != 0 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	s = h.json()["data"].(map[string]any)["summary"].(map[string]any)
+	if s["maintenance_mode"] != "up" || s["maintenance_pct"] != 0.0 || s["availability_pct"] != 94.434 {
+		t.Errorf("as up: %v", s)
+	}
+	if q := lastQuery(t, h); q.Get("maintenance_required") != "true" {
+		t.Errorf("query %v", q)
+	}
+	before := len(h.requests())
+	if code := h.run("reports", "availability", "123123124", "--maintenance-as-up", "--locations"); code != 2 {
+		t.Errorf("with --locations: exit %d", code)
+	}
+	if len(h.requests()) != before {
+		t.Error("a rejected combination reached the API")
+	}
+}
+
 func TestReportsTables(t *testing.T) {
 	h := reportsHarness(t)
 	delete(h.env, "S247_AGENT")

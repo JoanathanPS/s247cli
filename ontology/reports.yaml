@@ -26,6 +26,23 @@ concepts:
     lineage: [api.reports.availability, api.reports.availability_summary, fx.rec.report_availability]
     certification: {status: draft}
 
+  - id: maintenance_mode
+    name: Maintenance mode
+    definition: >-
+      Whether an availability report counts scheduled maintenance as its own
+      share ("separate", the default) or as up time ("up"). s247cli reports
+      availability sends maintenance_required=true with --maintenance-as-up and
+      shows the mode in summary.maintenance_mode.
+    synonyms: [maintenance_required, maintenance-as-up, maintenance as up, maintenance time for uptime calculation]
+    not_to_confuse:
+      - {term: unmanaged_pct, difference: "Maintenance is planned downtime and is part of monitored time in both modes; unmanaged (suspended) time is never part of it."}
+    notes:
+      - "Documented only for the basic availability endpoints, so s247cli refuses --maintenance-as-up with --locations."
+      - "In \"up\" mode s247cli computes availability as (up + maintenance) / monitored time from the durations, so the result is the same whether or not the API already moved maintenance into up time. How the API changes its own fields is not recorded."
+    flags: [not_recorded]
+    lineage: [api.reports.availability.params, help.monitor_summary_report, code.reports]
+    certification: {status: draft}
+
   - id: group_uptime
     name: Group uptime
     definition: >-
@@ -296,7 +313,7 @@ metrics:
     pitfalls:
       - "Reported case: a monitor created 1h32m into a 24h window and down since showed 0.03% available with 22h28m down (UI: 0.029%). That is correct: the 1h32m before it existed is not monitored time. Compare summary.monitored with the window before reading the percentage."
       - "For reports alarms without a monitor ID, durations and counts are summed over all monitors (recorded: 11 days of up time in a 24h window)."
-      - "The API takes maintenance_required=true to count maintenance as up time. s247cli does not send it, so maintenance stays its own share. The web UI has the same choice (\"Maintenance time for uptime calculation\"), so a UI report can differ from s247cli."
+      - "Maintenance is its own share by default (summary.maintenance_mode \"separate\"). With --maintenance-as-up (API maintenance_required=true) it counts as up time and maintenance_mode is \"up\". The web UI has the same choice (\"Maintenance time for uptime calculation\"): before comparing with a UI report, check which mode both used."
     cli:
       - {command: reports availability, field: summary.availability_pct}
       - {command: reports availability, field: locations.availability_pct}
@@ -344,6 +361,8 @@ metrics:
     unit: percent
     grain: monitor x report window
     rounding: same as availability_pct
+    pitfalls:
+      - "0 with --maintenance-as-up (summary.maintenance_mode \"up\"): the maintenance time is then inside availability_pct."
     cli:
       - {command: reports availability, field: summary.maintenance_pct}
     api_fields:

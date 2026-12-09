@@ -50,11 +50,20 @@ type Availability struct {
 	Monitored string `json:"monitored,omitempty" yaml:"monitored,omitempty"`
 	// Note explains percentages when Monitored is shorter than the window.
 	Note string `json:"note,omitempty" yaml:"note,omitempty"`
+	// MaintenanceMode is "separate" (maintenance is its own share) or "up"
+	// (maintenance counts as up time, --maintenance-as-up).
+	MaintenanceMode string `json:"maintenance_mode,omitempty" yaml:"maintenance_mode,omitempty"`
 
 	monitored time.Duration
 }
 
-func availabilityFrom(r record) Availability {
+// Maintenance modes of an availability report.
+const (
+	MaintenanceSeparate = "separate"
+	MaintenanceAsUp     = "up"
+)
+
+func availabilityFrom(r record, asUp bool) Availability {
 	a := Availability{
 		AvailabilityPct: toFloat(r["availability_percentage"]),
 		DowntimePct:     toFloat(r["downtime_percentage"]),
@@ -66,10 +75,13 @@ func availabilityFrom(r record) Availability {
 		MTBF:            strings.TrimSpace(str(r["mtbf"])),
 	}
 	a.UnmanagedPct = round3(a.UnmanagedPct)
-	if total, shares, ok := durationShares(r); ok {
+	if total, shares, ok := durationShares(r, asUp); ok {
 		a.AvailabilityPct, a.DowntimePct, a.MaintenancePct = shares[0], shares[1], shares[2]
 		a.Monitored, a.monitored = FormatDuration(total), total
 	} else {
+		if asUp {
+			a.AvailabilityPct, a.MaintenancePct = min(100, a.AvailabilityPct+a.MaintenancePct), 0
+		}
 		a.AvailabilityPct, a.DowntimePct, a.MaintenancePct = round3(a.AvailabilityPct), round3(a.DowntimePct), round3(a.MaintenancePct)
 	}
 	if _, ok := r["alarm_count"]; ok {
@@ -96,8 +108,16 @@ type AvailabilityReport struct {
 }
 
 // ParseAvailability reads /availability/monitor/{id} or
-// /reports/availability_summary/{id} data.
+// /reports/availability_summary/{id} data, with maintenance as its own share.
 func ParseAvailability(raw json.RawMessage) (AvailabilityReport, error) {
+	return ParseAvailabilityMode(raw, false)
+}
+
+// ParseAvailabilityMode is ParseAvailability; with asUp, maintenance time
+// counts as up time (the request sent maintenance_required=true). The
+// percentages are recomputed from the durations either way, so the result
+// does not depend on whether the API moved maintenance into up time itself.
+func ParseAvailabilityMode(raw json.RawMessage, asUp bool) (AvailabilityReport, error) {
 	var d struct {
 		Info    record   `json:"info"`
 		Summary record   `json:"summary_details"`
@@ -106,11 +126,15 @@ func ParseAvailability(raw json.RawMessage) (AvailabilityReport, error) {
 	if err := json.Unmarshal(raw, &d); err != nil {
 		return AvailabilityReport{}, fmt.Errorf("availability: %w", err)
 	}
-	rep := AvailabilityReport{Report: reportInfo(d.Info), Summary: availabilityFrom(d.Summary)}
+	rep := AvailabilityReport{Report: reportInfo(d.Info), Summary: availabilityFrom(d.Summary, asUp)}
+	rep.Summary.MaintenanceMode = MaintenanceSeparate
+	if asUp {
+		rep.Summary.MaintenanceMode = MaintenanceAsUp
+	}
 	rep.Summary.Note = coverageNote(rep.Report, str(d.Info["generated_time"]), rep.Summary.monitored)
 	for _, l := range d.Details {
 		pct := round3(toFloat(l["availability_percentage"]))
-		if _, shares, ok := durationShares(l); ok {
+		if _, shares, ok := durationShares(l, asUp); ok {
 			pct = shares[0]
 		}
 		rep.Locations = append(rep.Locations, LocationAvailability{
@@ -261,7 +285,7 @@ func ParseOutages(raw json.RawMessage) (OutageReport, error) {
 	}
 	rep := OutageReport{Report: reportInfo(d.Info), Outages: []Outage{}}
 	if d.Summary != nil {
-		a := availabilityFrom(d.Summary)
+		a := availabilityFrom(d.Summary, false)
 		rep.Summary = &a
 	}
 	for _, m := range d.Details {
@@ -464,7 +488,7 @@ var availabilityKeys = [3]string{"availability_duration", "downtime_duration", "
 // durationShares recomputes the three percentages from Site24x7's durations,
 // to 3 decimals (the API rounds to 2; the web UI shows 3). ok is false when a
 // duration is missing or unreadable, or nothing was monitored.
-func durationShares(r record) (total time.Duration, shares [3]float64, ok bool) {
+func durationShares(r record, asUp bool) (total time.Duration, shares [3]float64, ok bool) {
 	var ds [3]time.Duration
 	for i, k := range availabilityKeys {
 		d, ok := ParseDuration(str(r[k]))
@@ -476,6 +500,9 @@ func durationShares(r record) (total time.Duration, shares [3]float64, ok bool) 
 	}
 	if total <= 0 {
 		return 0, shares, false
+	}
+	if asUp { // availabilityKeys: up, down, maintenance
+		ds[0], ds[2] = ds[0]+ds[2], 0
 	}
 	for i, d := range ds {
 		shares[i] = round3(float64(d) / float64(total) * 100)
