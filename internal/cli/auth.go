@@ -33,6 +33,7 @@ Scopes requested (read-only): ` + strings.Join(auth.DefaultScopes, ", ") + `
 Environment:
   S247_CLIENT_ID       OAuth client ID (overrides config and the built-in default)
   S247_CLIENT_SECRET   OAuth client secret, only for confidential clients
+  S247_CLIENT_FILE     JSON client file {"client_id","client_secret"} (see auth login)
   S247_ACCESS_TOKEN    use this access token as-is (no login, no refresh)
   S247_DC              data center, e.g. in, eu, us
   S247_CALLBACK_PORT   loopback port for the browser flow (default 8765)
@@ -46,6 +47,7 @@ func newLoginCmd(a *app) *cobra.Command {
 	var (
 		device, noBrowser bool
 		clientID, scopes  string
+		clientFile        string
 		port              int
 		timeout           time.Duration
 	)
@@ -63,8 +65,14 @@ Device flow: prints a URL and a code on stderr. Agents receive it as one JSON
 line: {"event":"device_code","url":...,"user_code":...}. Relay it to the user;
 login waits until they approve (up to the code's expiry).
 
+Client: --client-id and S247_CLIENT_ID win over a client file. The file is
+--client-file, S247_CLIENT_FILE, or s247cli-client.json in the config folder
+(next to config.toml), shaped {"client_id":"...","client_secret":"..."}. The
+secret is read from the file only when needed and is never stored.
+
 On success prints {"data":{"logged_in":true,...}} to stdout.`,
 		Example: `  s247cli auth login
+  s247cli auth login --client-file ./client.json
   s247cli auth login --dc in
   s247cli auth login --device
   S247_CLIENT_ID=1000.ABC s247cli auth login --port 8765`,
@@ -79,15 +87,6 @@ On success prints {"data":{"logged_in":true,...}} to stdout.`,
 			if err != nil {
 				return output.Usage("%s", err.Error())
 			}
-			cid := clientID
-			if cid == "" {
-				cid = a.settings.ClientID
-			}
-			if cid == "" {
-				return output.Errorf(output.ExitAuth, "no_client_id",
-					"set S247_CLIENT_ID or client_id in "+a.settings.ConfigPath+" (register a client at "+d.ConsoleURL+")",
-					"no OAuth client ID configured")
-			}
 			p := port
 			if p == 0 {
 				p = a.settings.Port
@@ -96,31 +95,27 @@ On success prints {"data":{"logged_in":true,...}} to stdout.`,
 			if scopes != "" {
 				sc = auth.ParseScopes(scopes)
 			}
-			opts := auth.LoginOptions{
-				DC: d, ClientID: cid, ClientSecret: a.settings.ClientSecret, Scopes: sc,
+			t, err := a.provider().Login(cmd.Context(), auth.LoginRequest{
+				DC: d, ClientID: clientID, ClientFile: clientFile, Scopes: sc,
 				Port: p, ForceDevice: device, NoBrowser: noBrowser, Timeout: timeout,
-				HTTP: a.deps.HTTP, OpenBrowser: a.deps.OpenBrowser, Sleep: a.deps.Sleep,
-				AccountsURL: a.deps.AccountsURL,
-				BrowserAvailable: func() (bool, string) {
-					return auth.BrowserAvailable(a.deps.GOOS, a.deps.Env)
-				},
 				Notify: func(e auth.Event) { r.Notice(e, humanEvent(e)) },
-			}
-			t, err := auth.Login(cmd.Context(), opts)
+			})
 			if err != nil {
+				if errors.Is(err, auth.ErrNoClientID) {
+					return output.Errorf(output.ExitAuth, "no_client_id",
+						"set S247_CLIENT_ID, pass --client-file, or put "+auth.ClientFileName+" in "+a.settings.ConfigDir+" (register a client at "+d.ConsoleURL+")",
+						"no OAuth client ID configured")
+				}
 				return loginError(err)
 			}
-			t.ClientID = cid
-			if err := a.deps.Store.Save(a.settings.Profile, t); err != nil {
-				return fmt.Errorf("saving token: %w", err)
-			}
-			return r.Write(statusData(a, t, a.deps.Store.Name()), nil, statusColumns...)
+			return r.Write(statusData(a, t, a.provider().StoreName()), nil, statusColumns...)
 		},
 	}
 	f := cmd.Flags()
 	f.BoolVar(&device, "device", false, "use the device-code flow (no local browser needed)")
 	f.BoolVar(&noBrowser, "no-browser", false, "do not open a browser; same as --device")
-	f.StringVar(&clientID, "client-id", "", "OAuth client ID (env S247_CLIENT_ID)")
+	f.StringVar(&clientID, "client-id", "", "OAuth client ID (env S247_CLIENT_ID); overrides the client file")
+	f.StringVar(&clientFile, "client-file", "", "JSON file with client_id and client_secret (env S247_CLIENT_FILE; default "+auth.ClientFileName+" in the config folder)")
 	f.IntVar(&port, "port", 0, "loopback callback port (default 8765, env S247_CALLBACK_PORT)")
 	f.StringVar(&scopes, "scopes", "", "comma-separated scopes (default: read-only Site24x7 scopes)")
 	f.DurationVar(&timeout, "timeout", 5*time.Minute, "how long to wait for the browser login")
@@ -182,8 +177,7 @@ works. Exit code 3 when not logged in or the token is rejected.`,
   s247cli auth status --verify -o json`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			m := a.manager()
-			t, store, err := m.Current()
+			t, store, err := a.provider().Current()
 			if err != nil {
 				return authError(err)
 			}
@@ -219,15 +213,14 @@ func newRefreshCmd(a *app) *cobra.Command {
 		Example: "  s247cli auth refresh",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			m := a.manager()
-			if m.EnvToken != "" {
+			t, err := a.provider().Refresh(cmd.Context())
+			if errors.Is(err, auth.ErrNotRefreshable) {
 				return output.Errorf(output.ExitUsage, "env_token", "unset S247_ACCESS_TOKEN to use the stored login", "S247_ACCESS_TOKEN is set; it cannot be refreshed")
 			}
-			t, err := m.Token(cmd.Context(), true)
 			if err != nil {
 				return authError(err)
 			}
-			return a.renderer(cmd).Write(statusData(a, t, a.deps.Store.Name()), nil, statusColumns...)
+			return a.renderer(cmd).Write(statusData(a, t, a.provider().StoreName()), nil, statusColumns...)
 		},
 	}
 	return apiDoc(cmd, "", "", `{"data":{"logged_in","profile","dc","api_base","flow","token_store","expires_at","expires_in_sec","expired","has_refresh_token","scopes"}}`)
@@ -244,31 +237,14 @@ local copy is still deleted and "revoked": false is reported.`,
 		Example: "  s247cli auth logout\n  s247cli auth logout --profile work",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			t, err := a.deps.Store.Load(a.settings.Profile)
-			if errors.Is(err, auth.ErrNotLoggedIn) {
+			res, err := a.provider().Logout(cmd.Context(), auth.LogoutRequest{LocalOnly: keepRemote})
+			if err != nil {
+				return fmt.Errorf("logging out: %w", err)
+			}
+			if !res.WasLoggedIn {
 				return a.renderer(cmd).Write(map[string]any{"logged_out": true, "was_logged_in": false, "revoked": false}, nil, "logged_out", "was_logged_in", "revoked")
 			}
-			if err != nil {
-				return err
-			}
-			revoked, revokeErr := false, ""
-			if !keepRemote && t.RefreshToken != "" {
-				accounts := t.AccountsServer
-				if a.deps.AccountsURL != "" {
-					accounts = a.deps.AccountsURL
-				}
-				z := &auth.Zoho{HTTP: a.deps.HTTP, AccountsURL: accounts, ClientID: t.ClientID, ClientSecret: a.settings.ClientSecret}
-				ctx, cancel := context.WithTimeout(cmd.Context(), 15*time.Second)
-				defer cancel()
-				if err := z.Revoke(ctx, t.RefreshToken); err != nil {
-					revokeErr = err.Error()
-				} else {
-					revoked = true
-				}
-			}
-			if err := a.deps.Store.Delete(a.settings.Profile); err != nil {
-				return fmt.Errorf("deleting stored token: %w", err)
-			}
+			revoked, revokeErr := res.Revoked, res.RevokeError
 			out := map[string]any{"logged_out": true, "was_logged_in": true, "revoked": revoked}
 			if revokeErr != "" {
 				out["revoke_error"] = revokeErr

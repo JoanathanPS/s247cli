@@ -34,7 +34,7 @@ port = 9000
 			name: "env overrides file",
 			env: map[string]string{"S247_CONFIG_DIR": dir, "S247_DC": "eu", "S247_CLIENT_ID": "env-client",
 				"S247_CLIENT_SECRET": "s3", "S247_CALLBACK_PORT": "8800", "S247_ACCESS_TOKEN": "tok"},
-			want: Settings{Profile: "work", DC: "eu", ClientID: "env-client", ClientSecret: "s3", Port: 8800, AccessToken: "tok"},
+			want: Settings{Profile: "work", DC: "eu", ClientID: "env-client", ClientIDEnv: true, ClientSecret: "s3", ClientSecretEnv: true, Port: 8800, AccessToken: "tok"},
 		},
 		{
 			name:  "flags override env",

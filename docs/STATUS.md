@@ -37,6 +37,10 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
     `total` when truncated.
   - GoReleaser stamps `version`, `commit` and `date` via ldflags into `internal/cli`.
 
+- Auth provider (T3): `auth.Provider` interface (login, token, refresh, logout, store name); commands use only it,
+  `ZohoProvider` is the Zoho OAuth implementation. `auth login --client-file`, `S247_CLIENT_FILE`, auto-load of
+  `s247cli-client.json` from the config folder. See `docs/auth.md`. The client file JSON layout is assumed.
+
 ## Decisions and why
 - GET only, ever. The `api` escape hatch rejects `://` and `..`, and IDs must be numeric, so input never changes the path.
 - Output: `{"data":...,"meta":{count,truncated}}` on stdout; errors as JSON on stderr.
@@ -44,7 +48,8 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
 - Exit codes: 0 ok, 1 API error, 2 usage, 3 auth or plan has no API, 4 not found, 5 rate limit or 5xx.
 - Lists default to `--limit 100`; `--full` returns raw API records.
 - Login uses a Zoho "Mobile-based" client: loopback redirect `http://127.0.0.1:8765/callback` plus PKCE.
-- The client ID comes only from the `S247_CLIENT_ID` env var. Nothing is committed; never store client secrets.
+- The client ID comes from `--client-id`, `S247_CLIENT_ID`, a client file, or config.toml (in that order).
+  Nothing is committed; client secrets are read from the client file at use time and never stored.
 - Fixtures: `testdata/fixtures/docs` holds docs samples (typos fixed).
   `testdata/fixtures/recorded` holds real responses scrubbed by `internal/scrub`.
   `scrub.Leaks` gates both writing and CI, and a human reviews every file before commit.

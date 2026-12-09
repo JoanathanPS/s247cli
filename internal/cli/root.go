@@ -35,10 +35,12 @@ type Deps struct {
 	Env            func(string) string
 	IsTTY          func() bool
 	Store          auth.Store
-	HTTP           *http.Client
-	Now            func() time.Time
-	OpenBrowser    func(string) error
-	GOOS           string
+	// Provider replaces Zoho OAuth entirely when set (Store is then unused).
+	Provider    auth.Provider
+	HTTP        *http.Client
+	Now         func() time.Time
+	OpenBrowser func(string) error
+	GOOS        string
 	// Overrides used by tests to point at mock servers.
 	AccountsURL string
 	APIURL      string
@@ -160,7 +162,7 @@ func (a *app) init(cmd *cobra.Command) error {
 		return output.Errorf(output.ExitUsage, "config_error", "check the config file", "%s", err.Error())
 	}
 	a.settings = s
-	if a.deps.Store == nil {
+	if a.deps.Store == nil && a.deps.Provider == nil {
 		a.deps.Store = auth.DefaultStore(s.ConfigDir, a.deps.Env)
 	}
 	return nil
@@ -181,16 +183,19 @@ func (a *app) renderer(cmd *cobra.Command) *output.Renderer {
 		Pretty: output.PrettyJSON(a.flags.pretty, a.deps.IsTTY(), agent)}
 }
 
-func (a *app) manager() *auth.Manager {
-	return &auth.Manager{
-		Store:        a.deps.Store,
-		Profile:      a.settings.Profile,
-		ClientSecret: a.settings.ClientSecret,
-		HTTP:         a.deps.HTTP,
-		Now:          a.deps.Now,
-		EnvToken:     a.settings.AccessToken,
-		EnvDC:        a.settings.DC,
-		AccountsURL:  a.deps.AccountsURL,
+// provider returns the auth provider. Commands use only this interface.
+func (a *app) provider() auth.Provider {
+	if a.deps.Provider != nil {
+		return a.deps.Provider
+	}
+	return &auth.ZohoProvider{
+		Store: a.deps.Store, Profile: a.settings.Profile, HTTP: a.deps.HTTP, Now: a.deps.Now,
+		ClientID: a.settings.ClientID, ClientIDFromEnv: a.settings.ClientIDEnv,
+		ClientSecret: a.settings.ClientSecret, SecretFromEnv: a.settings.ClientSecretEnv,
+		ClientFile: a.settings.ClientFile, ConfigDir: a.settings.ConfigDir,
+		EnvToken: a.settings.AccessToken, EnvDC: a.settings.DC,
+		OpenBrowser: a.deps.OpenBrowser, Sleep: a.deps.Sleep, AccountsURL: a.deps.AccountsURL,
+		BrowserAvailable: func() (bool, string) { return auth.BrowserAvailable(a.deps.GOOS, a.deps.Env) },
 	}
 }
 
@@ -211,7 +216,7 @@ func (a *app) apiClient(t *auth.Token) (*api.Client, error) {
 		}
 		base = d.APIURL
 	}
-	m := a.manager()
+	p := a.provider()
 	ua := "s247cli/" + version
 	if a.agent != "" {
 		ua += " agent/" + a.agent
@@ -221,7 +226,7 @@ func (a *app) apiClient(t *auth.Token) (*api.Client, error) {
 		HTTP:      a.deps.HTTP,
 		UserAgent: ua,
 		Token: func(ctx context.Context, force bool) (string, error) {
-			tok, err := m.Token(ctx, force)
+			tok, err := p.Token(ctx, force)
 			if err != nil {
 				return "", authError(err)
 			}

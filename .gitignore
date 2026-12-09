@@ -31,3 +31,7 @@ crawl/
 _raw/
 _state/
 .venv/
+
+# OAuth client files (hold a client secret) - never commit
+s247cli-client*.json
+client_secret*.json

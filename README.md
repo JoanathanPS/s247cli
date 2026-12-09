@@ -28,6 +28,8 @@ s247cli auth login --dc in      # opens the browser
 s247cli auth status             # data center, scopes, expiry (never the token)
 ```
 
+- Client file: `s247cli auth login --client-file client.json`, or leave `s247cli-client.json` in the config
+  directory. Format and rules: [docs/auth.md](docs/auth.md).
 - Data centers: `ae au ca cn eu in jp sa uk us`. Pick yours with `--dc` or `S247_DC`.
 - Requested scopes (read-only): `Site24x7.Account.Read`, `Site24x7.Admin.Read`,
   `Site24x7.Reports.Read`, `Site24x7.Operations.Read`.
@@ -120,6 +122,7 @@ s247cli api /monitors/status/count
 |---|---|
 | `S247_CLIENT_ID` | Zoho OAuth client ID |
 | `S247_CLIENT_SECRET` | Client secret, only for confidential clients (device flow) |
+| `S247_CLIENT_FILE` | JSON client file `{"client_id","client_secret"}` (see docs/auth.md) |
 | `S247_ACCESS_TOKEN` | Use this access token as-is (CI) |
 | `S247_DC` | Data center, same as `--dc` |
 | `S247_PROFILE` | Profile name, same as `--profile` |

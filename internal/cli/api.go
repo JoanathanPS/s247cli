@@ -15,7 +15,7 @@ import (
 
 // client returns an API client for the current login.
 func (a *app) client() (*api.Client, error) {
-	t, _, err := a.manager().Current()
+	t, _, err := a.provider().Current()
 	if err != nil {
 		return nil, authError(err)
 	}

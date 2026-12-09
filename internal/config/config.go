@@ -47,10 +47,14 @@ type Settings struct {
 	DC           string
 	ClientID     string
 	ClientSecret string
-	Port         int
-	AccessToken  string // S247_ACCESS_TOKEN
-	ConfigDir    string
-	ConfigPath   string
+	// ClientIDEnv and ClientSecretEnv say the value came from the environment,
+	// which outranks a client file.
+	ClientIDEnv, ClientSecretEnv bool
+	ClientFile                   string // S247_CLIENT_FILE
+	Port                         int
+	AccessToken                  string // S247_ACCESS_TOKEN
+	ConfigDir                    string
+	ConfigPath                   string
 }
 
 // Env reads an environment variable.
@@ -88,6 +92,9 @@ func Load(env Env, profileFlag, dcFlag string) (Settings, error) {
 	s.DC = first(dcFlag, env("S247_DC"), p.DC)
 	s.ClientID = first(env("S247_CLIENT_ID"), p.ClientID, DefaultClientID)
 	s.ClientSecret = first(env("S247_CLIENT_SECRET"), p.ClientSecret)
+	s.ClientIDEnv = env("S247_CLIENT_ID") != ""
+	s.ClientSecretEnv = env("S247_CLIENT_SECRET") != ""
+	s.ClientFile = env("S247_CLIENT_FILE")
 	s.AccessToken = env("S247_ACCESS_TOKEN")
 	s.Port = p.Port
 	if v := env("S247_CALLBACK_PORT"); v != "" {
