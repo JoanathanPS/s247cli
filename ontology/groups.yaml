@@ -35,7 +35,9 @@ concepts:
       health_threshold_count) is not documented here.
     synonyms: [group health]
     flags: [inferred]
-    lineage: [fx.rec.current_status, api.current_status]
+    notes:
+      - "GET /monitor_group_view/{id} returns the whole tree with each group's and monitor's status in one call (s247cli monitors groups view)."
+    lineage: [fx.rec.current_status, api.current_status, api.business_view]
     certification: {status: draft}
 
   - id: health_threshold_count
@@ -82,6 +84,28 @@ mappings:
       - {path: data.display_name, type: String, cli: name}
       - {path: "data.monitors[]", term: monitor_id, type: String, cli: monitor_ids}
     lineage: [api.monitor_groups, code.models]
+    certification: {status: draft}
+
+  - id: map.group_view
+    kind: read
+    concept: monitor_group
+    endpoint: GET /monitor_group_view/{id}
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: monitors groups view
+    fixture: docs/monitor_group_view.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.group_id, term: monitor_group, type: String, cli: id}
+      - {path: data.group_name, type: String, cli: name}
+      - {path: data.description, type: String, cli: description}
+      - {path: data.group_status, term: monitor_status_code, type: Integer, cli: status}
+      - {path: "data.monitors[].monitor_id", term: monitor_id, type: String, cli: monitors.id}
+      - {path: "data.monitors[].monitor_name", type: String, cli: monitors.name}
+      - {path: "data.monitors[].monitor_type", type: String, cli: monitors.type}
+      - {path: "data.monitors[].status", term: monitor_status_code, type: Integer, cli: monitors.status}
+      - {path: "data.subgroups[]", term: subgroup, type: Object, cli: subgroups}
+    lineage: [api.business_view, fx.docs.monitor_group_view, code.t8]
     certification: {status: draft}
 
 relationships:

@@ -272,6 +272,8 @@ A status value for a whole monitor group, using the monitor status constants. Ho
 
 Also called: group health.
 
+Note: GET /monitor_group_view/{id} returns the whole tree with each group's and monitor's status in one call (s247cli monitors groups view).
+
 Flags: inferred (derived from data or code, not stated by Site24x7).
 
 Certification: draft.
@@ -1829,6 +1831,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /current_status/{id}` | 2.0 | Site24x7.Reports.Read | `status` | Current status |
 | read | `GET /dashboard_views` | 2.0 | Site24x7.Reports.Read | `dashboards list` | Operations dashboard |
 | read | `GET /monitor_groups/{id}` | 2.1 | Site24x7.Admin.Read | `monitors groups get` | Monitor group |
+| read | `GET /monitor_group_view/{id}` | 2.0 | Site24x7.Admin.Read | `monitors groups view` | Monitor group |
 | read | `GET /monitor_groups` | 2.1 | Site24x7.Admin.Read | `monitors groups list` | Monitor group |
 | read | `GET /location_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles location get` | Location profile |
 | read | `GET /location_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles location list` | Location profile |

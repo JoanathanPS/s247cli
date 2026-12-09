@@ -96,3 +96,11 @@ func TestMaintenanceSchedule(t *testing.T) {
 		t.Error("unknown codes should pass through")
 	}
 }
+
+func TestGroupViewFlatten(t *testing.T) {
+	r := rec(t, `{"group_id":"1","group_name":"A","group_status":1,"monitors":[{"monitor_id":"9","monitor_name":"m","monitor_type":"URL","status":0}],"subgroups":[{"group_id":"2","group_name":"B","group_status":2,"monitors":[]}]}`)
+	rows := GroupViewFrom(r).Flatten()
+	if len(rows) != 3 || rows[1].Kind != "monitor" || rows[1].Status != "down" || rows[2].Path != "A / B" || rows[2].Status != "trouble" {
+		t.Errorf("%+v", rows)
+	}
+}

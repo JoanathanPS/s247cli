@@ -261,6 +261,6 @@ For a group's live status use "s247cli status --group <id>".`,
 	get.Flags().BoolVar(&getFull, "full", false, "print the API's record unchanged")
 	apiDoc(list, scopeAdmin, apiV21, `{"data":[{"id","name","description","monitor_count","monitor_ids","subgroups"}],"meta":{"count","truncated"}}; --full: the API records`, "GET /monitor_groups")
 	apiDoc(get, scopeAdmin, apiV21, `{"data":{"id","name","description","monitor_count","monitor_ids"}}; --full: the API record`, "GET /monitor_groups/{id}")
-	cmd.AddCommand(list, get)
+	cmd.AddCommand(list, get, newGroupViewCmd(a))
 	return cmd
 }

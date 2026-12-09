@@ -743,6 +743,143 @@ datasets:
                 - api.monitor_groups
                 - code.models
             scope: Site24x7.Admin.Read
+    - name: group_view
+      source: GET /monitor_group_view/{id}
+      description: A named set of monitors, used to organise them, to scope dashboards and status views, and to compute a group status. A monitor can be in several groups.
+      ai_context:
+        instructions: 's247cli command: monitors groups view'
+      fields:
+        - name: group_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.group_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: monitor_group
+        - name: group_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.group_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: description
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.description
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: description
+        - name: group_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.group_status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: status
+                term: monitor_status_code
+        - name: monitors_monitor_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].monitor_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.id
+                term: monitor_id
+        - name: monitors_monitor_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].monitor_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.name
+        - name: monitors_monitor_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].monitor_type
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.type
+        - name: monitors_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[].status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitors.status
+                term: monitor_status_code
+        - name: subgroups
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.subgroups[]
+          dimension:
+            is_time: false
+          datatype: Object
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: subgroups
+                term: subgroup
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: monitors groups view
+            concept: monitor_group
+            fixture: docs/monitor_group_view.json
+            flags:
+                - not_recorded
+            id: map.group_view
+            kind: read
+            lineage:
+                - api.business_view
+                - fx.docs.monitor_group_view
+                - code.t8
+            scope: Site24x7.Admin.Read
     - name: log_report
       source: GET /reports/log_reports/{id}
       description: One check of a monitor from one location at one time, with its result (up or down), response time, reason and per-type measurements. GET /reports/log_reports/{id} returns polls; only the last 30 days are kept.
@@ -5724,6 +5861,7 @@ nonportable_extensions:
               lineage:
                 - fx.rec.current_status
                 - api.current_status
+                - api.business_view
               name: Group status
               not_to_confuse: []
               synonyms:

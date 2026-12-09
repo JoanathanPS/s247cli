@@ -1001,6 +1001,56 @@ paths:
                 confirm: --yes
                 reversible: "yes"
                 undo: maintenance update with the values from the plan's before
+    /monitor_group_view/{id}:
+        get:
+            operationId: group_view
+            summary: Monitor group (monitors groups view)
+            description: |-
+                A named set of monitors, used to organise them, to scope dashboards and status views, and to compute a group status. A monitor can be in several groups.
+
+                s247cli command: `monitors groups view`. Mapping: map.group_view. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - monitor_group
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: monitors groups view
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.group_view
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /monitor_groups:
         get:
             operationId: groups_list
