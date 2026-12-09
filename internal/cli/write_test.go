@@ -167,6 +167,9 @@ func TestMaintenanceCreateApplyVerifyAndLog(t *testing.T) {
 
 func TestExpectRefusesChangedState(t *testing.T) {
 	h, f := writeHarness(t)
+	// With the response cache on, plans must still read live state.
+	h.env["S247_CACHE"] = "1"
+	h.env["S247_CACHE_DIR"] = t.TempDir()
 	args := []string{"maintenance", "update", wMaint, "--duration", "45"}
 	h.run(args...)
 	ph := planHashOf(t, h)

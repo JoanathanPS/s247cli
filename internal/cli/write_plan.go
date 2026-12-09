@@ -28,6 +28,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/JoanathanPS/s247cli/internal/api"
 	"github.com/JoanathanPS/s247cli/internal/apiwrite"
 	"github.com/JoanathanPS/s247cli/internal/auth"
 	"github.com/JoanathanPS/s247cli/internal/output"
@@ -442,9 +443,20 @@ func secretsIn(m map[string]any) []string {
 
 // --- reads (read login, GET only) ---
 
+// liveClient is the read client with the response cache off: plans and
+// read-backs must see live state, never a cached copy.
+func liveClient(a *app) (*api.Client, error) {
+	c, err := a.client()
+	if err != nil {
+		return nil, err
+	}
+	c.Cache = nil
+	return c, nil
+}
+
 // getRecord GETs one object as a map.
 func getRecord(ctx context.Context, a *app, path, version string) (map[string]any, error) {
-	c, err := a.client()
+	c, err := liveClient(a)
 	if err != nil {
 		return nil, err
 	}
@@ -461,9 +473,13 @@ func getRecord(ctx context.Context, a *app, path, version string) (map[string]an
 
 // getList GETs a list endpoint as maps.
 func getList(ctx context.Context, a *app, path string) ([]map[string]any, error) {
-	raw, err := a.get(ctx, path, nil)
+	c, err := liveClient(a)
 	if err != nil {
 		return nil, err
+	}
+	raw, err := c.Get(ctx, path, nil)
+	if err != nil {
+		return nil, apiError(err)
 	}
 	var l []map[string]any
 	if err := json.Unmarshal(raw, &l); err != nil {
