@@ -25,6 +25,7 @@ Code tables, such as status `2` = trouble, are `enums`.
 | `core.yaml` | Data centers, OAuth, scopes, time windows, output contract, exit codes |
 | `monitors.yaml`, `status.yaml`, `groups.yaml` | Monitors, types, state, current status, groups |
 | `reports.yaml`, `outages.yaml`, `logs.yaml`, `dashboards.yaml` | Reports and their metrics, outages and alarms, poll logs and AppLogs, dashboards |
+| `investigate.yaml`, `ui_only.yaml` | Terms of the investigate report; console features with no API (`ui_only`) |
 | `ossie/site24x7.ossie.yaml` | Generated Apache Ossie export. Do not edit by hand |
 
 ## Rules

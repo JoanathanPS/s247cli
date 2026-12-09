@@ -1,0 +1,120 @@
+domain: ui_only
+description: Console features that have no API. They are listed so that explain can say so, not because s247cli can read them.
+
+concepts:
+  - id: alarm_acknowledge
+    name: Alarm acknowledge and assign
+    definition: >-
+      Acknowledging an alarm or assigning it to a user in the console. The state is not in the alarm APIs.
+    synonyms: [acknowledge, assign alarm, alarm owner]
+    flags: [ui_only]
+    lineage: [ui.alarms, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: alarm_category
+    name: Alarm category
+    definition: >-
+      A user-defined label to group alarms in the console. No API section.
+    synonyms: [alarm categories]
+    flags: [ui_only]
+    lineage: [ui.alarm_categories, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: alert_log
+    name: Alert log
+    definition: >-
+      The console list of notifications Site24x7 sent and whether they were delivered. No API section; s247cli investigate can only infer possible missed alerts.
+    synonyms: [alert logs, notification log]
+    flags: [ui_only]
+    lineage: [ui.alert_logs, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: slo
+    name: Service level objective
+    definition: >-
+      An SLO tracked in the console. Not the same as the SLA settings API.
+    synonyms: [SLOs, service level objectives]
+    flags: [ui_only]
+    lineage: [ui.slos, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: smart_group
+    name: Smart group
+    definition: >-
+      A monitor group filled by rules instead of by hand. No API section.
+    synonyms: [smart groups]
+    flags: [ui_only]
+    lineage: [ui.smart_groups, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: workflow
+    name: IT automation workflow
+    definition: >-
+      A chain of IT automation steps (a circuit) in the console. No API section; single IT automations do have one.
+    synonyms: [workflows, circuits, circuit executions]
+    flags: [ui_only]
+    lineage: [ui.workflows, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: notification_template
+    name: Notification template
+    definition: >-
+      The message layout used for alerts. No API section.
+    synonyms: [notification templates]
+    flags: [ui_only]
+    lineage: [ui.notification_templates, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: custom_role
+    name: Custom role
+    definition: >-
+      A user role with chosen permissions. No API section.
+    synonyms: [user roles, custom roles]
+    flags: [ui_only]
+    lineage: [ui.custom_roles, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: public_report
+    name: Public report
+    definition: >-
+      A report shared by a public link. No API section; s247cli never prints share links.
+    synonyms: [public reports, shared report]
+    flags: [ui_only]
+    lineage: [ui.public_reports, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: capacity_planning
+    name: Capacity planning
+    definition: >-
+      Forecast views of resource use in the console. No API section.
+    synonyms: [capacity, capacity planning]
+    flags: [ui_only]
+    lineage: [ui.capacity_planning, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: rca_reanalyze
+    name: Reanalyze RCA
+    definition: >-
+      Re-running the root cause analysis of an outage. UI only; the API only reads the report.
+    synonyms: [reanalyze, rerun rca]
+    flags: [ui_only]
+    lineage: [ui.rca_reanalyze, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: applog_saved_search
+    name: AppLogs saved search and alert
+    definition: >-
+      Saved searches, log tags and log alerts. Not in /help/api; only in the console and the knowledge base.
+    synonyms: [saved search, log alert, log tags]
+    flags: [ui_only]
+    lineage: [ui.applog_alerts, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: zia_agent
+    name: Zia agent
+    definition: >-
+      Zia agents, tasks and guardrail profiles in the console. No API section.
+    synonyms: [zia, guardrail profiles, zia tasks]
+    flags: [ui_only]
+    lineage: [ui.zia, doc.crawl_gaps]
+    certification: {status: draft}

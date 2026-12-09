@@ -3267,6 +3267,164 @@ nonportable_extensions:
                 - health_threshold_count
             - certification:
                 status: draft
+              definition: 'The output of "s247cli investigate <monitor>": six sections about one monitor, a conclusion, recommendations and the gaps the public API cannot answer. Read-only; it never changes Site24x7.'
+              flags: []
+              id: investigate_report
+              lineage:
+                - doc.investigate_plan
+                - doc.investigate_endpoints
+                - code.investigate
+              name: Investigate report
+              not_to_confuse: []
+              synonyms:
+                - incident report
+                - investigation
+            - certification:
+                status: draft
+              definition: 'One of the six parts of the report, picked with --sections: deps (what this monitor depends on and what depends on it), history (outages and patterns), alerting (who is told and why alerts may not have come), activity (recent changes), maintenance (windows that hide or stop alerts) and automation (IT automations that could react).'
+              flags: []
+              id: investigate_section
+              lineage:
+                - doc.investigate_plan
+                - code.investigate
+              name: Report section
+              not_to_confuse: []
+              synonyms:
+                - section
+                - sections
+                - --sections
+            - certification:
+                status: draft
+              definition: A monitor this one depends on (dependency_resource_ids). While it is down, alerts of this monitor are suppressed. A group can have its own dependency, which covers every monitor in the group.
+              flags: []
+              id: dependency
+              lineage:
+                - doc.investigate_plan
+                - doc.investigate_endpoints
+                - code.investigate
+              name: Dependency
+              not_to_confuse:
+                - term: peer
+                  difference: A dependency is configured in Site24x7; a peer only shares a group with the target.
+              synonyms:
+                - dependency_resource_ids
+                - upstream
+                - parent monitor
+                - dependent monitor
+                - downstream
+            - certification:
+                status: draft
+              definition: Another monitor in a group that the target belongs to. Peers are listed in full as counts by monitor type, not one by one.
+              flags: []
+              id: peer
+              lineage:
+                - doc.investigate_plan
+                - code.investigate
+              name: Peer
+              not_to_confuse:
+                - term: relevant_peer
+                  difference: A relevant peer is a related monitor that explains something about the incident; a peer only shares a group.
+                - term: dependency
+                  difference: A dependency is configured; a peer is only the same group.
+              synonyms:
+                - peers
+                - group peer
+                - same group
+            - certification:
+                status: draft
+              definition: 'A related monitor worth looking at first: an upstream or downstream dependency, or a monitor of the same host or domain (DNS, SSL certificate, domain expiry). Each has a one-line reason why it matters.'
+              flags:
+                - inferred
+              id: relevant_peer
+              lineage:
+                - doc.investigate_plan
+                - code.investigate
+              name: Relevant peer
+              not_to_confuse: []
+              synonyms:
+                - relevant
+                - relevant monitors
+                - same_host
+            - certification:
+                status: draft
+              definition: 'Two different things the report calls gaps. An API gap (the "gaps" list) is a question the public API cannot answer, with what the report does instead and the console path to check by hand. An alerting gap (section alerting, "gaps") is a rule hit: a setting that could stop alerts from reaching anyone, with a severity of high, medium, low or info.'
+              flags: []
+              id: investigate_gap
+              lineage:
+                - doc.investigate_plan
+                - doc.investigate_endpoints
+                - code.investigate
+              name: Gap
+              not_to_confuse:
+                - term: possible_missed_alert
+                  difference: A missed alert is about one outage; an alerting gap is about the setup.
+              synonyms:
+                - gaps
+                - api gap
+                - alerting gap
+                - finding
+            - certification:
+                status: draft
+              definition: An outage for which no notification may have been sent, inferred from the alarms and the notification setup (mute, maintenance, dependency suppression, notification delay). Alert logs would show it, but they have no API.
+              flags:
+                - inferred
+              id: possible_missed_alert
+              lineage:
+                - doc.investigate_plan
+                - doc.investigate_endpoints
+                - code.investigate
+              name: Possible missed alert
+              not_to_confuse: []
+              synonyms:
+                - missed alert
+                - possible_missed_alerts
+            - certification:
+                status: draft
+              definition: 'A suggested change from the report (action, object, why, how). Text only in v1: s247cli investigate does not change Site24x7. Actions are create, modify, delete or reuse, on an object such as a maintenance window or an IT automation.'
+              flags:
+                - inferred
+              id: recommendation
+              lineage:
+                - doc.investigate_plan
+                - code.investigate
+              name: Recommendation
+              not_to_confuse: []
+              synonyms:
+                - recommendations
+                - suggested fix
+            - certification:
+                status: draft
+              definition: 'A cause the report proposes for an incident, with a confidence of likely or possible and the evidence for it. Always inferred: s247cli applies rules to outage reasons, related outages and locations. It is not a Site24x7 root cause analysis.'
+              flags:
+                - inferred
+              id: probable_cause
+              lineage:
+                - doc.investigate_plan
+                - code.investigate
+              name: Probable cause
+              not_to_confuse:
+                - term: rca
+                  difference: An RCA is a report Site24x7 attaches to an outage; a probable cause is s247cli's own guess from the data.
+              synonyms:
+                - probable causes
+                - conclusion
+                - root cause guess
+            - certification:
+                status: draft
+              definition: How a threshold profile compares a polled value with its limit (comparison_operator). The API reference does not list the codes.
+              flags:
+                - inferred
+              id: comparison_operator
+              lineage:
+                - live.investigate
+                - doc.investigate_endpoints
+              name: Threshold comparison operator
+              not_to_confuse: []
+              synonyms:
+                - comparison_operator
+                - operator
+            - certification:
+                status: draft
               definition: One check of a monitor from one location at one time, with its result (up or down), response time, reason and per-type measurements. GET /reports/log_reports/{id} returns polls; only the last 30 days are kept.
               flags: []
               id: poll
@@ -4028,6 +4186,189 @@ nonportable_extensions:
                 - last_polled_time
                 - last check
                 - last poll
+            - certification:
+                status: draft
+              definition: Acknowledging an alarm or assigning it to a user in the console. The state is not in the alarm APIs.
+              flags:
+                - ui_only
+              id: alarm_acknowledge
+              lineage:
+                - ui.alarms
+                - doc.crawl_gaps
+              name: Alarm acknowledge and assign
+              not_to_confuse: []
+              synonyms:
+                - acknowledge
+                - assign alarm
+                - alarm owner
+            - certification:
+                status: draft
+              definition: A user-defined label to group alarms in the console. No API section.
+              flags:
+                - ui_only
+              id: alarm_category
+              lineage:
+                - ui.alarm_categories
+                - doc.crawl_gaps
+              name: Alarm category
+              not_to_confuse: []
+              synonyms:
+                - alarm categories
+            - certification:
+                status: draft
+              definition: The console list of notifications Site24x7 sent and whether they were delivered. No API section; s247cli investigate can only infer possible missed alerts.
+              flags:
+                - ui_only
+              id: alert_log
+              lineage:
+                - ui.alert_logs
+                - doc.crawl_gaps
+              name: Alert log
+              not_to_confuse: []
+              synonyms:
+                - alert logs
+                - notification log
+            - certification:
+                status: draft
+              definition: An SLO tracked in the console. Not the same as the SLA settings API.
+              flags:
+                - ui_only
+              id: slo
+              lineage:
+                - ui.slos
+                - doc.crawl_gaps
+              name: Service level objective
+              not_to_confuse: []
+              synonyms:
+                - SLOs
+                - service level objectives
+            - certification:
+                status: draft
+              definition: A monitor group filled by rules instead of by hand. No API section.
+              flags:
+                - ui_only
+              id: smart_group
+              lineage:
+                - ui.smart_groups
+                - doc.crawl_gaps
+              name: Smart group
+              not_to_confuse: []
+              synonyms:
+                - smart groups
+            - certification:
+                status: draft
+              definition: A chain of IT automation steps (a circuit) in the console. No API section; single IT automations do have one.
+              flags:
+                - ui_only
+              id: workflow
+              lineage:
+                - ui.workflows
+                - doc.crawl_gaps
+              name: IT automation workflow
+              not_to_confuse: []
+              synonyms:
+                - workflows
+                - circuits
+                - circuit executions
+            - certification:
+                status: draft
+              definition: The message layout used for alerts. No API section.
+              flags:
+                - ui_only
+              id: notification_template
+              lineage:
+                - ui.notification_templates
+                - doc.crawl_gaps
+              name: Notification template
+              not_to_confuse: []
+              synonyms:
+                - notification templates
+            - certification:
+                status: draft
+              definition: A user role with chosen permissions. No API section.
+              flags:
+                - ui_only
+              id: custom_role
+              lineage:
+                - ui.custom_roles
+                - doc.crawl_gaps
+              name: Custom role
+              not_to_confuse: []
+              synonyms:
+                - user roles
+                - custom roles
+            - certification:
+                status: draft
+              definition: A report shared by a public link. No API section; s247cli never prints share links.
+              flags:
+                - ui_only
+              id: public_report
+              lineage:
+                - ui.public_reports
+                - doc.crawl_gaps
+              name: Public report
+              not_to_confuse: []
+              synonyms:
+                - public reports
+                - shared report
+            - certification:
+                status: draft
+              definition: Forecast views of resource use in the console. No API section.
+              flags:
+                - ui_only
+              id: capacity_planning
+              lineage:
+                - ui.capacity_planning
+                - doc.crawl_gaps
+              name: Capacity planning
+              not_to_confuse: []
+              synonyms:
+                - capacity
+                - capacity planning
+            - certification:
+                status: draft
+              definition: Re-running the root cause analysis of an outage. UI only; the API only reads the report.
+              flags:
+                - ui_only
+              id: rca_reanalyze
+              lineage:
+                - ui.rca_reanalyze
+                - doc.crawl_gaps
+              name: Reanalyze RCA
+              not_to_confuse: []
+              synonyms:
+                - reanalyze
+                - rerun rca
+            - certification:
+                status: draft
+              definition: Saved searches, log tags and log alerts. Not in /help/api; only in the console and the knowledge base.
+              flags:
+                - ui_only
+              id: applog_saved_search
+              lineage:
+                - ui.applog_alerts
+                - doc.crawl_gaps
+              name: AppLogs saved search and alert
+              not_to_confuse: []
+              synonyms:
+                - saved search
+                - log alert
+                - log tags
+            - certification:
+                status: draft
+              definition: Zia agents, tasks and guardrail profiles in the console. No API section.
+              flags:
+                - ui_only
+              id: zia_agent
+              lineage:
+                - ui.zia
+                - doc.crawl_gaps
+              name: Zia agent
+              not_to_confuse: []
+              synonyms:
+                - zia
+                - guardrail profiles
+                - zia tasks
         enums:
             - certification:
                 status: draft
@@ -4203,6 +4544,80 @@ nonportable_extensions:
                 - code: "2"
                   name: monitors
                   meaning: chosen monitors
+            - certification:
+                status: draft
+              concept: comparison_operator
+              id: comparison_operator_code
+              json_keys:
+                - comparison_operator
+              lineage:
+                - live.investigate
+                - doc.investigate_endpoints
+              name: Threshold comparison operator codes
+              values:
+                - code: "1"
+                  name: greater_than
+                  label: '>'
+                  flags:
+                    - inferred
+                - code: "2"
+                  name: less_than
+                  label: <
+                  flags:
+                    - inferred
+                - code: "3"
+                  name: greater_or_equal
+                  label: '>='
+                  flags:
+                    - inferred
+            - certification:
+                status: draft
+              concept: investigate_section
+              id: investigate_section_code
+              json_keys: []
+              lineage:
+                - doc.investigate_plan
+                - code.investigate
+              name: Report section names
+              values:
+                - code: deps
+                  label: Dependencies
+                - code: history
+                  label: Outage history and patterns
+                - code: alerting
+                  label: Alerting setup and gaps
+                - code: activity
+                  label: Recent changes
+                - code: maintenance
+                  label: Maintenance windows
+                - code: automation
+                  label: IT automation
+            - certification:
+                status: draft
+              concept: investigate_gap
+              id: api_gap_code
+              json_keys:
+                - what
+              lineage:
+                - doc.investigate_endpoints
+                - doc.crawl_gaps
+                - code.investigate
+              name: API gap names
+              values:
+                - code: dependency_tree
+                  label: Dependency tree view (no API)
+                - code: service_map
+                  label: APM service map (no API)
+                - code: layer2_map
+                  label: Layer 2 map (no API)
+                - code: addm
+                  label: ADDM (no API)
+                - code: alert_logs
+                  label: Alert logs (no API)
+                - code: infrastructure_events
+                  label: Infrastructure events (AppLogs only)
+                - code: azure_activity_logs
+                  label: Azure activity logs (AppLogs only)
             - certification:
                 status: draft
               concept: monitor_state
@@ -4790,6 +5205,15 @@ nonportable_extensions:
             - id: doc.status
               kind: repo_doc
               ref: docs/STATUS.md
+            - id: doc.investigate_plan
+              kind: repo_doc
+              ref: docs/investigate-plan.md
+            - id: doc.investigate_endpoints
+              kind: repo_doc
+              ref: testdata/docs/investigate_endpoints.md
+            - id: doc.crawl_gaps
+              kind: repo_doc
+              ref: docs/ontology/CRAWL-GAPS.md
             - id: code.constants
               kind: code
               ref: internal/site24x7/constants.go
@@ -4846,3 +5270,56 @@ nonportable_extensions:
               ref: docs/STATUS.md
               checked: "2026-12-09"
               note: about 1 in 4 calls to site24x7.in timed out after ~21s
+            - id: ui.alarms
+              kind: ui
+              ref: Alarms
+              crawl_file: ui/alarms-main.md
+              note: acknowledge, assign and alarm category state
+            - id: ui.alarm_categories
+              kind: ui
+              ref: Admin > User Management > Alarm Categories
+              crawl_file: ui/admin-user-management-alarms-category.md
+            - id: ui.alert_logs
+              kind: ui
+              ref: Admin > Operations > Alert Logs
+              crawl_file: ui/admin-operations-alert-logs.md
+            - id: ui.slos
+              kind: ui
+              ref: Home > SLOs
+              crawl_file: ui/home-slos-list.md
+            - id: ui.smart_groups
+              kind: ui
+              ref: Admin > Inventory > Smart Groups
+              crawl_file: ui/admin-inventory-smart-groups-list.md
+            - id: ui.workflows
+              kind: ui
+              ref: Admin > IT Automation > Workflows
+              crawl_file: ui/admin-it-automation-circuit-executions.md
+            - id: ui.notification_templates
+              kind: ui
+              ref: Admin > Configuration Profiles > Notification Template
+              crawl_file: ui/admin-configuration-profiles-notification-template.md
+            - id: ui.custom_roles
+              kind: ui
+              ref: Admin > User Management > User Roles
+              crawl_file: ui/admin-user-management-user-roles.md
+            - id: ui.public_reports
+              kind: ui
+              ref: Admin > Share > Public Reports
+              crawl_file: ui/admin-share-public-reports.md
+            - id: ui.capacity_planning
+              kind: ui
+              ref: Home > Capacity
+              crawl_file: ui/home-capacity.md
+            - id: ui.rca_reanalyze
+              kind: ui
+              ref: Home > Monitors > monitor > RCA
+              crawl_file: ui/home-monitors-id-rca.md
+            - id: ui.applog_alerts
+              kind: ui
+              ref: Admin > AppLogs > Alerts and saved searches
+              crawl_file: ui/admin-applog-alerts.md
+            - id: ui.zia
+              kind: ui
+              ref: Admin > Zia > agents, tasks and guardrails
+              crawl_file: ui/admin-zia-guardrail-profiles.md

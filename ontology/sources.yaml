@@ -77,6 +77,9 @@ sources:
   - {id: doc.m3, kind: repo_doc, ref: testdata/docs/m3_endpoints.md}
   - {id: doc.m4, kind: repo_doc, ref: testdata/docs/m4_endpoints.md}
   - {id: doc.status, kind: repo_doc, ref: docs/STATUS.md}
+  - {id: doc.investigate_plan, kind: repo_doc, ref: docs/investigate-plan.md}
+  - {id: doc.investigate_endpoints, kind: repo_doc, ref: testdata/docs/investigate_endpoints.md}
+  - {id: doc.crawl_gaps, kind: repo_doc, ref: docs/ontology/CRAWL-GAPS.md}
 
   # Code
   - {id: code.constants, kind: code, ref: internal/site24x7/constants.go}
@@ -96,3 +99,18 @@ sources:
   - {id: live.investigate, kind: live, ref: testdata/docs/investigate_endpoints.md, section: "Notes and differences", checked: "2026-12-09"}
   - {id: live.availability_monitored, kind: live, ref: testdata/fixtures/recorded/report_availability.json, checked: "2026-12-08", note: "monitor created inside the 24h window: availability_duration 3h8m, unmanaged 0, 100% available"}
   - {id: live.network_timeouts, kind: live, ref: docs/STATUS.md, checked: "2026-12-09", note: "about 1 in 4 calls to site24x7.in timed out after ~21s"}
+
+  # Web UI screens with no API (from the crawl gaps list; not re-checked in the console)
+  - {id: ui.alarms, kind: ui, ref: "Alarms", crawl_file: "ui/alarms-main.md", note: "acknowledge, assign and alarm category state"}
+  - {id: ui.alarm_categories, kind: ui, ref: "Admin > User Management > Alarm Categories", crawl_file: "ui/admin-user-management-alarms-category.md"}
+  - {id: ui.alert_logs, kind: ui, ref: "Admin > Operations > Alert Logs", crawl_file: "ui/admin-operations-alert-logs.md"}
+  - {id: ui.slos, kind: ui, ref: "Home > SLOs", crawl_file: "ui/home-slos-list.md"}
+  - {id: ui.smart_groups, kind: ui, ref: "Admin > Inventory > Smart Groups", crawl_file: "ui/admin-inventory-smart-groups-list.md"}
+  - {id: ui.workflows, kind: ui, ref: "Admin > IT Automation > Workflows", crawl_file: "ui/admin-it-automation-circuit-executions.md"}
+  - {id: ui.notification_templates, kind: ui, ref: "Admin > Configuration Profiles > Notification Template", crawl_file: "ui/admin-configuration-profiles-notification-template.md"}
+  - {id: ui.custom_roles, kind: ui, ref: "Admin > User Management > User Roles", crawl_file: "ui/admin-user-management-user-roles.md"}
+  - {id: ui.public_reports, kind: ui, ref: "Admin > Share > Public Reports", crawl_file: "ui/admin-share-public-reports.md"}
+  - {id: ui.capacity_planning, kind: ui, ref: "Home > Capacity", crawl_file: "ui/home-capacity.md"}
+  - {id: ui.rca_reanalyze, kind: ui, ref: "Home > Monitors > monitor > RCA", crawl_file: "ui/home-monitors-id-rca.md"}
+  - {id: ui.applog_alerts, kind: ui, ref: "Admin > AppLogs > Alerts and saved searches", crawl_file: "ui/admin-applog-alerts.md"}
+  - {id: ui.zia, kind: ui, ref: "Admin > Zia > agents, tasks and guardrails", crawl_file: "ui/admin-zia-guardrail-profiles.md"}

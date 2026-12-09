@@ -1,0 +1,182 @@
+domain: investigate
+description: Terms of the investigate report (s247cli investigate), a read-only incident report on one monitor. Terms for what the report reads, such as outage, threshold_profile or alarm, are in their own domains.
+
+concepts:
+  - id: investigate_report
+    name: Investigate report
+    definition: >-
+      The output of "s247cli investigate <monitor>": six sections about one
+      monitor, a conclusion, recommendations and the gaps the public API cannot
+      answer. Read-only; it never changes Site24x7.
+    synonyms: [incident report, investigation]
+    notes:
+      - "Sections, in order: dependencies, history, alerting, activity, maintenance, automation."
+    lineage: [doc.investigate_plan, doc.investigate_endpoints, code.investigate]
+    certification: {status: draft}
+
+  - id: investigate_section
+    name: Report section
+    definition: >-
+      One of the six parts of the report, picked with --sections: deps (what
+      this monitor depends on and what depends on it), history (outages and
+      patterns), alerting (who is told and why alerts may not have come),
+      activity (recent changes), maintenance (windows that hide or stop alerts)
+      and automation (IT automations that could react).
+    synonyms: [section, sections, --sections]
+    lineage: [doc.investigate_plan, code.investigate]
+    certification: {status: draft}
+
+  - id: dependency
+    name: Dependency
+    definition: >-
+      A monitor this one depends on (dependency_resource_ids). While it is down,
+      alerts of this monitor are suppressed. A group can have its own
+      dependency, which covers every monitor in the group.
+    synonyms: [dependency_resource_ids, upstream, parent monitor, dependent monitor, downstream]
+    not_to_confuse:
+      - {term: peer, difference: "A dependency is configured in Site24x7; a peer only shares a group with the target."}
+    notes:
+      - "Upstream is what the monitor depends on; downstream is the monitors that depend on it, found by inverting dependency_resource_ids over the monitor list."
+      - "Site24x7 has a dependency tree view in the console, but no API for it. The report builds its own from configured dependencies and group membership."
+    lineage: [doc.investigate_plan, doc.investigate_endpoints, code.investigate]
+    certification: {status: draft}
+
+  - id: peer
+    name: Peer
+    definition: >-
+      Another monitor in a group that the target belongs to. Peers are listed
+      in full as counts by monitor type, not one by one.
+    synonyms: [peers, group peer, same group]
+    not_to_confuse:
+      - {term: relevant_peer, difference: "A relevant peer is a related monitor that explains something about the incident; a peer only shares a group."}
+      - {term: dependency, difference: "A dependency is configured; a peer is only the same group."}
+    lineage: [doc.investigate_plan, code.investigate]
+    certification: {status: draft}
+
+  - id: relevant_peer
+    name: Relevant peer
+    definition: >-
+      A related monitor worth looking at first: an upstream or downstream
+      dependency, or a monitor of the same host or domain (DNS, SSL
+      certificate, domain expiry). Each has a one-line reason why it matters.
+    synonyms: [relevant, relevant monitors, same_host]
+    notes:
+      - "Whether a same-host monitor matters is a rule in s247cli (by monitor type), not something Site24x7 states."
+    flags: [inferred]
+    lineage: [doc.investigate_plan, code.investigate]
+    certification: {status: draft}
+
+  - id: investigate_gap
+    name: Gap
+    definition: >-
+      Two different things the report calls gaps. An API gap (the "gaps" list)
+      is a question the public API cannot answer, with what the report does
+      instead and the console path to check by hand. An alerting gap (section
+      alerting, "gaps") is a rule hit: a setting that could stop alerts from
+      reaching anyone, with a severity of high, medium, low or info.
+    synonyms: [gaps, api gap, alerting gap, finding]
+    not_to_confuse:
+      - {term: possible_missed_alert, difference: "A missed alert is about one outage; an alerting gap is about the setup."}
+    notes:
+      - "Alerting gap rules include no_threshold_profile, no_notification_profile, notification_delay, no_escalation, missing_integration, empty_user_group, no_recipients, muted and dependency_suppression."
+    lineage: [doc.investigate_plan, doc.investigate_endpoints, code.investigate]
+    certification: {status: draft}
+
+  - id: possible_missed_alert
+    name: Possible missed alert
+    definition: >-
+      An outage for which no notification may have been sent, inferred from
+      the alarms and the notification setup (mute, maintenance, dependency
+      suppression, notification delay). Alert logs would show it, but they have
+      no API.
+    synonyms: [missed alert, possible_missed_alerts]
+    notes:
+      - "Check Admin > Operations > Alert Logs to confirm."
+    flags: [inferred]
+    lineage: [doc.investigate_plan, doc.investigate_endpoints, code.investigate]
+    certification: {status: draft}
+
+  - id: recommendation
+    name: Recommendation
+    definition: >-
+      A suggested change from the report (action, object, why, how). Text only
+      in v1: s247cli investigate does not change Site24x7. Actions are create,
+      modify, delete or reuse, on an object such as a maintenance window or an
+      IT automation.
+    synonyms: [recommendations, suggested fix]
+    notes:
+      - "The table of recommended automations is a starting table in code and is marked in each recommendation as needing review."
+    flags: [inferred]
+    lineage: [doc.investigate_plan, code.investigate]
+    certification: {status: draft}
+
+  - id: probable_cause
+    name: Probable cause
+    definition: >-
+      A cause the report proposes for an incident, with a confidence of likely
+      or possible and the evidence for it. Always inferred: s247cli applies
+      rules to outage reasons, related outages and locations. It is not a
+      Site24x7 root cause analysis.
+    synonyms: [probable causes, conclusion, root cause guess]
+    not_to_confuse:
+      - {term: rca, difference: "An RCA is a report Site24x7 attaches to an outage; a probable cause is s247cli's own guess from the data."}
+    flags: [inferred]
+    lineage: [doc.investigate_plan, code.investigate]
+    certification: {status: draft}
+
+  - id: comparison_operator
+    name: Threshold comparison operator
+    definition: >-
+      How a threshold profile compares a polled value with its limit
+      (comparison_operator). The API reference does not list the codes.
+    synonyms: [comparison_operator, operator]
+    notes:
+      - "Checked 2026-12-09 against 72 live threshold profiles (read-only): 1 fits only >, 2 only <, 3 with a limit of 1 fits >=. Consistent with every live value, but inferred."
+      - "The report marks findings that rely on the operator as inferred."
+    flags: [inferred]
+    lineage: [live.investigate, doc.investigate_endpoints]
+    certification: {status: draft}
+
+enums:
+  - id: comparison_operator_code
+    name: Threshold comparison operator codes
+    concept: comparison_operator
+    json_keys: [comparison_operator]
+    values:
+      - {code: "1", name: greater_than, label: ">", flags: [inferred]}
+      - {code: "2", name: less_than, label: "<", flags: [inferred]}
+      - {code: "3", name: greater_or_equal, label: ">=", flags: [inferred]}
+    lineage: [live.investigate, doc.investigate_endpoints]
+    flags: [inferred]
+    certification: {status: draft}
+
+  - id: investigate_section_code
+    name: Report section names
+    concept: investigate_section
+    cli_flag: --sections
+    values:
+      - {code: deps, label: Dependencies}
+      - {code: history, label: Outage history and patterns}
+      - {code: alerting, label: Alerting setup and gaps}
+      - {code: activity, label: Recent changes}
+      - {code: maintenance, label: Maintenance windows}
+      - {code: automation, label: IT automation}
+    lineage: [doc.investigate_plan, code.investigate]
+    certification: {status: draft}
+
+  - id: api_gap_code
+    name: API gap names
+    concept: investigate_gap
+    json_keys: [what]
+    notes:
+      - "azure_activity_logs is listed only for Azure monitors."
+    values:
+      - {code: dependency_tree, label: "Dependency tree view (no API)"}
+      - {code: service_map, label: "APM service map (no API)"}
+      - {code: layer2_map, label: "Layer 2 map (no API)"}
+      - {code: addm, label: "ADDM (no API)"}
+      - {code: alert_logs, label: "Alert logs (no API)"}
+      - {code: infrastructure_events, label: "Infrastructure events (AppLogs only)"}
+      - {code: azure_activity_logs, label: "Azure activity logs (AppLogs only)"}
+    lineage: [doc.investigate_endpoints, doc.crawl_gaps, code.investigate]
+    certification: {status: draft}
