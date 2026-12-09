@@ -100,6 +100,16 @@ Flags: undocumented (not in the official Site24x7 docs).
 
 Certification: draft.
 
+### Automation log (`automation_log`)
+
+One run of an IT automation: when it ran, which automation and monitor, why it ran (incident_reason, such as "Execute on Down"), whether it succeeded (action_status 1) or failed (0), and what it returned (action_reason).
+
+Also called: automation run, action log, log_report, it_automation log.
+
+Note: The API reference lists the date query parameter (yyyy-mm-dd) as mandatory; s247cli always sends it (default today). The investigate report calls the endpoint without it.
+
+Certification: draft.
+
 ### Availability report (`availability_report`)
 
 Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
@@ -1080,6 +1090,65 @@ Codes for the concept Gap. JSON keys: what.
 
 Certification: draft.
 
+### IT automation action types (`automation_action_type_code`)
+
+Codes for the concept IT automation. JSON keys: action_type.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | invoke_url |  |
+| 2 | server_script |  |
+| 3 | server_command |  |
+| 4 | windows_service |  |
+| 5 | server_reboot |  |
+| 6 | hyper_v |  |
+| 7 | iis |  |
+| 8 | mark_as_maintenance |  |
+| 9 | ec2_action |  |
+| 10 | rds_action |  |
+| 11 | lambda |  |
+| 12 | sns_publish |  |
+| 13 | elasticache_memcached_node_reboot |  |
+| 14 | elasticache_memcached_cluster_reboot |  |
+| 15 | elasticache_redis_node_reboot |  |
+| 16 | sqs_send_message |  |
+| 17 | kinesis_analytics |  |
+| 19 | elastic_beanstalk |  |
+| 20 | api_gateway_url |  |
+| 21 | redshift_reboot |  |
+| 22 | ses_send_email |  |
+| 23 | kinesis_put_record |  |
+| 24 | step_function |  |
+| 25 | emr_add_step |  |
+| 26 | workspace_action |  |
+| 27 | neptune_reboot |  |
+| 28 | lightsail_instance |  |
+| 29 | amazon_mq_reboot |  |
+| 30 | lightsail_database |  |
+| 32 | dms_task |  |
+| 33 | fsx_action |  |
+| 34 | lambda_edge |  |
+| 35 | sftp_server |  |
+| 39 | ddb_cluster |  |
+| 40 | ddb_instance_reboot |  |
+| 41 | appstream |  |
+| 42 | invoke_api_url |  |
+| 46 | batch_job |  |
+| 48 | rotate_secret |  |
+
+Certification: draft.
+
+### Automation log status (`automation_log_status_code`)
+
+Codes for the concept Automation log. JSON keys: action_status.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | success |  |
+| 0 | failed |  |
+
+Certification: draft.
+
 ### Threshold comparison operator codes (`comparison_operator_code`)
 
 Codes for the concept Threshold comparison operator. JSON keys: comparison_operator.
@@ -1656,6 +1725,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 
 - `alarm_of_monitor`: Alarm to Monitor, many to one. s247cli reports alarms [monitor_id]
 - `applog_of_monitor`: AppLogs entry to Monitor, many to one.
+- `automation_log_of_automation`: Automation log to IT automation, many to one. s247cli automations logs --action <action_id> lists one automation's runs for a day
 - `availability_per_location`: Availability report to Monitoring location, one to many. s247cli reports availability <id> --locations
 - `current_outage`: Current status to Outage, many to one.
 - `dashboard_shows_groups`: Operations dashboard to Monitor group, many to many. s247cli dashboards get <id> (selection_type 1) The docs describe monitor_groups as a string; s247cli accepts a comma-separated string or an array.
@@ -1687,6 +1757,9 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /reports/alarm` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
 | read | `GET /reports/alarm/{id}` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
 | read | `GET /applog/search/{start}/{end}/1-{limit}/{desc\|asc}?query=` | 2.0 | Site24x7.Reports.Read | `logs search` | AppLogs entry |
+| read | `GET /it_automation/{id}` | 2.0 | Site24x7.Operations.Read | `automations get` | IT automation |
+| read | `GET /it_automation` | 2.0 | Site24x7.Operations.Read | `automations list` | IT automation |
+| read | `GET /it_automation/log_report` | 2.0 | Site24x7.Operations.Read | `automations logs` | Automation log |
 | read | `GET /reports/availability_summary/{id}` | 2.0 | Site24x7.Reports.Read | `reports availability` | Availability report |
 | read | `GET /current_status` | 2.0 | Site24x7.Reports.Read | `status` | Current status |
 | read | `GET /current_status/{id}` | 2.0 | Site24x7.Reports.Read | `status` | Current status |

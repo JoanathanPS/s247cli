@@ -195,5 +195,6 @@ func t8Runs() [][]string {
 		{"users", "list"}, {"users", "get", "113770000041267039"},
 		{"users", "groups", "list"}, {"users", "groups", "get", "113770000041195204"},
 		{"maintenance", "list"}, {"maintenance", "get", "113770000041409009"},
+		{"automations", "list"}, {"automations", "get", "25000001020037"}, {"automations", "logs", "--date", "2026-12-01"},
 	}
 }

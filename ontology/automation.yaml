@@ -17,6 +17,79 @@ concepts:
     lineage: [api.it_automation.write, api.monitors.update, doc.writes]
     certification: {status: draft}
 
+  - id: automation_log
+    name: Automation log
+    definition: >-
+      One run of an IT automation: when it ran, which automation and monitor,
+      why it ran (incident_reason, such as "Execute on Down"), whether it
+      succeeded (action_status 1) or failed (0), and what it returned
+      (action_reason).
+    synonyms: [automation run, action log, log_report, it_automation log]
+    notes:
+      - "The API reference lists the date query parameter (yyyy-mm-dd) as mandatory; s247cli always sends it (default today). The investigate report calls the endpoint without it."
+    lineage: [api.it_automation_logs, fx.docs.it_automation_log_report, code.t8]
+    certification: {status: draft}
+
+enums:
+  - id: automation_action_type_code
+    name: IT automation action types
+    concept: it_automation
+    json_keys: [action_type]
+    notes:
+      - "Taken from the action_type row of each section of IT Automation Parameters."
+    values:
+      - {code: "1", name: invoke_url}
+      - {code: "2", name: server_script}
+      - {code: "3", name: server_command}
+      - {code: "4", name: windows_service}
+      - {code: "5", name: server_reboot}
+      - {code: "6", name: hyper_v}
+      - {code: "7", name: iis}
+      - {code: "8", name: mark_as_maintenance}
+      - {code: "9", name: ec2_action}
+      - {code: "10", name: rds_action}
+      - {code: "11", name: lambda}
+      - {code: "12", name: sns_publish}
+      - {code: "13", name: elasticache_memcached_node_reboot}
+      - {code: "14", name: elasticache_memcached_cluster_reboot}
+      - {code: "15", name: elasticache_redis_node_reboot}
+      - {code: "16", name: sqs_send_message}
+      - {code: "17", name: kinesis_analytics}
+      - {code: "19", name: elastic_beanstalk}
+      - {code: "20", name: api_gateway_url}
+      - {code: "21", name: redshift_reboot}
+      - {code: "22", name: ses_send_email}
+      - {code: "23", name: kinesis_put_record}
+      - {code: "24", name: step_function}
+      - {code: "25", name: emr_add_step}
+      - {code: "26", name: workspace_action}
+      - {code: "27", name: neptune_reboot}
+      - {code: "28", name: lightsail_instance}
+      - {code: "29", name: amazon_mq_reboot}
+      - {code: "30", name: lightsail_database}
+      - {code: "32", name: dms_task}
+      - {code: "33", name: fsx_action}
+      - {code: "34", name: lambda_edge}
+      - {code: "35", name: sftp_server}
+      - {code: "39", name: ddb_cluster}
+      - {code: "40", name: ddb_instance_reboot}
+      - {code: "41", name: appstream}
+      - {code: "42", name: invoke_api_url}
+      - {code: "46", name: batch_job}
+      - {code: "48", name: rotate_secret}
+    lineage: [api.constants.action_type, code.t8]
+    certification: {status: draft}
+
+  - id: automation_log_status_code
+    name: Automation log status
+    concept: automation_log
+    json_keys: [action_status]
+    values:
+      - {code: "1", name: success}
+      - {code: "0", name: failed}
+    lineage: [api.it_automation_logs, code.t8]
+    certification: {status: draft}
+
 mappings:
   - id: write.automation_create
     kind: write
@@ -73,4 +146,74 @@ mappings:
     flags: [not_recorded]
     fields: []
     lineage: [api.monitors.update, api.it_automation.write, doc.writes]
+    certification: {status: draft}
+
+  - id: map.automation_list
+    kind: read
+    concept: it_automation
+    endpoint: GET /it_automation
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    command: automations list
+    fixture: docs/it_automation.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].action_id", term: it_automation, type: String, cli: id}
+      - {path: "data[].action_name", type: String, cli: name}
+      - {path: "data[].action_type", term: automation_action_type_code, type: Integer, cli: type}
+      - {path: "data[].action_timeout", type: Integer, cli: timeout_sec}
+      - {path: "data[].monitors[]", term: monitor_id, type: String, cli: monitor_ids}
+      - {path: "data[].password", type: String, meaning: "secret; never printed, redacted in --full"}
+      - {path: "data[].username", type: String, meaning: "secret; never printed, redacted in --full"}
+      - {path: "data[].action_url", type: String, meaning: "may carry tokens; never printed in compact output"}
+    lineage: [api.it_automation_list, fx.docs.it_automation, code.t8]
+    certification: {status: draft}
+
+  - id: map.automation_get
+    kind: read
+    concept: it_automation
+    endpoint: GET /it_automation/{id}
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    command: automations get
+    fixture: docs/it_automation_one.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.action_id, term: it_automation, type: String, cli: id}
+      - {path: data.action_name, type: String, cli: name}
+      - {path: data.action_timeout, type: Integer, cli: timeout_sec}
+    lineage: [api.it_automation_get, fx.docs.it_automation_one, code.t8]
+    certification: {status: draft}
+
+  - id: map.automation_logs
+    kind: read
+    concept: automation_log
+    endpoint: GET /it_automation/log_report
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    command: automations logs
+    fixture: docs/it_automation_log_report.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].executed_time", type: String, cli: time}
+      - {path: "data[].action_id", term: it_automation, type: String, cli: action_id}
+      - {path: "data[].action_name", type: String, cli: action}
+      - {path: "data[].action_type", term: automation_action_type_code, type: Integer, cli: type}
+      - {path: "data[].monitor_name", type: String, cli: monitor}
+      - {path: "data[].action_status", term: automation_log_status_code, type: Integer, cli: status}
+      - {path: "data[].incident_reason", type: String, cli: reason}
+      - {path: "data[].action_reason", type: String, cli: response}
+    lineage: [api.it_automation_logs, fx.docs.it_automation_log_report, code.t8]
+    certification: {status: draft}
+
+relationships:
+  - id: automation_log_of_automation
+    from: automation_log
+    to: it_automation
+    cardinality: many_to_one
+    via:
+      - {mapping: map.automation_logs, path: "data[].action_id"}
+    traverse: "s247cli automations logs --action <action_id> lists one automation's runs for a day"
+    flags: [not_recorded]
+    lineage: [api.it_automation_logs, fx.docs.it_automation_log_report]
     certification: {status: draft}

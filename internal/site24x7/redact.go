@@ -5,7 +5,7 @@ package site24x7
 var secretKeys = map[string]bool{
 	"password": true, "client_secret": true, "access_token": true, "refresh_token": true,
 	"webtoken": true, "service_key": true, "application_key": true, "license_key": true,
-	"rumAppKey": true, "rum_config": true, "mobile_number": true,
+	"rumAppKey": true, "rum_config": true, "mobile_number": true, "username": true,
 }
 
 // Redact returns a deep copy of rec with secret values replaced by

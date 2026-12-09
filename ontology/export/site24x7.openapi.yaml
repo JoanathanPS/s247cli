@@ -29,6 +29,8 @@ tags:
       description: Alarm
     - name: applog
       description: AppLogs entry
+    - name: automation_log
+      description: Automation log
     - name: availability_report
       description: Availability report
     - name: current_status
@@ -267,6 +269,48 @@ paths:
                 - map.dashboards_list
             x-s247cli-certification: draft
     /it_automation:
+        get:
+            operationId: automation_list
+            summary: IT automation (automations list)
+            description: |-
+                An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+
+                s247cli command: `automations list`. Mapping: map.automation_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - it_automation
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Read
+            x-s247cli-kind: read
+            x-s247cli-command: automations list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.automation_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
         post:
             operationId: automation_create
             summary: IT automation (automations create)
@@ -375,6 +419,99 @@ paths:
                 confirm: --yes
                 reversible: "yes"
                 undo: automations update with the values from the plan's before
+    /it_automation/{id}:
+        get:
+            operationId: automation_get
+            summary: IT automation (automations get)
+            description: |-
+                An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+
+                s247cli command: `automations get`. Mapping: map.automation_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - it_automation
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Read
+            x-s247cli-kind: read
+            x-s247cli-command: automations get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.automation_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /it_automation/log_report:
+        get:
+            operationId: automation_logs
+            summary: Automation log (automations logs)
+            description: |-
+                One run of an IT automation: when it ran, which automation and monitor, why it ran (incident_reason, such as "Execute on Down"), whether it succeeded (action_status 1) or failed (0), and what it returned (action_reason).
+
+                s247cli command: `automations logs`. Mapping: map.automation_logs. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - automation_log
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Operations.Read
+            x-s247cli-kind: read
+            x-s247cli-command: automations logs
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.automation_logs
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
     /location_profiles:
         get:
             operationId: location_profiles_list

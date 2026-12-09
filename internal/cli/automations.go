@@ -14,6 +14,7 @@ separate write login (s247cli auth login --write).`,
 		Example: `  s247cli automations create --name "Page on-call" --url https://hooks.example.com/site24x7
   s247cli automations map 25000001020037 --monitor 123412341234123411 --on down`,
 	}
+	cmd.AddCommand(automationsReadCmds(a)...)
 	cmd.AddCommand(automationsWriteCmds(a)...)
 	return cmd
 }

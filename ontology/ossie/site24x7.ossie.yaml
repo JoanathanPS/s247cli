@@ -92,6 +92,304 @@ datasets:
                 effect: Adds the automation to a monitor's action_ids, sending the monitor's full body with only action_ids changed.
                 reversible: "yes"
                 undo: remove the entry from the monitor's automations in the Site24x7 console
+    - name: automation_list
+      source: GET /it_automation
+      description: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+      ai_context:
+        instructions: 's247cli command: automations list'
+      fields:
+        - name: action_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: it_automation
+        - name: action_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: action_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: automation_action_type_code
+        - name: action_timeout
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_timeout
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: timeout_sec
+        - name: monitors
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitors[]
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_ids
+                term: monitor_id
+        - name: password
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].password
+          dimension:
+            is_time: false
+          description: secret; never printed, redacted in --full
+          datatype: String
+        - name: username
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].username
+          dimension:
+            is_time: false
+          description: secret; never printed, redacted in --full
+          datatype: String
+        - name: action_url
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_url
+          dimension:
+            is_time: false
+          description: may carry tokens; never printed in compact output
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: automations list
+            concept: it_automation
+            fixture: docs/it_automation.json
+            flags:
+                - not_recorded
+            id: map.automation_list
+            kind: read
+            lineage:
+                - api.it_automation_list
+                - fx.docs.it_automation
+                - code.t8
+            scope: Site24x7.Operations.Read
+    - name: automation_get
+      source: GET /it_automation/{id}
+      description: An action Site24x7 runs when a mapped monitor changes state, such as calling a URL (Invoke URL, action_type 1), running a server script or restarting a service. A monitor lists its automations in action_ids, each with an alert_type (0 down, 1 up, 2 trouble, -1 any status change, 20 attribute change).
+      ai_context:
+        instructions: 's247cli command: automations get'
+      fields:
+        - name: action_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.action_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: it_automation
+        - name: action_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.action_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: action_timeout
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.action_timeout
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: timeout_sec
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: automations get
+            concept: it_automation
+            fixture: docs/it_automation_one.json
+            flags:
+                - not_recorded
+            id: map.automation_get
+            kind: read
+            lineage:
+                - api.it_automation_get
+                - fx.docs.it_automation_one
+                - code.t8
+            scope: Site24x7.Operations.Read
+    - name: automation_logs
+      source: GET /it_automation/log_report
+      description: 'One run of an IT automation: when it ran, which automation and monitor, why it ran (incident_reason, such as "Execute on Down"), whether it succeeded (action_status 1) or failed (0), and what it returned (action_reason).'
+      ai_context:
+        instructions: 's247cli command: automations logs'
+      fields:
+        - name: executed_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].executed_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: time
+        - name: action_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: action_id
+                term: it_automation
+        - name: action_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: action
+        - name: action_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: automation_action_type_code
+        - name: monitor_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].monitor_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor
+        - name: action_status
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_status
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: status
+                term: automation_log_status_code
+        - name: incident_reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].incident_reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: reason
+        - name: action_reason
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].action_reason
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: response
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: automations logs
+            concept: automation_log
+            fixture: docs/it_automation_log_report.json
+            flags:
+                - not_recorded
+            id: map.automation_logs
+            kind: read
+            lineage:
+                - api.it_automation_logs
+                - fx.docs.it_automation_log_report
+                - code.t8
+            scope: Site24x7.Operations.Read
     - name: dashboards_list
       source: GET /dashboard_views
       description: A saved dashboard view of monitor status, scoped to all monitors, some monitor groups, or some monitors (selection_type). There is no endpoint for its widgets.
@@ -4520,6 +4818,22 @@ nonportable_extensions:
                 - action_ids
             - certification:
                 status: draft
+              definition: 'One run of an IT automation: when it ran, which automation and monitor, why it ran (incident_reason, such as "Execute on Down"), whether it succeeded (action_status 1) or failed (0), and what it returned (action_reason).'
+              flags: []
+              id: automation_log
+              lineage:
+                - api.it_automation_logs
+                - fx.docs.it_automation_log_report
+                - code.t8
+              name: Automation log
+              not_to_confuse: []
+              synonyms:
+                - automation run
+                - action log
+                - log_report
+                - it_automation log
+            - certification:
+                status: draft
               definition: The Site24x7/Zoho region that holds an account. It fixes both the Zoho Accounts (OAuth) host and the Site24x7 API host. A token from one data center does not work against another.
               flags: []
               id: data_center
@@ -6011,6 +6325,110 @@ nonportable_extensions:
         enums:
             - certification:
                 status: draft
+              concept: it_automation
+              id: automation_action_type_code
+              json_keys:
+                - action_type
+              lineage:
+                - api.constants.action_type
+                - code.t8
+              name: IT automation action types
+              values:
+                - code: "1"
+                  name: invoke_url
+                - code: "2"
+                  name: server_script
+                - code: "3"
+                  name: server_command
+                - code: "4"
+                  name: windows_service
+                - code: "5"
+                  name: server_reboot
+                - code: "6"
+                  name: hyper_v
+                - code: "7"
+                  name: iis
+                - code: "8"
+                  name: mark_as_maintenance
+                - code: "9"
+                  name: ec2_action
+                - code: "10"
+                  name: rds_action
+                - code: "11"
+                  name: lambda
+                - code: "12"
+                  name: sns_publish
+                - code: "13"
+                  name: elasticache_memcached_node_reboot
+                - code: "14"
+                  name: elasticache_memcached_cluster_reboot
+                - code: "15"
+                  name: elasticache_redis_node_reboot
+                - code: "16"
+                  name: sqs_send_message
+                - code: "17"
+                  name: kinesis_analytics
+                - code: "19"
+                  name: elastic_beanstalk
+                - code: "20"
+                  name: api_gateway_url
+                - code: "21"
+                  name: redshift_reboot
+                - code: "22"
+                  name: ses_send_email
+                - code: "23"
+                  name: kinesis_put_record
+                - code: "24"
+                  name: step_function
+                - code: "25"
+                  name: emr_add_step
+                - code: "26"
+                  name: workspace_action
+                - code: "27"
+                  name: neptune_reboot
+                - code: "28"
+                  name: lightsail_instance
+                - code: "29"
+                  name: amazon_mq_reboot
+                - code: "30"
+                  name: lightsail_database
+                - code: "32"
+                  name: dms_task
+                - code: "33"
+                  name: fsx_action
+                - code: "34"
+                  name: lambda_edge
+                - code: "35"
+                  name: sftp_server
+                - code: "39"
+                  name: ddb_cluster
+                - code: "40"
+                  name: ddb_instance_reboot
+                - code: "41"
+                  name: appstream
+                - code: "42"
+                  name: invoke_api_url
+                - code: "46"
+                  name: batch_job
+                - code: "48"
+                  name: rotate_secret
+            - certification:
+                status: draft
+              concept: automation_log
+              id: automation_log_status_code
+              json_keys:
+                - action_status
+              lineage:
+                - api.it_automation_logs
+                - code.t8
+              name: Automation log status
+              values:
+                - code: "1"
+                  name: success
+                - code: "0"
+                  name: failed
+            - certification:
+                status: draft
               concept: data_center
               id: data_center_code
               json_keys: []
@@ -6605,6 +7023,16 @@ nonportable_extensions:
                   name: cloudspend
         ontology_version: 0.1.0
         relationships:
+            - cardinality: many_to_one
+              certification:
+                status: draft
+              from: automation_log
+              id: automation_log_of_automation
+              lineage:
+                - api.it_automation_logs
+                - fx.docs.it_automation_log_report
+              to: it_automation
+              traverse: s247cli automations logs --action <action_id> lists one automation's runs for a day
             - cardinality: many_to_many
               certification:
                 status: draft

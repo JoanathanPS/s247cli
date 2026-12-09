@@ -302,6 +302,14 @@ func TestEnumsMatchCode(t *testing.T) {
 			t.Errorf("maintenance status %s: ontology %q, code %q", v.Code, v.Name, got)
 		}
 	}
+	if n := len(enum("automation_action_type_code").Values); n != len(site24x7.ActionTypeCodes()) {
+		t.Errorf("action types: %d in ontology, %d in code", n, len(site24x7.ActionTypeCodes()))
+	}
+	for _, v := range enum("automation_action_type_code").Values {
+		if got := site24x7.ActionTypeName(atoi(v.Code)); got != v.Name {
+			t.Errorf("action type %s: ontology %q, code %q", v.Code, v.Name, got)
+		}
+	}
 	exits := map[string]bool{}
 	for _, v := range enum("exit_code").Values {
 		exits[v.Code] = true
