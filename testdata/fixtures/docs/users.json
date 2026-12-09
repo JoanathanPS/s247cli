@@ -1,0 +1,132 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "image_present": false,
+      "twitter_settings": {},
+      "selection_type": 0,
+      "email_address": "example@abc.com",
+      "is_account_contact": false,
+      "is_contact": false,
+      "alert_settings": {
+        "trouble": [
+          1,
+          2,
+          3
+        ],
+        "up": [
+          1,
+          2,
+          3
+        ],
+        "dont_alert_on_days": [
+          1
+        ],
+        "email_format": 0,
+        "alerting_period": {
+          "end_time": "20:15",
+          "start_time": "04:30"
+        },
+        "down": [
+          1,
+          2,
+          3
+        ],
+        "applogs": [
+          1,
+          2,
+          3
+        ],
+        "anomaly": [
+          1
+        ]
+      },
+      "user_groups": [
+        "113770000014101149"
+      ],
+      "is_invited": false,
+      "notify_medium": [
+        1,
+        2,
+        3
+      ],
+      "is_edit_allowed": true,
+      "display_name": "user name",
+      "user_id": "113770000041267039",
+      "mobile_settings": {
+        "country_code": "1",
+        "sms_provider_id": 1,
+        "mobile_number": "3547658910",
+        "call_provider_id": 0
+      },
+      "user_role": 1,
+      "statusiq_role": 21,
+      "cloudspend_role": 11,
+      "job_title": 3,
+      "zuid": "65478659"
+    },
+    {
+      "image_present": false,
+      "twitter_settings": {},
+      "selection_type": 0,
+      "email_address": "second@example.org",
+      "is_account_contact": false,
+      "is_contact": true,
+      "alert_settings": {
+        "trouble": [
+          1,
+          2,
+          3
+        ],
+        "up": [
+          1,
+          2,
+          3
+        ],
+        "dont_alert_on_days": [
+          1
+        ],
+        "email_format": 0,
+        "alerting_period": {
+          "end_time": "20:15",
+          "start_time": "04:30"
+        },
+        "down": [
+          1,
+          2,
+          3
+        ],
+        "applogs": [
+          1,
+          2,
+          3
+        ],
+        "anomaly": [
+          1
+        ]
+      },
+      "user_groups": [
+        "113770000014101150"
+      ],
+      "is_invited": true,
+      "notify_medium": [
+        1
+      ],
+      "is_edit_allowed": true,
+      "display_name": "second user",
+      "user_id": "113770000041267040",
+      "mobile_settings": {
+        "country_code": "1",
+        "sms_provider_id": 1,
+        "mobile_number": "5550100",
+        "call_provider_id": 0
+      },
+      "user_role": 3,
+      "statusiq_role": 21,
+      "cloudspend_role": 11,
+      "job_title": 3,
+      "zuid": "65478659"
+    }
+  ]
+}

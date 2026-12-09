@@ -1,0 +1,41 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "ajax_page_views": "1706",
+    "uniq_users": "47",
+    "app_info": {
+      "apdex_threshold": "450",
+      "application_name": "rum-sim",
+      "application_key": "REDACTED",
+      "state": "0",
+      "application_id": "1000000005003",
+      "license_key": "REDACTED",
+      "type": "web"
+    },
+    "app_data": {
+      "error_count": "94",
+      "frustrated_users": "0",
+      "total_count": "47",
+      "page_rendering_time": 4487,
+      "first_byte_time": 2014,
+      "document_rendering_time": 47,
+      "frontend_time": 8623,
+      "redirection_time": 3762,
+      "document_processing_time": 1960,
+      "document_download_time": 2176,
+      "tolerated_users": "17",
+      "satisfied_users": "30",
+      "dns_time": 4354,
+      "backend_time": 2356,
+      "network_time": 9317,
+      "total_response_time": 20296,
+      "connection_time": 1201,
+      "min_rt": 100,
+      "max_rt": 5240
+    },
+    "last_archieved_time": "1461217776876",
+    "page_views": "1062336",
+    "page_views_limit": "20000000"
+  }
+}

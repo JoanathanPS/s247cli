@@ -118,3 +118,104 @@ sources:
   - {id: ui.rca_reanalyze, kind: ui, ref: "Home > Monitors > monitor > RCA", crawl_file: "ui/home-monitors-id-rca.md"}
   - {id: ui.applog_alerts, kind: ui, ref: "Admin > AppLogs > Alerts and saved searches", crawl_file: "ui/admin-applog-alerts.md"}
   - {id: ui.zia, kind: ui, ref: "Admin > Zia > agents, tasks and guardrails", crawl_file: "ui/admin-zia-guardrail-profiles.md"}
+
+  # T8: API reference sections for the read command groups (checked against the crawl, not yet live)
+  - {id: api.tags_list, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-of-all-tags", section: "List of all Tags", crawl_file: "api/50-tags/005-list-of-all-tags.md", checked: "2026-12-10"}
+  - {id: api.tags_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-tag", section: "Retrieve Tag", crawl_file: "api/50-tags/002-retrieve-tag.md", checked: "2026-12-10"}
+  - {id: api.tags_monitors, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-monitor-ids-associated-with-the-tag", section: "Retrieve Monitor IDs Associated with the Tag", crawl_file: "api/50-tags/006-retrieve-monitor-ids-associated-with-the-tag.md", checked: "2026-12-10"}
+  - {id: api.threshold_profiles, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-threshold-profiles", section: "List Threshold Profiles", crawl_file: "api/36-threshold-profiles/006-list-threshold-profiles.md", checked: "2026-12-10"}
+  - {id: api.threshold_profile_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-threshold-profile", section: "Retrieve Threshold Profile", crawl_file: "api/36-threshold-profiles/003-retrieve-threshold-profile.md", checked: "2026-12-10"}
+  - {id: api.notification_profiles, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-notification-profiles", section: "List Notification Profiles", crawl_file: "api/38-enhanced-notification-profiles/005-list-notification-profiles.md", checked: "2026-12-10"}
+  - {id: api.notification_profile_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-notification-profile", section: "Retrieve Notification Profile", crawl_file: "api/38-enhanced-notification-profiles/002-retrieve-notification-profile.md", checked: "2026-12-10"}
+  - {id: api.location_profiles, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-of-all-location-profiles", section: "List of all Location Profiles", crawl_file: "api/34-location-profiles/005-list-of-all-location-profiles.md", checked: "2026-12-10"}
+  - {id: api.location_profile_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-location-profile", section: "Retrieve Location Profile", crawl_file: "api/34-location-profiles/002-retrieve-location-profile.md", checked: "2026-12-10"}
+  - {id: api.users_list, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-of-all-users", section: "List of all Users", crawl_file: "api/30-users/005-list-of-all-users.md", checked: "2026-12-10"}
+  - {id: api.users_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-user", section: "Retrieve User", crawl_file: "api/30-users/002-retrieve-user.md", checked: "2026-12-10"}
+  - {id: api.user_groups_list, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-of-all-user-groups", section: "List of all User Groups", crawl_file: "api/31-user-groups/005-list-of-all-user-groups.md", checked: "2026-12-10"}
+  - {id: api.user_groups_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-user-group", section: "Retrieve User Group", crawl_file: "api/31-user-groups/002-retrieve-user-group.md", checked: "2026-12-10"}
+  - {id: api.maintenance_list, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-maintenance", section: "List Maintenance", crawl_file: "api/53-schedule-maintenances/005-list-maintenance.md", checked: "2026-12-10"}
+  - {id: api.maintenance_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-maintenance", section: "Retrieve Maintenance", crawl_file: "api/53-schedule-maintenances/002-retrieve-maintenance.md", checked: "2026-12-10"}
+  - {id: api.it_automation_list, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-automations", section: "List Automations", crawl_file: "api/47-it-automation/005-list-automations.md", checked: "2026-12-10"}
+  - {id: api.it_automation_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrive-automation", section: "Retrive Automation", crawl_file: "api/47-it-automation/002-retrive-automation.md", checked: "2026-12-10"}
+  - {id: api.it_automation_logs, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-action", section: "Retrieve Action", crawl_file: "api/48-it-automation-logs/001-retrieve-action.md", checked: "2026-12-10"}
+  - {id: api.audit_logs, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-action", section: "Retrieve Action", crawl_file: "api/45-audit-logs/001-retrieve-action.md", checked: "2026-12-10"}
+  - {id: api.on_call_list, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-of-all-on-call-schedules", section: "List of all On-Call Schedules", crawl_file: "api/33-on-call-schedules/005-list-of-all-on-call-schedules.md", checked: "2026-12-10"}
+  - {id: api.on_call_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-on-call-schedule", section: "Retrieve On-Call Schedule", crawl_file: "api/33-on-call-schedules/002-retrieve-on-call-schedule.md", checked: "2026-12-10"}
+  - {id: api.status_pages_list, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-of-status-pages", section: "List of Status Pages", crawl_file: "api/58-status-pages/005-list-of-status-pages.md", checked: "2026-12-10"}
+  - {id: api.status_pages_get, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-a-status-page", section: "Retrieve a Status Page", crawl_file: "api/58-status-pages/002-retrieve-a-status-page.md", checked: "2026-12-10"}
+  - {id: api.status_pages_announcements, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-announcements-using-auth-token", section: "Retrieve Announcements Using Auth-token", crawl_file: "api/58-status-pages/007-retrieve-announcements-using-auth-token.md", checked: "2026-12-10"}
+  - {id: api.business_view, kind: api_doc, ref: "https://www.site24x7.com/help/api/#retrieve-business-view", section: "Retrieve Business View", crawl_file: "api/29-business-view/001-retrieve-business-view.md", checked: "2026-12-10"}
+  - {id: api.sla_availability, kind: api_doc, ref: "https://www.site24x7.com/help/api/#availability-sla", section: "Availability SLA", crawl_file: "api/23-sla-reports/001-availability-sla.md", checked: "2026-12-10"}
+  - {id: api.sla_response, kind: api_doc, ref: "https://www.site24x7.com/help/api/#response-sla", section: "Response SLA", crawl_file: "api/23-sla-reports/002-response-sla.md", checked: "2026-12-10"}
+  - {id: api.sla_composite, kind: api_doc, ref: "https://www.site24x7.com/help/api/#composite-sla", section: "Composite SLA", crawl_file: "api/23-sla-reports/003-composite-sla.md", checked: "2026-12-10"}
+  - {id: api.sla_executive_summary, kind: api_doc, ref: "https://www.site24x7.com/help/api/#executive-summary-sla", section: "Executive Summary SLA", crawl_file: "api/23-sla-reports/004-executive-summary-sla.md", checked: "2026-12-10"}
+  - {id: api.anomaly_dashboard, kind: api_doc, ref: "https://www.site24x7.com/help/api/#anomaly-dashboard", section: "Anomaly Dashboard", crawl_file: "api/62-anomaly/001-anomaly-dashboard.md", checked: "2026-12-10"}
+  - {id: api.anomaly_monitor, kind: api_doc, ref: "https://www.site24x7.com/help/api/#anomaly-report-by-monitor", section: "Anomaly Report by Monitor", crawl_file: "api/62-anomaly/003-anomaly-report-by-monitor.md", checked: "2026-12-10"}
+  - {id: api.anomaly_group, kind: api_doc, ref: "https://www.site24x7.com/help/api/#anomaly-report-by-monitor-group", section: "Anomaly Report by Monitor Group", crawl_file: "api/62-anomaly/004-anomaly-report-by-monitor-group.md", checked: "2026-12-10"}
+  - {id: api.apm_apps, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-all-apm-applications", section: "List all APM Applications", crawl_file: "api/63-apm-insight-applications/001-list-all-apm-applications.md", checked: "2026-12-10"}
+  - {id: api.apm_app, kind: api_doc, ref: "https://www.site24x7.com/help/api/#single-application-details", section: "Single Application details", crawl_file: "api/63-apm-insight-applications/002-single-application-details.md", checked: "2026-12-10"}
+  - {id: api.apm_instances, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-all-apm-instances", section: "List all APM instances", crawl_file: "api/64-apm-insight-instances/001-list-all-apm-instances.md", checked: "2026-12-10"}
+  - {id: api.rum_apps, kind: api_doc, ref: "https://www.site24x7.com/help/api/#list-all-rum-applications", section: "List all RUM applications", crawl_file: "api/70-rum-applications/001-list-all-rum-applications.md", checked: "2026-12-10"}
+  - {id: api.rum_app, kind: api_doc, ref: "https://www.site24x7.com/help/api/#single-rum-application-details", section: "Single RUM application details", crawl_file: "api/70-rum-applications/002-single-rum-application-details.md", checked: "2026-12-10"}
+  - {id: api.msp_customers, kind: api_doc, ref: "https://www.site24x7.com/help/api/#msp-api", section: "MSP API", crawl_file: "api/02-getting-started/006-msp-api.md", checked: "2026-12-10"}
+  - {id: api.msp_monitors, kind: api_doc, ref: "https://www.site24x7.com/help/api/#global-monitor-status", section: "Global Monitor Status", crawl_file: "api/08-msp/001-global-monitor-status.md", checked: "2026-12-10"}
+  - {id: api.msp_status, kind: api_doc, ref: "https://www.site24x7.com/help/api/#customer-wise-monitor-status", section: "Customer Wise Monitor Status", crawl_file: "api/08-msp/002-customer-wise-monitor-status.md", checked: "2026-12-10"}
+  - {id: api.msp_counts, kind: api_doc, ref: "https://www.site24x7.com/help/api/#customer-wise-monitor-count-based-on-status", section: "Customer Wise Monitor Count Based on Status", crawl_file: "api/08-msp/003-customer-wise-monitor-count-based-on-status.md", checked: "2026-12-10"}
+  - {id: api.constants.threshold_condition, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Threshold Condition Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.threshold_severity, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Threshold Severity Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.user_access, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Site24x7 User Access Constants; Product Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.alerting, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Alerting Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.maintenance, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Schedule Maintenance Constants; Schedule Maintenance Status Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.sla, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "SLA Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.anomaly, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Anomaly Threshold Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.time_window, kind: api_doc, ref: "https://www.site24x7.com/help/api/#constants", section: "Time Window Constants", crawl_file: "api/02-getting-started/013-constants.md", checked: "2026-12-10"}
+  - {id: api.constants.action_type, kind: api_doc, ref: "https://www.site24x7.com/help/api/#it-automation-parameters", section: "IT Automation Parameters: action_type per action", crawl_file: "api/46-it-automation-parameters", checked: "2026-12-10"}
+
+  # T8 docs fixtures
+  - {id: fx.docs.tags, kind: docs_fixture, ref: testdata/fixtures/docs/tags.json}
+  - {id: fx.docs.tag, kind: docs_fixture, ref: testdata/fixtures/docs/tag.json}
+  - {id: fx.docs.tag_monitors, kind: docs_fixture, ref: testdata/fixtures/docs/tag_monitors.json}
+  - {id: fx.docs.threshold_profiles, kind: docs_fixture, ref: testdata/fixtures/docs/threshold_profiles.json}
+  - {id: fx.docs.threshold_profile, kind: docs_fixture, ref: testdata/fixtures/docs/threshold_profile.json}
+  - {id: fx.docs.notification_profiles, kind: docs_fixture, ref: testdata/fixtures/docs/notification_profiles.json}
+  - {id: fx.docs.notification_profile, kind: docs_fixture, ref: testdata/fixtures/docs/notification_profile.json}
+  - {id: fx.docs.location_profiles, kind: docs_fixture, ref: testdata/fixtures/docs/location_profiles.json}
+  - {id: fx.docs.location_profile, kind: docs_fixture, ref: testdata/fixtures/docs/location_profile.json}
+  - {id: fx.docs.location_template, kind: docs_fixture, ref: testdata/fixtures/docs/location_template.json}
+  - {id: fx.docs.users, kind: docs_fixture, ref: testdata/fixtures/docs/users.json}
+  - {id: fx.docs.user, kind: docs_fixture, ref: testdata/fixtures/docs/user.json}
+  - {id: fx.docs.user_groups, kind: docs_fixture, ref: testdata/fixtures/docs/user_groups.json}
+  - {id: fx.docs.user_group, kind: docs_fixture, ref: testdata/fixtures/docs/user_group.json}
+  - {id: fx.docs.maintenance, kind: docs_fixture, ref: testdata/fixtures/docs/maintenance.json}
+  - {id: fx.docs.maintenance_one, kind: docs_fixture, ref: testdata/fixtures/docs/maintenance_one.json}
+  - {id: fx.docs.it_automation, kind: docs_fixture, ref: testdata/fixtures/docs/it_automation.json}
+  - {id: fx.docs.it_automation_one, kind: docs_fixture, ref: testdata/fixtures/docs/it_automation_one.json}
+  - {id: fx.docs.it_automation_log_report, kind: docs_fixture, ref: testdata/fixtures/docs/it_automation_log_report.json}
+  - {id: fx.docs.audit_logs, kind: docs_fixture, ref: testdata/fixtures/docs/audit_logs.json}
+  - {id: fx.docs.on_call_schedules, kind: docs_fixture, ref: testdata/fixtures/docs/on_call_schedules.json}
+  - {id: fx.docs.on_call_schedule, kind: docs_fixture, ref: testdata/fixtures/docs/on_call_schedule.json}
+  - {id: fx.docs.status_dashboards, kind: docs_fixture, ref: testdata/fixtures/docs/status_dashboards.json}
+  - {id: fx.docs.status_dashboard, kind: docs_fixture, ref: testdata/fixtures/docs/status_dashboard.json}
+  - {id: fx.docs.announcements, kind: docs_fixture, ref: testdata/fixtures/docs/announcements.json}
+  - {id: fx.docs.monitor_group_view, kind: docs_fixture, ref: testdata/fixtures/docs/monitor_group_view.json}
+  - {id: fx.docs.sla_availability, kind: docs_fixture, ref: testdata/fixtures/docs/sla_availability.json}
+  - {id: fx.docs.sla_response, kind: docs_fixture, ref: testdata/fixtures/docs/sla_response.json}
+  - {id: fx.docs.sla_composite, kind: docs_fixture, ref: testdata/fixtures/docs/sla_composite.json}
+  - {id: fx.docs.sla_executive_summary, kind: docs_fixture, ref: testdata/fixtures/docs/sla_executive_summary.json}
+  - {id: fx.docs.anomaly_dashboard, kind: docs_fixture, ref: testdata/fixtures/docs/anomaly_dashboard.json}
+  - {id: fx.docs.anomaly_monitor, kind: docs_fixture, ref: testdata/fixtures/docs/anomaly_monitor.json}
+  - {id: fx.docs.anomaly_group, kind: docs_fixture, ref: testdata/fixtures/docs/anomaly_group.json}
+  - {id: fx.docs.apm_apps, kind: docs_fixture, ref: testdata/fixtures/docs/apm_apps.json}
+  - {id: fx.docs.apm_app, kind: docs_fixture, ref: testdata/fixtures/docs/apm_app.json}
+  - {id: fx.docs.apm_instances, kind: docs_fixture, ref: testdata/fixtures/docs/apm_instances.json}
+  - {id: fx.docs.rum_apps, kind: docs_fixture, ref: testdata/fixtures/docs/rum_apps.json}
+  - {id: fx.docs.rum_app, kind: docs_fixture, ref: testdata/fixtures/docs/rum_app.json}
+  - {id: fx.docs.msp_customers, kind: docs_fixture, ref: testdata/fixtures/docs/msp_customers.json}
+  - {id: fx.docs.msp_monitors_status, kind: docs_fixture, ref: testdata/fixtures/docs/msp_monitors_status.json}
+  - {id: fx.docs.msp_customers_status, kind: docs_fixture, ref: testdata/fixtures/docs/msp_customers_status.json}
+  - {id: fx.docs.msp_customers_count, kind: docs_fixture, ref: testdata/fixtures/docs/msp_customers_count.json}
+
+  # T8 repo notes
+  - {id: doc.t8, kind: repo_doc, ref: testdata/docs/t8_endpoints.md}
+  - {id: doc.coverage, kind: repo_doc, ref: docs/coverage.md}
+  - {id: code.t8, kind: code, ref: internal/site24x7/t8_enums.go}

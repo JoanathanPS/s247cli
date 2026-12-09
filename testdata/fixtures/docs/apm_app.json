@@ -1,0 +1,83 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "response_time_data": {
+      "response_time": 4543.7,
+      "min_response_time": 0,
+      "max_response_time": 509503,
+      "total_response_time": 0,
+      "request_count": 68678,
+      "error_count": 0,
+      "throughput": 1144.63,
+      "cpu_time": 0
+    },
+    "exception_info": {
+      "warning_count": 0,
+      "fatal_count": 0
+    },
+    "application_info": {
+      "instance_ids": [
+        "101071000000034035",
+        "101071000000034025"
+      ],
+      "host_count": 2,
+      "application_name": "Site24x7",
+      "hosts": {
+        "192.168.xxx.xxx": [
+          "101071000000034025"
+        ]
+      },
+      "application_id": "101071000000034001",
+      "rum_info": {
+        "rumAppId": "15698000010568013",
+        "rumAppKey": "REDACTED",
+        "rumAppName": "BookingApp"
+      },
+      "instances": {
+        "101071000000034035": {
+          "port": 8080,
+          "host": "192.168.xxx.xxx",
+          "instance_name": "192.168.xxx.xxx:8080",
+          "application_name": "Site24x7",
+          "application_id": "101071000000034001",
+          "instance_id": "101071000000034035",
+          "ins_type": "JAVA",
+          "agent_version": 1.7
+        },
+        "101071000000034025": {
+          "port": 8080,
+          "host": "192.168.xxx.xxx",
+          "instance_name": "192.168.xxx.xxx:8080",
+          "application_name": "Site24x7",
+          "application_id": "101071000000034001",
+          "instance_id": "101071000000034025",
+          "ins_type": "JAVA",
+          "agent_version": 1.7
+        }
+      },
+      "instance_count": 2
+    },
+    "availability_health_info": {
+      "availability": "AVAILABLE",
+      "availability_url": "/home/reportsinfo.do?execute=getDetailsPageReport&period=3&reporttype=LocationDownReport&urlid=101071000000034001",
+      "has_health_attribute": false,
+      "health": "",
+      "health_url": "",
+      "managed_state": true,
+      "under_maintenance": false,
+      "last_communication_time": 0
+    },
+    "apdex_data": {
+      "apdex": 0.883,
+      "satisfied": 84.7,
+      "tolerating": 7.4,
+      "frustrated": 8,
+      "satisfied_count": 58170,
+      "tolerating_count": 5082,
+      "frustrated_count": 5494
+    },
+    "cpu_time": 0,
+    "show_instance_port_number": true
+  }
+}

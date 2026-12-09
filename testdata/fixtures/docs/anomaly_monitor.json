@@ -1,0 +1,66 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "anomaly_chart_data": [
+      [
+        "2018-12-18T00:00:00-1100",
+        3
+      ]
+    ],
+    "anomaly_table_data": [
+      {
+        "anomaly_data": {
+          "occurred_time": "1545201434604",
+          "severity": "Info",
+          "monitor_type": "DNS",
+          "time": "18 December, 2018 07:37:14 PM",
+          "monitor_id": "113770000055242275",
+          "comment": [
+            {
+              "location_id": 39,
+              "location_name": "Brussels",
+              "location_comments": [
+                {
+                  "attribute_name": "RESPONSETIME",
+                  "formatted_attribute": "Response Time",
+                  "anomaly_comment": "The <b>Response Time</b> has surged to <b>10.5 ms</b> in Brussels. This has                                                         resulted in a <b>1.4</b> times increase in Response Time from the baseline                                                      average 95th percentile value. The baseline value <b>7.75 ms</b> is also                                                        calculated for the same period between 7:00 PM to 8:00 PM over the past four                                                        weeks from Brussels.",
+                  "present_value": 10,
+                  "base_value": 7,
+                  "attribute_unit": "ms"
+                }
+              ]
+            }
+          ]
+        },
+        "display_name": "sample anomaly"
+      },
+      {
+        "anomaly_data": {
+          "occurred_time": "1545187481270",
+          "severity": "Likely",
+          "monitor_type": "DNS",
+          "time": "18 December, 2018 03:44:41 PM",
+          "monitor_id": "113770000055242275",
+          "comment": [
+            {
+              "location_id": 16,
+              "location_name": "Rio de Janeiro",
+              "location_comments": [
+                {
+                  "attribute_name": "RESPONSETIME",
+                  "formatted_attribute": "Response Time",
+                  "anomaly_comment": "The <b>Response Time</b> has surged to <b>1,273 ms</b> in Rio de Janeiro. This                                                      has resulted in a <b>6.3</b> times increase in Response Time from the baseline                                                      average 95th percentile value. The baseline value <b>202.03 ms</b> is also                                                      calculated for the same period between 3:00 PM to 4:00 PM over the past four                                                        weeks from Rio de Janeiro.",
+                  "present_value": 1273,
+                  "base_value": 202,
+                  "attribute_unit": "ms"
+                }
+              ]
+            }
+          ]
+        },
+        "display_name": "sample anomaly"
+      }
+    ]
+  }
+}

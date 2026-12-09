@@ -1,0 +1,14 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "id": "113770000041271035",
+    "name": "Database",
+    "value": "MySQL",
+    "color": "#AAB3D4",
+    "monitors": [
+      "113770000041271075",
+      "113770000041271078"
+    ]
+  }
+}

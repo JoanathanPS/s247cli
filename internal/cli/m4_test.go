@@ -20,6 +20,7 @@ func dashboardsHarness(t *testing.T) *harness {
 	h.routes["/dashboard_views"] = docFixture(t, "dashboard_views.json")
 	h.routes["/dashboard_views/113770000041403073"] = docFixture(t, "dashboard_view.json")
 	h.routes["/dashboard_views/999"] = `HTTP 404 {"code":1150,"message":"Dashboard not found"}`
+	addT8Routes(t, h)
 	return h
 }
 
@@ -157,7 +158,7 @@ func TestSchemaCoversEveryCommand(t *testing.T) {
 			}
 		}
 	}
-	for _, want := range []string{"dashboards list", "dashboards get", "schema", "status", "reports availability", "logs search"} {
+	for _, want := range []string{"dashboards list", "dashboards get", "schema", "status", "reports availability", "logs search", "tags list"} {
 		if _, ok := got[want]; !ok {
 			t.Errorf("schema lacks %q", want)
 		}
@@ -229,6 +230,7 @@ func TestEveryCommandIsGETOnly(t *testing.T) {
 		{"api", "/monitors"}, {"auth", "status", "--verify"},
 		{"doctor"}, {"watch", "--count", "1"},
 	}
+	runs = append(runs, t8Runs()...)
 	var ran []string
 	for _, args := range runs {
 		n := len(h.requests())

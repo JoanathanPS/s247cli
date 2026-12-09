@@ -1,0 +1,31 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "maintenance_id": "113770000041409009",
+    "display_name": "Weekly by days",
+    "description": "BI-WEEKLY",
+    "maintenance_type": 8,
+    "maintenance_status": "V",
+    "timezone": "IST",
+    "week_days": [
+      3,
+      5
+    ],
+    "start_time": "14:26",
+    "duration": 30,
+    "execute_every": 2,
+    "maintenance_start_on": "2022-08-03",
+    "maintenance_end_type": 0,
+    "selection_type": 2,
+    "monitors": [
+      "113770000039133011"
+    ],
+    "maintenance_start_time": "2022-08-03T15:22:10+0530",
+    "zuid": "65478659",
+    "pre_action_id": "",
+    "post_action_id": "",
+    "system_generated": false,
+    "perform_monitoring": true
+  }
+}

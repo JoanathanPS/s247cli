@@ -1,0 +1,25 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "user_group_id": "726000000002465",
+      "display_name": "Manager",
+      "product_id": 0,
+      "attribute_group_id": "113770000041197709",
+      "users": [
+        "726000000002007",
+        "726000000002015"
+      ]
+    },
+    {
+      "user_group_id": "726000000002466",
+      "display_name": "Operators",
+      "product_id": 1,
+      "attribute_group_id": "113770000041197710",
+      "users": [
+        "726000000002007"
+      ]
+    }
+  ]
+}

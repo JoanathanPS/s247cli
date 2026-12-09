@@ -1,11 +1,18 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
+	"net/url"
 	"regexp"
+	"strings"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/site24x7"
 )
 
 // decodeRecords reads a list response. key "" means the data is an array; a
@@ -54,4 +61,195 @@ func apmWindow(window, date string) (string, error) {
 		return "", output.Usage("bad --window %q: want H (1 hour), H3, H6, hD (12 hours) or D (1 day)", window)
 	}
 	return window, nil
+}
+
+// getV is a.get with an explicit API version header.
+func (a *app) getV(ctx context.Context, path string, q url.Values, version string) (json.RawMessage, error) {
+	c, err := a.client()
+	if err != nil {
+		return nil, err
+	}
+	raw, err := c.GetVersion(ctx, path, q, version)
+	if err != nil {
+		return nil, apiError(err)
+	}
+	return raw, nil
+}
+
+// decodeRecord reads a single-object response.
+func decodeRecord(raw json.RawMessage) (map[string]any, error) {
+	var rec map[string]any
+	if err := json.Unmarshal(raw, &rec); err != nil {
+		return nil, badResponse(err)
+	}
+	if rec == nil {
+		rec = map[string]any{}
+	}
+	return rec, nil
+}
+
+// writeList prints a list: the compact items, or with full the API's records
+// (cut to the same limit). Both are cut by limit and never null.
+func writeList[T any](r *output.Renderer, compact []T, fulls []map[string]any, full bool, limit int, cols ...string) error {
+	if full {
+		if fulls == nil {
+			fulls = []map[string]any{}
+		}
+		list, meta := limitList(fulls, limit)
+		return r.Write(list, meta, cols...)
+	}
+	if compact == nil {
+		compact = []T{}
+	}
+	list, meta := limitList(compact, limit)
+	return r.Write(list, meta, cols...)
+}
+
+// listFlags adds the --limit and --full flags shared by list commands.
+func listFlags(cmd *cobra.Command, limit *int, full *bool, noun string) {
+	cmd.Flags().IntVar(limit, "limit", 100, "at most this many "+noun+" (0 = no limit)")
+	cmd.Flags().BoolVar(full, "full", false, "print the API's records unchanged")
+}
+
+// containsFold reports whether sub is in s, ignoring case.
+func containsFold(s, sub string) bool {
+	return strings.Contains(strings.ToLower(s), strings.ToLower(sub))
+}
+
+// listCmd describes a plain list command: one GET, a record converter, local
+// filters. Most read commands are one of these.
+type listCmd[T any] struct {
+	Use, Short, Long, Example string
+	Aliases                   []string
+	Noun                      string // "tags", for the --limit help
+	Path, Version, Key        string // Key: where the array sits in data ("" = data is the array)
+	Query                     func() (url.Values, error)
+	Scope                     string
+	Endpoints                 []string
+	Shape                     string
+	Note                      string
+	Cols                      []string
+	FullCols                  []string // table columns for --full (default: Cols)
+	Conv                      func(rec map[string]any) T
+	Keep                      func(T) bool
+	Flags                     func(cmd *cobra.Command)
+	Redact                    bool // --full runs site24x7.Redact over every record
+}
+
+func (l listCmd[T]) build(a *app) *cobra.Command {
+	var (
+		limit int
+		full  bool
+	)
+	version := l.Version
+	if version == "" {
+		version = "2.0"
+	}
+	cmd := &cobra.Command{
+		Use:     l.Use,
+		Aliases: l.Aliases,
+		Short:   l.Short,
+		Long:    l.Long,
+		Example: l.Example,
+		Args:    cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			var q url.Values
+			if l.Query != nil {
+				var err error
+				if q, err = l.Query(); err != nil {
+					return err
+				}
+			}
+			raw, err := a.getV(cmd.Context(), l.Path, q, version)
+			if err != nil {
+				return err
+			}
+			recs, err := decodeRecords(raw, l.Key)
+			if err != nil {
+				return err
+			}
+			var compact []T
+			fulls := []map[string]any{}
+			for _, rec := range recs {
+				v := l.Conv(rec)
+				if l.Keep != nil && !l.Keep(v) {
+					continue
+				}
+				compact = append(compact, v)
+				if l.Redact {
+					rec = site24x7.Redact(rec)
+				}
+				fulls = append(fulls, rec)
+			}
+			cols := l.Cols
+			if full && l.FullCols != nil {
+				cols = l.FullCols
+			}
+			return writeList(a.renderer(cmd), compact, fulls, full, limit, cols...)
+		},
+	}
+	listFlags(cmd, &limit, &full, l.Noun)
+	if l.Flags != nil {
+		l.Flags(cmd)
+	}
+	if l.Note != "" {
+		note(cmd, l.Note)
+	}
+	return apiDoc(cmd, l.Scope, version, l.Shape, l.Endpoints...)
+}
+
+// getCmd describes "get <id>": one GET /prefix/{id}.
+type getCmd[T any] struct {
+	Use, Short, Long, Example string
+	IDName                    string // "tag_id", for the usage error
+	Path                      string // "/tags/%s"
+	Version                   string
+	Scope                     string
+	Endpoints                 []string
+	Shape                     string
+	Note                      string
+	Cols                      []string
+	Conv                      func(rec map[string]any) T
+	Redact                    bool
+}
+
+func (g getCmd[T]) build(a *app) *cobra.Command {
+	var full bool
+	version := g.Version
+	if version == "" {
+		version = "2.0"
+	}
+	cmd := &cobra.Command{
+		Use:     g.Use,
+		Short:   g.Short,
+		Long:    g.Long,
+		Example: g.Example,
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := checkID(g.IDName, args[0]); err != nil {
+				return err
+			}
+			raw, err := a.getV(cmd.Context(), fmt.Sprintf(g.Path, args[0]), nil, version)
+			if err != nil {
+				return err
+			}
+			rec, err := decodeRecord(raw)
+			if err != nil {
+				return err
+			}
+			r := a.renderer(cmd)
+			if full {
+				if g.Redact {
+					rec = site24x7.Redact(rec)
+				}
+				return r.Write(rec, nil)
+			}
+			return r.Write(g.Conv(rec), nil, g.Cols...)
+		},
+	}
+	cmd.Flags().BoolVar(&full, "full", false, "print the API's record unchanged")
+	if g.Note != "" {
+		note(cmd, g.Note)
+	}
+	return apiDoc(cmd, g.Scope, version, g.Shape, g.Endpoints...)
 }

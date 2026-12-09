@@ -1,0 +1,62 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "responsetimeslareport": [
+      {
+        "businessid": "0",
+        "sla_name": "response",
+        "monitor_name": "HomePage-zohocorp.com",
+        "overalltargets": [
+          {
+            "name": "Success",
+            "t0": "Success",
+            "colour": "#33CC00",
+            "achieved": 22.22
+          },
+          {
+            "name": "Failed",
+            "t1": "Failed",
+            "colour": "#FF0000",
+            "achieved": 77.78
+          }
+        ],
+        "sla_id": "113770000005151306",
+        "monitor_type": "HOMEPAGE",
+        "monitor_id": "113770000000027001"
+      },
+      {
+        "businessid": "0",
+        "sla_name": "response_withhour",
+        "monitor_name": "HomePage-zohocorp.com",
+        "overalltargets": [
+          {
+            "name": "Success",
+            "t0": "Success",
+            "colour": "#33CC00",
+            "achieved": 22.22
+          },
+          {
+            "name": "Failed",
+            "t1": "Failed",
+            "colour": "#FF0000",
+            "achieved": 77.78
+          }
+        ],
+        "sla_id": "113770000005151310",
+        "monitor_groups": [
+          {
+            "group_id": "113770000008151302",
+            "group_name": "zohocorp"
+          },
+          {
+            "group_id": "113770000009151302",
+            "group_name": "site24x7"
+          }
+        ],
+        "monitor_type": "HOMEPAGE",
+        "monitor_id": "113770000000027001"
+      }
+    ]
+  }
+}

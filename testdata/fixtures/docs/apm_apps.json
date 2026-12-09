@@ -1,0 +1,138 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "response_time_data": {
+        "response_time": 5112.5,
+        "min_response_time": 0,
+        "max_response_time": 630196,
+        "total_response_time": 0,
+        "request_count": 66533,
+        "error_count": 0,
+        "throughput": 1108.88,
+        "cpu_time": 0
+      },
+      "exception_info": {
+        "warning_count": 0,
+        "fatal_count": 0
+      },
+      "application_info": {
+        "instance_ids": [
+          "101071000000034035"
+        ],
+        "host_count": 1,
+        "application_name": "Site24x7",
+        "hosts": {
+          "192.168.xxx.xxx": [
+            "101071000000034035"
+          ]
+        },
+        "application_id": "101071000000034001",
+        "rum_info": {
+          "rumAppId": "15698000010568013",
+          "rumAppKey": "REDACTED",
+          "rumAppName": "BookingApp"
+        },
+        "instances": {
+          "101071000000034035": {
+            "port": 8080,
+            "host": "192.168.xxx.xxx",
+            "instance_name": "192.168.xxx.xxx:8080",
+            "application_name": "Site24x7",
+            "application_id": "101071000000034001",
+            "instance_id": "101071000000034035",
+            "ins_type": "JAVA",
+            "agent_version": 1.7
+          }
+        },
+        "instance_count": 1
+      },
+      "availability_health_info": {
+        "availability": "AVAILABLE",
+        "availability_url": "/home/reportsinfo.do?execute=getDetailsPageReport&period=3&reporttype=LocationDownReport&urlid=101071000000034001",
+        "has_health_attribute": false,
+        "health": "",
+        "health_url": "",
+        "managed_state": true,
+        "under_maintenance": false,
+        "last_communication_time": 0
+      },
+      "apdex_data": {
+        "apdex": 0.875,
+        "satisfied": 83.6,
+        "tolerating": 7.7,
+        "frustrated": 8.7,
+        "satisfied_count": 55622,
+        "tolerating_count": 5123,
+        "frustrated_count": 5788
+      },
+      "cpu_time": 98.8,
+      "show_instance_port_number": true
+    },
+    {
+      "response_time_data": {
+        "response_time": 5112.5,
+        "min_response_time": 0,
+        "max_response_time": 630196,
+        "total_response_time": 0,
+        "request_count": 66533,
+        "error_count": 12,
+        "throughput": 1108.88,
+        "cpu_time": 0
+      },
+      "exception_info": {
+        "warning_count": 0,
+        "fatal_count": 0
+      },
+      "application_info": {
+        "instance_ids": [
+          "101071000000034036"
+        ],
+        "host_count": 1,
+        "application_name": "Checkout",
+        "hosts": {
+          "192.0.2.10": [
+            "101071000000034036"
+          ]
+        },
+        "application_id": "101071000000034002",
+        "rum_info": {},
+        "instances": {
+          "101071000000034036": {
+            "port": 8080,
+            "host": "192.0.2.10",
+            "instance_name": "192.0.2.10:8080",
+            "application_name": "Checkout",
+            "application_id": "101071000000034002",
+            "instance_id": "101071000000034036",
+            "ins_type": "JAVA",
+            "agent_version": 1.7
+          }
+        },
+        "instance_count": 1
+      },
+      "availability_health_info": {
+        "availability": "UNAVAILABLE",
+        "availability_url": "/home/reportsinfo.do?execute=getDetailsPageReport&period=3&reporttype=LocationDownReport&urlid=101071000000034001",
+        "has_health_attribute": false,
+        "health": "",
+        "health_url": "",
+        "managed_state": true,
+        "under_maintenance": false,
+        "last_communication_time": 0
+      },
+      "apdex_data": {
+        "apdex": 0.875,
+        "satisfied": 83.6,
+        "tolerating": 7.7,
+        "frustrated": 8.7,
+        "satisfied_count": 55622,
+        "tolerating_count": 5123,
+        "frustrated_count": 5788
+      },
+      "cpu_time": 98.8,
+      "show_instance_port_number": true
+    }
+  ]
+}

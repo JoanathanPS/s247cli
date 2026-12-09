@@ -1,0 +1,108 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "response_time_data": {
+        "response_time": 30.7,
+        "min_response_time": 0,
+        "max_response_time": 26087,
+        "total_response_time": 0,
+        "request_count": 106915,
+        "error_count": 0,
+        "throughput": 1781.92,
+        "cpu_time": 5.5
+      },
+      "exception_info": {
+        "warning_count": 0,
+        "fatal_count": 0
+      },
+      "instance_info": {
+        "port": 8080,
+        "host": "192.168.xxx.xxx",
+        "instance_name": "192.168.xxx.xxx:8080",
+        "application_name": "plus.site24x7",
+        "application_id": "101071000000059001",
+        "instance_id": "101071000000059011",
+        "ins_type": "JAVA",
+        "agent_version": 1.8
+      },
+      "availability_health_info": {
+        "availability": "AVAILABLE",
+        "availability_url": "/home/reportsinfo.do?execute=getDetailsPageReport&period=3&reporttype=LocationDownReport&urlid=101071000000059011",
+        "has_health_attribute": false,
+        "health": "",
+        "health_url": "",
+        "managed_state": true,
+        "under_maintenance": false,
+        "last_communication_time": 1440480146375
+      },
+      "app_config": {
+        "is_cloud_app": false,
+        "autoScale": false
+      },
+      "apdex_data": {
+        "apdex": 0.996,
+        "satisfied": 99.3,
+        "tolerating": 0.6,
+        "frustrated": 0.1,
+        "satisfied_count": 106167,
+        "tolerating_count": 641,
+        "frustrated_count": 107
+      },
+      "cpu_time": 5.5,
+      "show_instance_port_number": true
+    },
+    {
+      "response_time_data": {
+        "response_time": 30.7,
+        "min_response_time": 0,
+        "max_response_time": 26087,
+        "total_response_time": 0,
+        "request_count": 106915,
+        "error_count": 0,
+        "throughput": 1781.92,
+        "cpu_time": 5.5
+      },
+      "exception_info": {
+        "warning_count": 0,
+        "fatal_count": 0
+      },
+      "instance_info": {
+        "port": 8080,
+        "host": "192.0.2.11",
+        "instance_name": "192.0.2.11:8080",
+        "application_name": "Checkout",
+        "application_id": "101071000000034002",
+        "instance_id": "101071000000059012",
+        "ins_type": "DOTNET",
+        "agent_version": 1.8
+      },
+      "availability_health_info": {
+        "availability": "AVAILABLE",
+        "availability_url": "/home/reportsinfo.do?execute=getDetailsPageReport&period=3&reporttype=LocationDownReport&urlid=101071000000059011",
+        "has_health_attribute": false,
+        "health": "",
+        "health_url": "",
+        "managed_state": true,
+        "under_maintenance": false,
+        "last_communication_time": 1440480146375
+      },
+      "app_config": {
+        "is_cloud_app": false,
+        "autoScale": false
+      },
+      "apdex_data": {
+        "apdex": 0.996,
+        "satisfied": 99.3,
+        "tolerating": 0.6,
+        "frustrated": 0.1,
+        "satisfied_count": 106167,
+        "tolerating_count": 641,
+        "frustrated_count": 107
+      },
+      "cpu_time": 5.5,
+      "show_instance_port_number": true
+    }
+  ]
+}

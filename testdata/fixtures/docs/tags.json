@@ -1,0 +1,20 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "tag_id": "113770000041271035",
+      "tag_type": 1,
+      "tag_name": "Database_Tags",
+      "tag_value": "MySQL",
+      "tag_color": "#4895A8"
+    },
+    {
+      "tag_id": "113770000041271036",
+      "tag_type": 2,
+      "tag_name": "aws:env",
+      "tag_value": "production",
+      "tag_color": "#AAB3D4"
+    }
+  ]
+}

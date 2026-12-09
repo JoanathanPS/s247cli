@@ -1,0 +1,79 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "profile_name": "URL Threshold and Availability Profile",
+      "website_content_changes": {
+        "severity": 2,
+        "comparison_operator": 1,
+        "value": 20,
+        "strategy": 1,
+        "polls_check": 1
+      },
+      "subtype": "",
+      "response_time_threshold": {
+        "secondary": [
+          {
+            "severity": 2,
+            "comparison_operator": 1,
+            "value": 2000,
+            "strategy": 1,
+            "polls_check": 5
+          },
+          {
+            "severity": 3,
+            "comparison_operator": 1,
+            "value": 3000,
+            "strategy": 3,
+            "polls_check": 5
+          }
+        ],
+        "primary": [
+          {
+            "severity": 2,
+            "comparison_operator": 1,
+            "value": 2000,
+            "strategy": 1,
+            "polls_check": 5
+          },
+          {
+            "severity": 3,
+            "comparison_operator": 1,
+            "value": 3000,
+            "strategy": 3,
+            "polls_check": 5
+          }
+        ]
+      },
+      "profile_id": "4000000176014",
+      "down_location_threshold": 3,
+      "type": "URL",
+      "website_content_modified": {
+        "severity": 2,
+        "value": false
+      },
+      "profile_type": 1
+    },
+    {
+      "profile_id": "4000000176015",
+      "profile_name": "Server AI Profile",
+      "type": "SERVER",
+      "profile_type": 2,
+      "cpu_threshold": {
+        "severity": 3,
+        "comparison_operator": 1,
+        "value": 90,
+        "strategy": 1,
+        "polls_check": 3
+      },
+      "memory_threshold": {
+        "severity": 2,
+        "comparison_operator": 3,
+        "value": 80,
+        "strategy": 1,
+        "polls_check": 3
+      }
+    }
+  ]
+}

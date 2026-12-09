@@ -150,6 +150,7 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 	pf.StringVar(&a.flags.dc, "dc", "", "data center: "+strings.Join(dc.Codes(), ", ")+" (env S247_DC)")
 
 	root.AddCommand(newAuthCmd(a), newCurrentStatusCmd(a), newMonitorsCmd(a), newReportsCmd(a), newLogsCmd(a), newDashboardsCmd(a), newInvestigateCmd(a), newMaintenanceCmd(a), newAutomationsCmd(a), newApplyCmd(a), newAPICmd(a), newSchemaCmd(a), newExplainCmd(a), newVersionCmd(a), newDoctorCmd(a), newWatchCmd(a), newCompletionCmd(), newProfilesCmd(a))
+	root.AddCommand(readGroupCmds(a)...)
 	registerFlagCompletions(root)
 	return root, a
 }

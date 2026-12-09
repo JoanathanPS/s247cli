@@ -1,0 +1,22 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "announcements": [
+      {
+        "expiry_time": "5",
+        "description": "Description Text",
+        "time": "2017-07-28T09:00:00+0530",
+        "heading": "Heading Text",
+        "show_on_top": true,
+        "id": "1509439440000"
+      },
+      {
+        "description": "Description of the Announcement",
+        "time": "2017-07-28T10:36:00+0530",
+        "heading": "Heading of the Announcement",
+        "id": "1509439440001"
+      }
+    ]
+  }
+}

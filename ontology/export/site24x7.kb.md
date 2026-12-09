@@ -828,6 +828,18 @@ Flags: not_recorded (no recorded real response shows it).
 
 Certification: draft.
 
+### Tag (`tag`)
+
+A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+
+Also called: tags, tag_id, tag_name, tag_value, label.
+
+Not the same as monitor_group: A group is a container with its own status; a tag is a label with no status of its own.
+
+Note: The colour (tag_color) is not in compact output.
+
+Certification: draft.
+
 ### Threshold profile (`threshold_profile`)
 
 Rules that decide when a poll result counts as trouble or down, assigned to a monitor (threshold_profile_id). Reports show its down_condition.
@@ -1157,6 +1169,7 @@ Codes for the concept OAuth scope.
 | Site24x7.Admin.Read |  | monitor and monitor group configuration |
 | Site24x7.Reports.Read |  | current status, reports, log reports, dashboards |
 | Site24x7.Operations.Read |  | operations data |
+| Site24x7.Msp.Read |  | MSP data (msp commands); not in the default login, add it with auth login --scopes |
 
 Certification: draft.
 
@@ -1197,6 +1210,17 @@ Codes for the concept Report period. JSON keys: period. CLI flag: `--period`.
 | 25 | 3mo / Last 3 Months |  |
 | 50 | custom / Custom Period | needs start_date and end_date (s247cli --from/--to) |
 | 51 | last-poll / Last Poll |  |
+
+Certification: draft.
+
+### Tag type constants (`tag_type_code`)
+
+Codes for the concept Tag. JSON keys: tag_type.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | user | user defined tag |
+| 2 | aws | AWS system generated tag |
 
 Certification: draft.
 
@@ -1508,6 +1532,7 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 - `report_of_monitor`: Availability report to Monitor, many to one.
 - `status_of_monitor`: Current status to Monitor, one to one. s247cli status <monitor_id> gives one monitor with its locations.
 - `status_per_location`: Current status to Monitoring location, one to many.
+- `tag_has_monitors`: Tag to Monitor, many to many. s247cli tags monitors <tag_id> gives monitor_ids; s247cli monitors get <id> shows each.
 
 ## Endpoints
 
@@ -1529,6 +1554,9 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
 | read | `GET /monitors/status/count` | 2.0 | Site24x7.Reports.Read | `status` | Status count |
+| read | `GET /tags/{id}` | 2.0 | Site24x7.Admin.Read | `tags get` | Tag |
+| read | `GET /tags/{id}/monitors` | 2.0 | Site24x7.Admin.Read | `tags monitors` | Tag |
+| read | `GET /tags` | 2.0 | Site24x7.Admin.Read | `tags list` | Tag |
 | write | `POST /it_automation` | 2.0 | Site24x7.Operations.Create | `automations create` | IT automation |
 | write | `PUT /monitors/{monitor_id}` | 2.1 | Site24x7.Admin.Update | `automations map` | IT automation |
 | write | `PUT /it_automation/{action_id}` | 2.0 | Site24x7.Operations.Update | `automations update` | IT automation |

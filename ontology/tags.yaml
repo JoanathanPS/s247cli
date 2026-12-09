@@ -1,0 +1,93 @@
+domain: tags
+description: Tags that label monitors.
+
+concepts:
+  - id: tag
+    name: Tag
+    definition: >-
+      A label attached to monitors, with a name, an optional value and a type
+      (user defined or system generated for AWS). Tags group monitors across
+      monitor groups and can scope maintenance windows and reports.
+    synonyms: [tags, tag_id, tag_name, tag_value, label]
+    not_to_confuse:
+      - {term: monitor_group, difference: "A group is a container with its own status; a tag is a label with no status of its own."}
+    notes:
+      - "The colour (tag_color) is not in compact output."
+    lineage: [api.tags_list, fx.docs.tags]
+    certification: {status: draft}
+
+enums:
+  - id: tag_type_code
+    name: Tag type constants
+    concept: tag
+    json_keys: [tag_type]
+    values:
+      - {code: "1", name: user, meaning: "user defined tag"}
+      - {code: "2", name: aws, meaning: "AWS system generated tag"}
+    lineage: [api.tags_list, code.t8]
+    certification: {status: draft}
+
+mappings:
+  - id: map.tags_list
+    kind: read
+    concept: tag
+    endpoint: GET /tags
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: tags list
+    fixture: docs/tags.json
+    flags: [not_recorded]
+    fields:
+      - {path: "data[].tag_id", term: tag, type: String, cli: id}
+      - {path: "data[].tag_name", type: String, cli: name}
+      - {path: "data[].tag_value", type: String, cli: value}
+      - {path: "data[].tag_type", term: tag_type_code, type: Integer, cli: type}
+      - {path: "data[].tag_color", type: String, meaning: "colour code; dropped from compact output"}
+    lineage: [api.tags_list, fx.docs.tags, code.t8]
+    certification: {status: draft}
+
+  - id: map.tag_get
+    kind: read
+    concept: tag
+    endpoint: GET /tags/{id}
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: tags get
+    fixture: docs/tag.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.tag_id, term: tag, type: String, cli: id}
+      - {path: data.tag_name, type: String, cli: name}
+      - {path: data.tag_value, type: String, cli: value}
+      - {path: data.tag_type, term: tag_type_code, type: Integer, cli: type}
+    lineage: [api.tags_get, fx.docs.tag]
+    certification: {status: draft}
+
+  - id: map.tag_monitors
+    kind: read
+    concept: tag
+    endpoint: GET /tags/{id}/monitors
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    command: tags monitors
+    fixture: docs/tag_monitors.json
+    flags: [not_recorded]
+    fields:
+      - {path: data.id, term: tag, type: String, cli: id}
+      - {path: data.name, type: String, cli: name}
+      - {path: data.value, type: String, cli: value}
+      - {path: "data.monitors[]", term: monitor_id, type: String, cli: monitor_ids, meaning: "IDs of the monitors that carry the tag"}
+    lineage: [api.tags_monitors, fx.docs.tag_monitors]
+    certification: {status: draft}
+
+relationships:
+  - id: tag_has_monitors
+    from: tag
+    to: monitor
+    cardinality: many_to_many
+    via:
+      - {mapping: map.tag_monitors, path: "data.monitors[]"}
+    traverse: "s247cli tags monitors <tag_id> gives monitor_ids; s247cli monitors get <id> shows each."
+    flags: [not_recorded]
+    lineage: [api.tags_monitors, fx.docs.tag_monitors]
+    certification: {status: draft}

@@ -53,6 +53,8 @@ tags:
       description: Scheduled maintenance
     - name: status_count
       description: Status count
+    - name: tag
+      description: Tag
 paths:
     /applog/search/{start}/{end}/1-{limit}/{order}:
         get:
@@ -1119,6 +1121,149 @@ paths:
             x-s247cli-api-version: "2.0"
             x-s247cli-mappings:
                 - map.performance
+            x-s247cli-certification: draft
+    /tags:
+        get:
+            operationId: tags_list
+            summary: Tag (tags list)
+            description: |-
+                A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+
+                s247cli command: `tags list`. Mapping: map.tags_list. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - tag
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: tags list
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.tags_list
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /tags/{id}:
+        get:
+            operationId: tag_get
+            summary: Tag (tags get)
+            description: |-
+                A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+
+                s247cli command: `tags get`. Mapping: map.tag_get. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - tag
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: tags get
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.tag_get
+            x-s247cli-flags:
+                - not_recorded
+            x-s247cli-certification: draft
+    /tags/{id}/monitors:
+        get:
+            operationId: tag_monitors
+            summary: Tag (tags monitors)
+            description: |-
+                A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+
+                s247cli command: `tags monitors`. Mapping: map.tag_monitors. Kind: read.
+
+                Flags: not_recorded.
+            tags:
+                - tag
+            parameters:
+                - name: Accept
+                  in: header
+                  required: true
+                  description: Site24x7 API version selector.
+                  schema:
+                    enum:
+                        - application/json; version=2.0
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  description: Numeric ID.
+                  schema:
+                    pattern: ^[0-9]+$
+                    type: string
+            responses:
+                "200":
+                    description: JSON response from Site24x7.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                "401":
+                    description: Missing, expired or invalid access token.
+                "403":
+                    description: Token lacks the required scope, or the plan has no API.
+            security:
+                - zohoOAuth:
+                    - Site24x7.Admin.Read
+            x-s247cli-kind: read
+            x-s247cli-command: tags monitors
+            x-s247cli-api-version: "2.0"
+            x-s247cli-mappings:
+                - map.tag_monitors
+            x-s247cli-flags:
+                - not_recorded
             x-s247cli-certification: draft
 components:
     securitySchemes:

@@ -1,0 +1,171 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "group_id": "165519000011756001",
+    "group_name": "Group 1",
+    "description": "Monitor Group",
+    "group_status": 0,
+    "type": 0,
+    "monitors": [
+      {
+        "monitor_id": "1655190000001285",
+        "monitor_type": "SOAP",
+        "monitor_name": "soap",
+        "status": 1
+      },
+      {
+        "monitor_id": "165519000002035011",
+        "monitor_type": "URL",
+        "monitor_name": "Website-site24x7.com",
+        "status": 1
+      },
+      {
+        "monitor_id": "165519000012095079",
+        "monitor_type": "SOAP",
+        "monitor_name": "soap",
+        "status": 1
+      }
+    ],
+    "subgroups": [
+      {
+        "group_id": "165519000034507008",
+        "group_name": "subgroup 1",
+        "description": "Level 1",
+        "group_status": 1,
+        "type": 1,
+        "monitors": [
+          {
+            "monitor_id": "165519000004424013",
+            "monitor_type": "HOMEPAGE",
+            "monitor_name": "Homepage-site24x7.com",
+            "status": 1
+          },
+          {
+            "monitor_id": "165519000005210003",
+            "monitor_type": "HOMEPAGE",
+            "monitor_name": "Homepage-site24x7.com",
+            "status": 1
+          }
+        ],
+        "subgroups": [
+          {
+            "group_id": "165519000034507010",
+            "group_name": "subgroup 2",
+            "description": "Level 2",
+            "group_status": 2,
+            "type": 1,
+            "monitors": [
+              {
+                "monitor_id": "165519000003077003",
+                "monitor_type": "HOMEPAGE",
+                "monitor_name": "Homepage-site24x7.com",
+                "status": 2
+              },
+              {
+                "monitor_id": "165519000009173077",
+                "monitor_type": "HOMEPAGE",
+                "monitor_name": "Homepage-site24x7.com",
+                "status": 1
+              }
+            ],
+            "subgroups": [
+              {
+                "group_id": "165519000034507012",
+                "group_name": "subgroup 3",
+                "description": "Level 3",
+                "group_status": 1,
+                "type": 1,
+                "monitors": [
+                  {
+                    "monitor_id": "165519000004424013",
+                    "monitor_type": "HOMEPAGE",
+                    "monitor_name": "Homepage-site24x7.com",
+                    "status": 1
+                  },
+                  {
+                    "monitor_id": "165519000005210003",
+                    "monitor_type": "HOMEPAGE",
+                    "monitor_name": "Homepage-site24x7.com",
+                    "status": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "group_id": "165519000034507014",
+        "group_name": "subgroup 11",
+        "description": "Level 1",
+        "group_status": 1,
+        "type": 1,
+        "monitors": [
+          {
+            "monitor_id": "165519000000737078",
+            "monitor_type": "PORT-POP",
+            "monitor_name": "POP monitoring",
+            "status": 1
+          },
+          {
+            "monitor_id": "165519000000737131",
+            "monitor_type": "PING",
+            "monitor_name": "ping monitoring()",
+            "status": 1
+          }
+        ],
+        "subgroups": [
+          {
+            "group_id": "165519000034507016",
+            "group_name": "subgroup 22",
+            "description": "Level 2",
+            "group_status": 2,
+            "type": 1,
+            "monitors": [
+              {
+                "monitor_id": "165519000004045296",
+                "monitor_type": "URL",
+                "monitor_name": "Website-site24x7.com",
+                "status": 2
+              },
+              {
+                "monitor_id": "165519000004384001",
+                "monitor_type": "URL",
+                "monitor_name": "Website-site24x7.com",
+                "status": 1
+              }
+            ]
+          },
+          {
+            "group_id": "165519000034507018",
+            "group_name": "subgroup 33",
+            "description": "Level 2",
+            "group_status": 1,
+            "type": 1,
+            "monitors": [
+              {
+                "monitor_id": "165519000004384001",
+                "monitor_type": "URL",
+                "monitor_name": "Website-site24x7.com",
+                "status": 1
+              },
+              {
+                "monitor_id": "165519000005210029",
+                "monitor_type": "URL",
+                "monitor_name": "Website-site24x7.com",
+                "status": 1
+              },
+              {
+                "monitor_id": "165519000013799049",
+                "monitor_type": "URL",
+                "monitor_name": "Website-site24x7.com",
+                "status": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "customers": [
+      {
+        "configuration_error": {
+          "count": 0,
+          "status_name": "Configuration Error",
+          "status": 10
+        },
+        "trouble": {
+          "count": 0,
+          "status_name": "Trouble",
+          "status": 2
+        },
+        "customer_name": "Zylker",
+        "maintenance": {
+          "count": 0,
+          "status_name": "Maintenance",
+          "status": 7
+        },
+        "zaaid": "54289191",
+        "suspended": {
+          "count": 0,
+          "status_name": "Suspended",
+          "status": 5
+        },
+        "up": {
+          "count": 4,
+          "status_name": "Up",
+          "status": 1
+        },
+        "discovery": {
+          "count": 0,
+          "status_name": "Discovery",
+          "status": 9
+        },
+        "total": {
+          "count": 4,
+          "status_name": "Total"
+        },
+        "critical": {
+          "count": 0,
+          "status_name": "Critical",
+          "status": 3
+        },
+        "down": {
+          "count": 0,
+          "status_name": "Down",
+          "status": 0
+        },
+        "user_id": "5850000000004001"
+      },
+      {
+        "configuration_error": {
+          "count": 0,
+          "status_name": "Configuration Error",
+          "status": 10
+        },
+        "trouble": {
+          "count": 0,
+          "status_name": "Trouble",
+          "status": 2
+        },
+        "customer_name": "Acme",
+        "maintenance": {
+          "count": 0,
+          "status_name": "Maintenance",
+          "status": 7
+        },
+        "zaaid": "54289192",
+        "suspended": {
+          "count": 0,
+          "status_name": "Suspended",
+          "status": 5
+        },
+        "up": {
+          "count": 1,
+          "status_name": "Up",
+          "status": 1
+        },
+        "discovery": {
+          "count": 0,
+          "status_name": "Discovery",
+          "status": 9
+        },
+        "total": {
+          "count": 3,
+          "status_name": "Total"
+        },
+        "critical": {
+          "count": 0,
+          "status_name": "Critical",
+          "status": 3
+        },
+        "down": {
+          "count": 2,
+          "status_name": "Down",
+          "status": 0
+        },
+        "user_id": "5850000000004001"
+      }
+    ],
+    "info": {
+      "limit": 50,
+      "search": "",
+      "total": 2,
+      "from": 0
+    }
+  }
+}

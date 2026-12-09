@@ -1,0 +1,88 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "app_list": [
+      {
+        "uniq_users": "134",
+        "app_info": {
+          "apdex_threshold": "2000",
+          "application_name": "rumApplication",
+          "beacon_type": "0",
+          "locations": "",
+          "state": "0",
+          "type": "web",
+          "application_key": "REDACTED",
+          "application_id": "1000000013001",
+          "rum_config": "REDACTED",
+          "license_key": "REDACTED"
+        },
+        "app_data": {
+          "error_count": "268",
+          "frustrated_users": "0",
+          "total_count": "134",
+          "page_rendering_time": 13693,
+          "first_byte_time": 6203,
+          "document_rendering_time": 134,
+          "frontend_time": 26322,
+          "redirection_time": 9770,
+          "document_processing_time": 6737,
+          "document_download_time": 5892,
+          "tolerated_users": "62",
+          "satisfied_users": "72",
+          "dns_time": 12937,
+          "backend_time": 6505,
+          "network_time": 26145,
+          "total_response_time": 58972,
+          "connection_time": 3438
+        },
+        "last_archieved_time": "1461221024892",
+        "new_users": "0",
+        "returning_users": "1",
+        "sessions_count": "1"
+      },
+      {
+        "uniq_users": "20",
+        "app_info": {
+          "apdex_threshold": "1000",
+          "application_name": "mobileApplication",
+          "beacon_type": "0",
+          "locations": "",
+          "state": "0",
+          "type": "android",
+          "application_key": "REDACTED",
+          "application_id": "1000000013002",
+          "rum_config": "REDACTED",
+          "license_key": "REDACTED"
+        },
+        "app_data": {
+          "error_count": "268",
+          "frustrated_users": "0",
+          "total_count": "134",
+          "page_rendering_time": 13693,
+          "first_byte_time": 6203,
+          "document_rendering_time": 134,
+          "frontend_time": 26322,
+          "redirection_time": 9770,
+          "document_processing_time": 6737,
+          "document_download_time": 5892,
+          "tolerated_users": "62",
+          "satisfied_users": "72",
+          "dns_time": 12937,
+          "backend_time": 6505,
+          "network_time": 26145,
+          "total_response_time": 58972,
+          "connection_time": 3438
+        },
+        "last_archieved_time": "1461221024892",
+        "new_users": "0",
+        "returning_users": "1",
+        "sessions_count": "30"
+      }
+    ],
+    "last_archieved_time": "1548137880088",
+    "pageviews_limit": "5000000",
+    "page_views": "4936",
+    "rumsites_limit": "5"
+  }
+}

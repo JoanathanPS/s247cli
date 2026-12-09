@@ -1,0 +1,21 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "send_mail": false,
+    "command": "sh",
+    "action_name": "api script",
+    "destination_monitor": [
+      "-1",
+      "25000001008191",
+      "25000001002061"
+    ],
+    "args": "asd",
+    "resource_type": 1,
+    "script_type": 200,
+    "action_timeout": 30,
+    "action_id": "25000001020037",
+    "script_id": "25000000997001",
+    "path": "$$DEFAULT_PATH$$/action_script/event/event.vbs"
+  }
+}

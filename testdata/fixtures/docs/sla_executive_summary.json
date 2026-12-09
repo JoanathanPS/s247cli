@@ -1,0 +1,156 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "summary": {
+      "best_response_time": {
+        "colour": {
+          "failed": "#FF0000",
+          "met": "#21BC63",
+          "almost_met": "#f7C228",
+          "no_response": "#e1e1e1"
+        },
+        "time": 2000
+      },
+      "sla_availability_percentage": 69.23,
+      "sla_response_time_percentage": 97.27
+    },
+    "sla_details": [
+      {
+        "response_time": {
+          "sla_name": "Site24x7 Response Time SLA",
+          "response_time": 523,
+          "overalltargets": [
+            {
+              "operatorkey": 3,
+              "operator": "less than",
+              "name": "Success",
+              "t0": "Success",
+              "target": 1500,
+              "colour": "#33CC00",
+              "achieved": 98.2
+            },
+            {
+              "operatorkey": 2,
+              "operator": "greater than or equal to",
+              "name": "Trouble",
+              "t1": "Trouble",
+              "target": 1501,
+              "colour": "#dbd314",
+              "achieved": 1.8
+            },
+            {
+              "operatorkey": 2,
+              "operator": "greater than or equal to",
+              "name": "Failed",
+              "t2": "Failed",
+              "target": 2500,
+              "colour": "#fa0a18",
+              "achieved": 0
+            }
+          ],
+          "sla_id": "1454000025787005"
+        },
+        "name": "OldMonitor sequence",
+        "availability": {
+          "sla_achieved": 100,
+          "availability": 100,
+          "sla_id": "1454000030190003",
+          "overalltargets": [
+            {
+              "operatorkey": 0,
+              "operator": "greater than",
+              "name": "Success",
+              "target": 99,
+              "colour": "#33CC00"
+            }
+          ],
+          "sla_name": "SLA Site24x7",
+          "sla_targetname": "Success",
+          "sla_expected": 99,
+          "sla_colour": "#33CC00"
+        },
+        "id": "1454000003797157"
+      },
+      {
+        "response_time": {
+          "sla_name": "Site24x7 Response Time SLA",
+          "response_time": 526,
+          "overalltargets": [
+            {
+              "operatorkey": 3,
+              "operator": "less than",
+              "name": "Success",
+              "t0": "Success",
+              "target": 1500,
+              "colour": "#33CC00",
+              "achieved": 96.34
+            },
+            {
+              "operatorkey": 2,
+              "operator": "greater than or equal to",
+              "name": "Trouble",
+              "t1": "Trouble",
+              "target": 1501,
+              "colour": "#dbd314",
+              "achieved": 0
+            },
+            {
+              "operatorkey": 2,
+              "operator": "greater than or equal to",
+              "name": "Failed",
+              "t2": "Failed",
+              "target": 2500,
+              "colour": "#fa0a18",
+              "achieved": 0
+            },
+            {
+              "name": "Failed",
+              "t3": "Failed",
+              "colour": "#FF0000",
+              "achieved": 3.66
+            }
+          ],
+          "sla_id": "1454000025787005"
+        },
+        "name": "RBM Site24x7",
+        "availability": {
+          "sla_achieved": 100,
+          "availability": 100,
+          "sla_id": "1454000030190003",
+          "overalltargets": [
+            {
+              "operatorkey": 0,
+              "operator": "greater than",
+              "name": "Success",
+              "target": 99,
+              "colour": "#33CC00"
+            }
+          ],
+          "sla_name": "SLA Site24x7",
+          "sla_targetname": "Success",
+          "sla_expected": 99,
+          "sla_colour": "#33CC00"
+        },
+        "id": "1454000003797094"
+      }
+    ],
+    "info": {
+      "resource_name": "Site24x7 Group",
+      "end_time": "2018-09-19T12:01:16+0530",
+      "resource_type_name": "Group",
+      "report_name": "Executive Summary SLA",
+      "period_name": "Today",
+      "formatted_start_time": "September 19, 2018 12:00 AM IST",
+      "status": "All",
+      "generated_time": "2018-09-19T12:01:16+0530",
+      "formatted_end_time": "September 19, 2018 12:01 PM IST",
+      "start_time": "2018-09-19T00:00:00+0530",
+      "resource_type": 1,
+      "period": 3,
+      "formatted_generated_time": "September 19, 2018 12:01 PM IST",
+      "resource_id": "1454000002079003",
+      "report_type": 19
+    }
+  }
+}

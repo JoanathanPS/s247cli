@@ -1,0 +1,63 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "status_viewid": "113770000041403071",
+      "display_name": "Service Status Dashboard",
+      "description": "Displays the current status of the service.",
+      "footer": "2016 All rights Reserved.",
+      "show_transaction_time": true,
+      "show_noc_comments": false,
+      "layout_type": 2,
+      "report_period": -1,
+      "monitor_groups": "0",
+      "show_maintenance": true,
+      "show_performance": true,
+      "show_history": true,
+      "show_current_status": true,
+      "permalink": "https://www.site24x7.com/dv.do?id=REDACTED",
+      "embed_code": "https://www.site24x7.com/dv.do?id=REDACTED",
+      "selection_type": 0,
+      "custom_domain": "http://www.mydomain.com/ns/myservice",
+      "domain_name": "www.mydomain.com",
+      "domain_path": "myservice",
+      "domain_verification": {
+        "key": "REDACTED",
+        "status": true
+      },
+      "incident_history": true,
+      "powered_by": true
+    },
+    {
+      "status_viewid": "113770000041403072",
+      "display_name": "Public API Status",
+      "description": "",
+      "footer": "2016 All rights Reserved.",
+      "show_transaction_time": true,
+      "show_noc_comments": false,
+      "layout_type": 2,
+      "report_period": 3,
+      "monitor_groups": [
+        "113770000041271035",
+        "113770000026704011"
+      ],
+      "show_maintenance": true,
+      "show_performance": true,
+      "show_history": true,
+      "show_current_status": true,
+      "permalink": "https://www.site24x7.com/dv.do?id=REDACTED",
+      "embed_code": "https://www.site24x7.com/dv.do?id=REDACTED",
+      "selection_type": 1,
+      "custom_domain": "",
+      "domain_name": "",
+      "domain_path": "",
+      "domain_verification": {
+        "key": "REDACTED",
+        "status": false
+      },
+      "incident_history": true,
+      "powered_by": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "availabilityslareport": [
+      {
+        "operatorKey": 0,
+        "colour": "#9e3434",
+        "targetname": "Success",
+        "monitor_name": "HomePage-zohocorp.com",
+        "businessid": "0",
+        "totaldowntime": "0",
+        "TotalDownTime": "0 Mins 0 Secs",
+        "sla_id": "113770000005151296",
+        "totalmaintenancetime": "0",
+        "expected": 99,
+        "sla_name": "availability_withouthr",
+        "totaltime": "47059309",
+        "monitor_type": "HOMEPAGE",
+        "monitor_id": "113770000000027001",
+        "achieved": 100
+      },
+      {
+        "operatorKey": 0,
+        "colour": "#33CC00",
+        "targetname": "Success",
+        "monitor_name": "HomePage-zohocorp.com",
+        "businessid": "0",
+        "totaldowntime": "0",
+        "TotalDownTime": "0 Mins 0 Secs",
+        "sla_id": "113770000005151302",
+        "totalmaintenancetime": "0",
+        "expected": 99,
+        "sla_name": "avali_withhour",
+        "monitor_groups": [
+          {
+            "group_id": "113770000008151302",
+            "group_name": "zohocorp"
+          },
+          {
+            "group_id": "113770000009151302",
+            "group_name": "site24x7"
+          }
+        ],
+        "totaltime": "47059315",
+        "monitor_type": "HOMEPAGE",
+        "monitor_id": "113770000000027001",
+        "achieved": 100
+      }
+    ]
+  }
+}

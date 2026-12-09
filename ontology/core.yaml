@@ -180,6 +180,7 @@ enums:
       - {code: Site24x7.Admin.Read, meaning: "monitor and monitor group configuration"}
       - {code: Site24x7.Reports.Read, meaning: "current status, reports, log reports, dashboards"}
       - {code: Site24x7.Operations.Read, meaning: "operations data"}
+      - {code: Site24x7.Msp.Read, meaning: "MSP data (msp commands); not in the default login, add it with auth login --scopes"}
     notes:
       - "AppLogs search works with these four scopes; which one it checks is undocumented."
     lineage: [live.oauth_spike, doc.m3, doc.m4]

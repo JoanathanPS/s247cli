@@ -1,0 +1,72 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "anomaly_summary": {
+      "monitors": [
+        {
+          "display_name": "sample anomaly",
+          "monitor_id": "113770000055242275",
+          "anomaly_info": {
+            "anomaly_count": 1,
+            "severity": "Likely"
+          }
+        },
+        {
+          "display_name": "siteAuto",
+          "monitor_id": "113770000086987003",
+          "anomaly_info": {
+            "anomaly_count": 1,
+            "severity": "Likely"
+          }
+        },
+        {
+          "display_name": "test",
+          "monitor_id": "113770000086963193",
+          "anomaly_info": {
+            "anomaly_count": 1,
+            "severity": "Info"
+          }
+        }
+      ],
+      "monitor_groups": [
+        {
+          "group_id": "113770000092710062",
+          "display_name": "anomaly_group",
+          "severity": "Info",
+          "anomaly_count": 1
+        },
+        {
+          "group_id": "113770000016978007",
+          "display_name": "All Url monitors",
+          "severity": "Info",
+          "anomaly_count": 1
+        },
+        {
+          "group_id": "113770000086381139",
+          "display_name": "monitor group",
+          "severity": "Info",
+          "anomaly_count": 1
+        },
+        {
+          "group_id": "113770000055242217",
+          "display_name": "URL monitors",
+          "severity": "Likely",
+          "anomaly_count": 1
+        }
+      ]
+    },
+    "monthly_anomaly_data": [],
+    "info": {
+      "end_time": "2018-12-18T19:41:29-1100",
+      "formatted_start_time": "December 18, 2018 12:00 AM SST",
+      "period_name": "Today",
+      "formatted_end_time": "December 18, 2018 7:41 PM SST",
+      "generated_time": "2018-12-18T19:41:30-1100",
+      "start_time": "2018-12-18T00:00:00-1100",
+      "timezone": "US/Samoa",
+      "period": 3,
+      "formatted_generated_time": "December 18, 2018 7:41 PM SST"
+    }
+  }
+}

@@ -2728,6 +2728,236 @@ datasets:
                 - fx.rec.status_count
                 - code.models
             scope: Site24x7.Reports.Read
+    - name: tags_list
+      source: GET /tags
+      description: A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+      ai_context:
+        instructions: 's247cli command: tags list'
+      fields:
+        - name: tag_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].tag_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: tag
+        - name: tag_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].tag_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: tag_value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].tag_value
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: value
+        - name: tag_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].tag_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: tag_type_code
+        - name: tag_color
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data[].tag_color
+          dimension:
+            is_time: false
+          description: colour code; dropped from compact output
+          datatype: String
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: tags list
+            concept: tag
+            fixture: docs/tags.json
+            flags:
+                - not_recorded
+            id: map.tags_list
+            kind: read
+            lineage:
+                - api.tags_list
+                - fx.docs.tags
+                - code.t8
+            scope: Site24x7.Admin.Read
+    - name: tag_get
+      source: GET /tags/{id}
+      description: A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+      ai_context:
+        instructions: 's247cli command: tags get'
+      fields:
+        - name: tag_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.tag_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: tag
+        - name: tag_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.tag_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: tag_value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.tag_value
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: value
+        - name: tag_type
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.tag_type
+          dimension:
+            is_time: false
+          datatype: Integer
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: type
+                term: tag_type_code
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: tags get
+            concept: tag
+            fixture: docs/tag.json
+            flags:
+                - not_recorded
+            id: map.tag_get
+            kind: read
+            lineage:
+                - api.tags_get
+                - fx.docs.tag
+            scope: Site24x7.Admin.Read
+    - name: tag_monitors
+      source: GET /tags/{id}/monitors
+      description: A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+      ai_context:
+        instructions: 's247cli command: tags monitors'
+      fields:
+        - name: id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: id
+                term: tag
+        - name: name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: name
+        - name: value
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.value
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: value
+        - name: monitors
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.monitors[]
+          dimension:
+            is_time: false
+          description: IDs of the monitors that carry the tag
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: monitor_ids
+                term: monitor_id
+      nonportable_extensions:
+        - vendor_name: s247cli
+          data:
+            api_version: "2.0"
+            certification:
+                status: draft
+            command: tags monitors
+            concept: tag
+            fixture: docs/tag_monitors.json
+            flags:
+                - not_recorded
+            id: map.tag_monitors
+            kind: read
+            lineage:
+                - api.tags_monitors
+                - fx.docs.tag_monitors
+            scope: Site24x7.Admin.Read
 relationships:
     - name: poll_at_location
       from: log_report
@@ -4394,6 +4624,24 @@ nonportable_extensions:
                 - last poll
             - certification:
                 status: draft
+              definition: A label attached to monitors, with a name, an optional value and a type (user defined or system generated for AWS). Tags group monitors across monitor groups and can scope maintenance windows and reports.
+              flags: []
+              id: tag
+              lineage:
+                - api.tags_list
+                - fx.docs.tags
+              name: Tag
+              not_to_confuse:
+                - term: monitor_group
+                  difference: A group is a container with its own status; a tag is a label with no status of its own.
+              synonyms:
+                - tags
+                - tag_id
+                - tag_name
+                - tag_value
+                - label
+            - certification:
+                status: draft
               definition: Acknowledging an alarm or assigning it to a user in the console. The state is not in the alarm APIs.
               flags:
                 - ui_only
@@ -4636,6 +4884,8 @@ nonportable_extensions:
                   meaning: current status, reports, log reports, dashboards
                 - code: Site24x7.Operations.Read
                   meaning: operations data
+                - code: Site24x7.Msp.Read
+                  meaning: MSP data (msp commands); not in the default login, add it with auth login --scopes
             - certification:
                 status: draft
               concept: report_period
@@ -4997,6 +5247,23 @@ nonportable_extensions:
                 - code: "10"
                   name: configuration_error
                   label: Configuration Error
+            - certification:
+                status: draft
+              concept: tag
+              id: tag_type_code
+              json_keys:
+                - tag_type
+              lineage:
+                - api.tags_list
+                - code.t8
+              name: Tag type constants
+              values:
+                - code: "1"
+                  name: user
+                  meaning: user defined tag
+                - code: "2"
+                  name: aws
+                  meaning: AWS system generated tag
         ontology_version: 0.1.0
         relationships:
             - cardinality: many_to_many
@@ -5182,6 +5449,16 @@ nonportable_extensions:
                 - fx.rec.current_status_monitor
               to: location
               traverse: ""
+            - cardinality: many_to_many
+              certification:
+                status: draft
+              from: tag
+              id: tag_has_monitors
+              lineage:
+                - api.tags_monitors
+                - fx.docs.tag_monitors
+              to: monitor
+              traverse: s247cli tags monitors <tag_id> gives monitor_ids; s247cli monitors get <id> shows each.
         sources:
             - id: api.maintenance.write
               kind: api_doc
@@ -5550,3 +5827,438 @@ nonportable_extensions:
               kind: ui
               ref: Admin > Zia > agents, tasks and guardrails
               crawl_file: ui/admin-zia-guardrail-profiles.md
+            - id: api.tags_list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-of-all-tags
+              section: List of all Tags
+              checked: "2026-12-10"
+              crawl_file: api/50-tags/005-list-of-all-tags.md
+            - id: api.tags_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-tag
+              section: Retrieve Tag
+              checked: "2026-12-10"
+              crawl_file: api/50-tags/002-retrieve-tag.md
+            - id: api.tags_monitors
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-monitor-ids-associated-with-the-tag
+              section: Retrieve Monitor IDs Associated with the Tag
+              checked: "2026-12-10"
+              crawl_file: api/50-tags/006-retrieve-monitor-ids-associated-with-the-tag.md
+            - id: api.threshold_profiles
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-threshold-profiles
+              section: List Threshold Profiles
+              checked: "2026-12-10"
+              crawl_file: api/36-threshold-profiles/006-list-threshold-profiles.md
+            - id: api.threshold_profile_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-threshold-profile
+              section: Retrieve Threshold Profile
+              checked: "2026-12-10"
+              crawl_file: api/36-threshold-profiles/003-retrieve-threshold-profile.md
+            - id: api.notification_profiles
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-notification-profiles
+              section: List Notification Profiles
+              checked: "2026-12-10"
+              crawl_file: api/38-enhanced-notification-profiles/005-list-notification-profiles.md
+            - id: api.notification_profile_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-notification-profile
+              section: Retrieve Notification Profile
+              checked: "2026-12-10"
+              crawl_file: api/38-enhanced-notification-profiles/002-retrieve-notification-profile.md
+            - id: api.location_profiles
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-of-all-location-profiles
+              section: List of all Location Profiles
+              checked: "2026-12-10"
+              crawl_file: api/34-location-profiles/005-list-of-all-location-profiles.md
+            - id: api.location_profile_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-location-profile
+              section: Retrieve Location Profile
+              checked: "2026-12-10"
+              crawl_file: api/34-location-profiles/002-retrieve-location-profile.md
+            - id: api.users_list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-of-all-users
+              section: List of all Users
+              checked: "2026-12-10"
+              crawl_file: api/30-users/005-list-of-all-users.md
+            - id: api.users_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-user
+              section: Retrieve User
+              checked: "2026-12-10"
+              crawl_file: api/30-users/002-retrieve-user.md
+            - id: api.user_groups_list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-of-all-user-groups
+              section: List of all User Groups
+              checked: "2026-12-10"
+              crawl_file: api/31-user-groups/005-list-of-all-user-groups.md
+            - id: api.user_groups_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-user-group
+              section: Retrieve User Group
+              checked: "2026-12-10"
+              crawl_file: api/31-user-groups/002-retrieve-user-group.md
+            - id: api.maintenance_list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-maintenance
+              section: List Maintenance
+              checked: "2026-12-10"
+              crawl_file: api/53-schedule-maintenances/005-list-maintenance.md
+            - id: api.maintenance_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-maintenance
+              section: Retrieve Maintenance
+              checked: "2026-12-10"
+              crawl_file: api/53-schedule-maintenances/002-retrieve-maintenance.md
+            - id: api.it_automation_list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-automations
+              section: List Automations
+              checked: "2026-12-10"
+              crawl_file: api/47-it-automation/005-list-automations.md
+            - id: api.it_automation_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrive-automation
+              section: Retrive Automation
+              checked: "2026-12-10"
+              crawl_file: api/47-it-automation/002-retrive-automation.md
+            - id: api.it_automation_logs
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-action
+              section: Retrieve Action
+              checked: "2026-12-10"
+              crawl_file: api/48-it-automation-logs/001-retrieve-action.md
+            - id: api.audit_logs
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-action
+              section: Retrieve Action
+              checked: "2026-12-10"
+              crawl_file: api/45-audit-logs/001-retrieve-action.md
+            - id: api.on_call_list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-of-all-on-call-schedules
+              section: List of all On-Call Schedules
+              checked: "2026-12-10"
+              crawl_file: api/33-on-call-schedules/005-list-of-all-on-call-schedules.md
+            - id: api.on_call_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-on-call-schedule
+              section: Retrieve On-Call Schedule
+              checked: "2026-12-10"
+              crawl_file: api/33-on-call-schedules/002-retrieve-on-call-schedule.md
+            - id: api.status_pages_list
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-of-status-pages
+              section: List of Status Pages
+              checked: "2026-12-10"
+              crawl_file: api/58-status-pages/005-list-of-status-pages.md
+            - id: api.status_pages_get
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-a-status-page
+              section: Retrieve a Status Page
+              checked: "2026-12-10"
+              crawl_file: api/58-status-pages/002-retrieve-a-status-page.md
+            - id: api.status_pages_announcements
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-announcements-using-auth-token
+              section: Retrieve Announcements Using Auth-token
+              checked: "2026-12-10"
+              crawl_file: api/58-status-pages/007-retrieve-announcements-using-auth-token.md
+            - id: api.business_view
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#retrieve-business-view
+              section: Retrieve Business View
+              checked: "2026-12-10"
+              crawl_file: api/29-business-view/001-retrieve-business-view.md
+            - id: api.sla_availability
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#availability-sla
+              section: Availability SLA
+              checked: "2026-12-10"
+              crawl_file: api/23-sla-reports/001-availability-sla.md
+            - id: api.sla_response
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#response-sla
+              section: Response SLA
+              checked: "2026-12-10"
+              crawl_file: api/23-sla-reports/002-response-sla.md
+            - id: api.sla_composite
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#composite-sla
+              section: Composite SLA
+              checked: "2026-12-10"
+              crawl_file: api/23-sla-reports/003-composite-sla.md
+            - id: api.sla_executive_summary
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#executive-summary-sla
+              section: Executive Summary SLA
+              checked: "2026-12-10"
+              crawl_file: api/23-sla-reports/004-executive-summary-sla.md
+            - id: api.anomaly_dashboard
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#anomaly-dashboard
+              section: Anomaly Dashboard
+              checked: "2026-12-10"
+              crawl_file: api/62-anomaly/001-anomaly-dashboard.md
+            - id: api.anomaly_monitor
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#anomaly-report-by-monitor
+              section: Anomaly Report by Monitor
+              checked: "2026-12-10"
+              crawl_file: api/62-anomaly/003-anomaly-report-by-monitor.md
+            - id: api.anomaly_group
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#anomaly-report-by-monitor-group
+              section: Anomaly Report by Monitor Group
+              checked: "2026-12-10"
+              crawl_file: api/62-anomaly/004-anomaly-report-by-monitor-group.md
+            - id: api.apm_apps
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-all-apm-applications
+              section: List all APM Applications
+              checked: "2026-12-10"
+              crawl_file: api/63-apm-insight-applications/001-list-all-apm-applications.md
+            - id: api.apm_app
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#single-application-details
+              section: Single Application details
+              checked: "2026-12-10"
+              crawl_file: api/63-apm-insight-applications/002-single-application-details.md
+            - id: api.apm_instances
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-all-apm-instances
+              section: List all APM instances
+              checked: "2026-12-10"
+              crawl_file: api/64-apm-insight-instances/001-list-all-apm-instances.md
+            - id: api.rum_apps
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#list-all-rum-applications
+              section: List all RUM applications
+              checked: "2026-12-10"
+              crawl_file: api/70-rum-applications/001-list-all-rum-applications.md
+            - id: api.rum_app
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#single-rum-application-details
+              section: Single RUM application details
+              checked: "2026-12-10"
+              crawl_file: api/70-rum-applications/002-single-rum-application-details.md
+            - id: api.msp_customers
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#msp-api
+              section: MSP API
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/006-msp-api.md
+            - id: api.msp_monitors
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#global-monitor-status
+              section: Global Monitor Status
+              checked: "2026-12-10"
+              crawl_file: api/08-msp/001-global-monitor-status.md
+            - id: api.msp_status
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#customer-wise-monitor-status
+              section: Customer Wise Monitor Status
+              checked: "2026-12-10"
+              crawl_file: api/08-msp/002-customer-wise-monitor-status.md
+            - id: api.msp_counts
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#customer-wise-monitor-count-based-on-status
+              section: Customer Wise Monitor Count Based on Status
+              checked: "2026-12-10"
+              crawl_file: api/08-msp/003-customer-wise-monitor-count-based-on-status.md
+            - id: api.constants.threshold_condition
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Threshold Condition Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.threshold_severity
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Threshold Severity Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.user_access
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Site24x7 User Access Constants; Product Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.alerting
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Alerting Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.maintenance
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Schedule Maintenance Constants; Schedule Maintenance Status Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.sla
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: SLA Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.anomaly
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Anomaly Threshold Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.time_window
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#constants
+              section: Time Window Constants
+              checked: "2026-12-10"
+              crawl_file: api/02-getting-started/013-constants.md
+            - id: api.constants.action_type
+              kind: api_doc
+              ref: https://www.site24x7.com/help/api/#it-automation-parameters
+              section: 'IT Automation Parameters: action_type per action'
+              checked: "2026-12-10"
+              crawl_file: api/46-it-automation-parameters
+            - id: fx.docs.tags
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/tags.json
+            - id: fx.docs.tag
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/tag.json
+            - id: fx.docs.tag_monitors
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/tag_monitors.json
+            - id: fx.docs.threshold_profiles
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/threshold_profiles.json
+            - id: fx.docs.threshold_profile
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/threshold_profile.json
+            - id: fx.docs.notification_profiles
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/notification_profiles.json
+            - id: fx.docs.notification_profile
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/notification_profile.json
+            - id: fx.docs.location_profiles
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/location_profiles.json
+            - id: fx.docs.location_profile
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/location_profile.json
+            - id: fx.docs.location_template
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/location_template.json
+            - id: fx.docs.users
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/users.json
+            - id: fx.docs.user
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/user.json
+            - id: fx.docs.user_groups
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/user_groups.json
+            - id: fx.docs.user_group
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/user_group.json
+            - id: fx.docs.maintenance
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/maintenance.json
+            - id: fx.docs.maintenance_one
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/maintenance_one.json
+            - id: fx.docs.it_automation
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/it_automation.json
+            - id: fx.docs.it_automation_one
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/it_automation_one.json
+            - id: fx.docs.it_automation_log_report
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/it_automation_log_report.json
+            - id: fx.docs.audit_logs
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/audit_logs.json
+            - id: fx.docs.on_call_schedules
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/on_call_schedules.json
+            - id: fx.docs.on_call_schedule
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/on_call_schedule.json
+            - id: fx.docs.status_dashboards
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/status_dashboards.json
+            - id: fx.docs.status_dashboard
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/status_dashboard.json
+            - id: fx.docs.announcements
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/announcements.json
+            - id: fx.docs.monitor_group_view
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/monitor_group_view.json
+            - id: fx.docs.sla_availability
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/sla_availability.json
+            - id: fx.docs.sla_response
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/sla_response.json
+            - id: fx.docs.sla_composite
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/sla_composite.json
+            - id: fx.docs.sla_executive_summary
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/sla_executive_summary.json
+            - id: fx.docs.anomaly_dashboard
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/anomaly_dashboard.json
+            - id: fx.docs.anomaly_monitor
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/anomaly_monitor.json
+            - id: fx.docs.anomaly_group
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/anomaly_group.json
+            - id: fx.docs.apm_apps
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/apm_apps.json
+            - id: fx.docs.apm_app
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/apm_app.json
+            - id: fx.docs.apm_instances
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/apm_instances.json
+            - id: fx.docs.rum_apps
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/rum_apps.json
+            - id: fx.docs.rum_app
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/rum_app.json
+            - id: fx.docs.msp_customers
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/msp_customers.json
+            - id: fx.docs.msp_monitors_status
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/msp_monitors_status.json
+            - id: fx.docs.msp_customers_status
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/msp_customers_status.json
+            - id: fx.docs.msp_customers_count
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/msp_customers_count.json
+            - id: doc.t8
+              kind: repo_doc
+              ref: testdata/docs/t8_endpoints.md
+            - id: doc.coverage
+              kind: repo_doc
+              ref: docs/coverage.md
+            - id: code.t8
+              kind: code
+              ref: internal/site24x7/t8_enums.go

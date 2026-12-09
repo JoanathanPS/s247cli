@@ -1,0 +1,52 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "compositeslareport": [
+      {
+        "operatorKey": 3,
+        "colour": "#1d00cc",
+        "targetname": "Poor",
+        "monitor_name": "HomePage-zohocorp.com",
+        "businessid": "0",
+        "totaldowntime": "0",
+        "TotalDownTime": "0 Mins 0 Secs",
+        "sla_id": "113770000005151314",
+        "totalmaintenancetime": "0",
+        "expected": 90,
+        "sla_name": "composite",
+        "totaltime": "47308532",
+        "monitor_type": "HOMEPAGE",
+        "monitor_id": "113770000000027001",
+        "achieved": 50
+      },
+      {
+        "operatorKey": 0,
+        "colour": "#33CC00",
+        "targetname": "Success",
+        "monitor_name": "SMTP-MX",
+        "businessid": "0",
+        "totaldowntime": "0",
+        "TotalDownTime": "0 Mins 0 Secs",
+        "sla_id": "113770000005151314",
+        "totalmaintenancetime": "0",
+        "expected": 90,
+        "sla_name": "composite",
+        "monitor_groups": [
+          {
+            "group_id": "113770000008151302",
+            "group_name": "zohocorp"
+          },
+          {
+            "group_id": "113770000009151302",
+            "group_name": "site24x7"
+          }
+        ],
+        "totaltime": "47308538",
+        "monitor_type": "PORT-SMTP",
+        "monitor_id": "113770000000028001",
+        "achieved": 99.35
+      }
+    ]
+  }
+}

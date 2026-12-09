@@ -1,0 +1,38 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "user_id": "5850000000004001",
+      "zaaid": "54289191",
+      "customer_name": "Zylker",
+      "monitors": [
+        {
+          "monitor_id": "5850000000007010",
+          "monitor_name": "Website-zylker.com",
+          "monitor_type": "URL",
+          "status": 0,
+          "status_name": "Down",
+          "last_polled_time": "2017-10-20T11:14:00+0530",
+          "reason": "The String \"random\" is not present in the response"
+        }
+      ]
+    },
+    {
+      "user_id": "5850000000004002",
+      "zaaid": "54289192",
+      "customer_name": "Acme",
+      "monitors": [
+        {
+          "monitor_id": "5850000000007011",
+          "monitor_name": "Mail-acme.example",
+          "monitor_type": "SMTP",
+          "status": 2,
+          "status_name": "Trouble",
+          "last_polled_time": "2017-10-20T11:14:00+0530",
+          "reason": "Slow response"
+        }
+      ]
+    }
+  ]
+}

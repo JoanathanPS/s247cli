@@ -1,0 +1,32 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": [
+    {
+      "profile_id": "726000000002465",
+      "profile_name": "Europe_Profile",
+      "primary_location": "15",
+      "restrict_alt_loc": false,
+      "secondary_check_frequency": "1800000",
+      "secondary_locations": [
+        "3",
+        "21",
+        "8",
+        "10",
+        "33",
+        "726000000005633"
+      ]
+    },
+    {
+      "profile_id": "726000000002466",
+      "profile_name": "Asia_Profile",
+      "primary_location": "14",
+      "restrict_alt_loc": true,
+      "secondary_check_frequency": "900000",
+      "secondary_locations": [
+        "1",
+        "3"
+      ]
+    }
+  ]
+}

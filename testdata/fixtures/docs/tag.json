@@ -1,0 +1,11 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "tag_id": "113770000041271035",
+    "tag_type": 1,
+    "tag_name": "Database",
+    "tag_value": "MySQL",
+    "tag_color": "#AAB3D4"
+  }
+}
