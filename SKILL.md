@@ -100,8 +100,10 @@ For a person, `-o markdown` gives the same report as Markdown, ready to share.
 
 ## Changing Site24x7
 
-Write commands: `maintenance create|update|delete`, `automations create|update|map`,
+Write commands: `maintenance create|update|delete`, `automations create|update`,
 `apply <plan.json>`. `s247cli schema` marks them with `write`.
+Mapping an automation to a monitor is not enabled (exit 2, `not_enabled`): tell the user to do it
+in the Site24x7 console.
 
 1. Run the command without `--yes`. It sends nothing, prints the plan and exits 6
    (`needs_confirmation`). Show the user the `diff` (not the raw payload) and any `notes`.

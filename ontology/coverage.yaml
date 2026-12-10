@@ -317,7 +317,7 @@ groups:
     name: "IT Automation"
     status: command
     commands: ["automations list", "automations get", "automations create", "automations update", "automations map"]
-    detail: "`automations list` and `automations get`. Writes: `automations create`, `automations update` and `automations map`."
+    detail: "`automations list` and `automations get`. Writes: `automations create` and `automations update`. `automations map` exists but is disabled (hidden, not_enabled) until it is live-tested on a test monitor."
     concepts: [it_automation]
     not_live: true
     lineage: [api.group.47, doc.coverage]

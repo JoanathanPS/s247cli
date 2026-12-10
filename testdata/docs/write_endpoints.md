@@ -52,7 +52,12 @@ Invoke URL automation (`action_type` 1):
 - The Retrieve Automation docs example has no `action_type`; s247cli then reads it
   from the list.
 
-Update Monitor (`automations map`):
+Update Monitor (`automations map`, NOT ENABLED): the command is hidden and refuses to
+run (`not_enabled`, exit 2, before any request), as does `apply` for a plan with a map
+change, until it has been run against a test monitor. The code stays behind the
+`automationsMapEnabled` guard in `internal/cli/automations_write.go`, and the
+`UpdateMonitorEP` entry stays in the apiwrite allowlist so enabling it is one line.
+`investigate` still recommends mapping, as advice to use the console.
 - The docs show a full monitor body; `action_ids` is a list of
   `{"action_id","alert_type"}` with the Action Rule constants (0 down, 1 up, 2 trouble,
   -1 any status change, 20 attribute change).

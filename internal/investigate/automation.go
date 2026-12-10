@@ -148,7 +148,7 @@ func (s *state) automation(ctx context.Context) *Automation {
 		}
 		why := fmt.Sprintf("no %s automation is mapped to this %s monitor: %s (suggested by a starting rule table, review it)", actionTypes[r.action], s.tgt.Type, r.why)
 		if reuse != nil {
-			recm("reuse", why, fmt.Sprintf("map the existing automation %q to this monitor in its IT Automation settings (s247cli v1 does not change monitors)", reuse.Name), reuse.ID)
+			recm("reuse", why, fmt.Sprintf("map the existing automation %q to this monitor in its IT Automation settings in the Site24x7 console (s247cli cannot map automations yet)", reuse.Name), reuse.ID)
 		} else {
 			recm("create", why, "Admin > IT Automation > Add, type "+actionTypes[r.action]+", then map it to this monitor", "")
 		}

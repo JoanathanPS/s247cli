@@ -144,8 +144,11 @@ command.
 | `maintenance delete <id> --confirm-name <name>` | Deletes a window | `Site24x7.Operations.Delete` |
 | `automations create` | Creates an Invoke URL automation (webhook) | `Site24x7.Operations.Create` |
 | `automations update <id>` | Changes an Invoke URL automation | `Site24x7.Operations.Update` |
-| `automations map <id> --monitor <id>` | Runs an existing automation when the monitor goes down, up or trouble | `Site24x7.Admin.Update` |
 | `apply <plan.json>` | Applies a plan saved with `--plan-out` | per change |
+
+Mapping an automation to a monitor (`automations map`) is disabled until it has been tested on a
+test monitor. It is hidden, and it and any plan with a map change exit 2 (`not_enabled`) before
+any request. Map automations in the Site24x7 console.
 
 How a write runs:
 

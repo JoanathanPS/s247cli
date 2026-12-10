@@ -27,6 +27,7 @@ func TestOntologyMatchesCommands(t *testing.T) {
 	for _, c := range schemaOf(t, h).Commands {
 		cmds[c.Command] = c
 	}
+	disabled := disabledCommands()
 	leafInOutput := func(c schemaCmd, field string) bool {
 		leaf := field[strings.LastIndex(field, ".")+1:]
 		return strings.Contains(c.Output, `"`+leaf+`"`)
@@ -36,6 +37,12 @@ func TestOntologyMatchesCommands(t *testing.T) {
 			continue // TestOntologyAccessMatchesAPI checks these
 		}
 		c, ok := cmds[m.Command]
+		if !ok && disabled[m.Command] {
+			if !slices.ContainsFunc(m.Notes, func(n string) bool { return strings.HasPrefix(n, "Disabled:") }) {
+				t.Errorf("mapping %s: command %q is disabled, so its notes must start with \"Disabled:\"", m.ID, m.Command)
+			}
+			continue
+		}
 		if !ok {
 			t.Errorf("mapping %s: no command %q", m.ID, m.Command)
 			continue
@@ -121,7 +128,7 @@ func TestOntologyAccessMatchesAPI(t *testing.T) {
 	}
 	for _, g := range o.Coverage {
 		for _, c := range g.Commands {
-			if _, ok := cmds[c]; !ok {
+			if _, ok := cmds[c]; !ok && !disabledCommands()[c] {
 				t.Errorf("coverage group %d: no command %q", g.Number, c)
 			}
 		}
@@ -335,4 +342,17 @@ func TestExplainShowsEndpoints(t *testing.T) {
 	if !access[ontology.AccessAPI] || !access[ontology.AccessNone] {
 		t.Errorf("business_hours endpoints %v", eps)
 	}
+}
+
+// disabledCommands are hidden commands that are kept in the tree but refuse to
+// run, by their schema path.
+func disabledCommands() map[string]bool {
+	root := NewRootCmd(&Deps{Env: func(string) string { return "" }})
+	out := map[string]bool{}
+	for _, c := range allCommands(root) {
+		if c != root && c.Hidden && c.Runnable() {
+			out[strings.Join(cmdPath(root, c), " ")] = true
+		}
+	}
+	return out
 }

@@ -652,7 +652,7 @@ Also called: automation, action, action_id, action_ids.
 
 Note: s247cli creates and updates only Invoke URL automations, without URL credentials.
 
-Note: Mapping an automation uses Update Monitor (version 2.1, Site24x7.Admin.Update), which takes the monitor's full body.
+Note: Mapping an automation uses Update Monitor (version 2.1, Site24x7.Admin.Update), which takes the monitor's full body. Disabled: not enabled until live-tested on a test monitor; map it in the Site24x7 console.
 
 Certification: draft.
 

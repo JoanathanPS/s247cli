@@ -31,6 +31,18 @@ var alertTypes = map[string]int{"down": 0, "up": 1, "trouble": 2, "any": -1}
 // parameters.
 var monitorReadOnly = []string{"monitor_id", "state", "is_upgrade_available", "status", "created_time", "modified_time"}
 
+// automationsMapEnabled gates "automations map". It stays false until the
+// command has been run against a test monitor; flipping it to true is the only
+// change needed to enable the command and plan files that map an automation.
+var automationsMapEnabled = false
+
+// errMapNotEnabled is the refusal returned while automationsMapEnabled is false.
+func errMapNotEnabled() error {
+	return output.Errorf(output.ExitUsage, "not_enabled",
+		"automations map needs a live test on a test monitor first; map the automation in the Site24x7 console (IT Automation settings)",
+		"automations map is not enabled yet")
+}
+
 func init() {
 	writeKinds["automation.create"] = &writeKind{
 		command: "automations create", action: "create", ep: apiwrite.CreateAutomationEP,
@@ -306,8 +318,11 @@ func newAutomationsMapCmd(a *app) *cobra.Command {
 	var on []string
 	cmd := &cobra.Command{
 		Use:   "map <action_id>",
-		Short: "Run an existing automation when a monitor changes state (dry run unless --yes)",
-		Long: `Map (reuse) an existing IT automation on a monitor: adds entries to the
+		Short: "Run an existing automation when a monitor changes state (not enabled yet)",
+		Long: `Not enabled yet: this command is hidden and refuses to run (not_enabled, exit 2)
+until it has been tested on a test monitor.
+
+Map (reuse) an existing IT automation on a monitor: adds entries to the
 monitor's action_ids. Update Monitor needs the monitor's full body, so the
 command reads the monitor (version 2.1) and sends it back with only
 action_ids changed; the diff shows only that key. Refused when the monitor
@@ -318,8 +333,12 @@ Dry run by default (exit 6); --yes applies with the write login
 (Site24x7.Admin.Update).`,
 		Example: `  s247cli automations map 25000001020037 --monitor 123412341234123411
   s247cli automations map 25000001020037 --monitor 123412341234123411 --on down --on trouble --yes --expect <plan_hash>`,
-		Args: cobra.ExactArgs(1),
+		Hidden: true,
+		Args:   cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if !automationsMapEnabled {
+				return errMapNotEnabled()
+			}
 			if err := checkID("action_id", args[0]); err != nil {
 				return err
 			}
@@ -336,6 +355,9 @@ Dry run by default (exit 6); --yes applies with the write login
 }
 
 func planAutomationMap(ctx context.Context, a *app, s writeSpec) (*change, error) {
+	if !automationsMapEnabled {
+		return nil, errMapNotEnabled()
+	}
 	if err := checkID("action_id", s.ID); err != nil {
 		return nil, err
 	}

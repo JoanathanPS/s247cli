@@ -89,10 +89,10 @@ func TestWriteCommandsDryRunByDefault(t *testing.T) {
 		"maintenance delete": {"maintenance", "delete", wMaint, "--confirm-name", "Weekly by days"},
 		"automations create": {"automations", "create", "--name", "Page on-call", "--url", "https://hooks.example.com/x"},
 		"automations update": {"automations", "update", wAction, "--timeout", "30"},
-		"automations map":    {"automations", "map", wAction, "--monitor", wMonitor, "--on", "down"},
 	}
 	for name := range writeCommands {
-		if name != "apply" && runs[name] == nil {
+		// "automations map" is not enabled: see TestAutomationsMapNotEnabled.
+		if name != "apply" && name != "automations map" && runs[name] == nil {
 			t.Errorf("no dry-run case for %q", name)
 		}
 	}
@@ -470,7 +470,41 @@ func TestAutomationsCreateUpdate(t *testing.T) {
 	}
 }
 
+// enableMap turns on "automations map" for one test.
+func enableMap(t *testing.T) {
+	t.Helper()
+	automationsMapEnabled = true
+	t.Cleanup(func() { automationsMapEnabled = false })
+}
+
+// While the guard is off, the command and plan files with a map change are
+// refused before any request (no reads, no writes).
+func TestAutomationsMapNotEnabled(t *testing.T) {
+	h, f := writeHarness(t)
+	n := len(f.Requests())
+	for _, args := range [][]string{
+		{"automations", "map", wAction, "--monitor", wMonitor, "--on", "down"},
+		{"automations", "map", wAction, "--monitor", wMonitor, "--yes"},
+	} {
+		if code := h.run(args...); code != output.ExitUsage || errCode(t, h) != "not_enabled" {
+			t.Errorf("%v: exit %d: %s", args, code, h.stderr.String())
+		}
+	}
+	plan := filepath.Join(t.TempDir(), "plan.json")
+	body := `{"version":1,"created":"2026-12-10T00:00:00Z","plan_hash":"x","changes":[{"ref":"chg-1","command":"automations map","hash":"x","spec":{"kind":"automation.map","id":"` + wAction + `","monitor":"` + wMonitor + `","on":["down"]}}]}`
+	if err := os.WriteFile(plan, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code := h.run("apply", plan); code != output.ExitUsage || errCode(t, h) != "not_enabled" {
+		t.Errorf("apply: exit %d: %s", code, h.stderr.String())
+	}
+	if len(f.Requests()) != n || len(f.Writes()) != 0 {
+		t.Error("a request was sent")
+	}
+}
+
 func TestAutomationsMap(t *testing.T) {
+	enableMap(t)
 	h, f := writeHarness(t)
 	args := []string{"automations", "map", wAction, "--monitor", wMonitor, "--on", "down", "--on", "trouble"}
 	h.run(args...)

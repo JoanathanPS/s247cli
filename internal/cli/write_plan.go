@@ -151,6 +151,11 @@ func runWrite(cmd *cobra.Command, a *app, specs []writeSpec, o writeOpts) error 
 		return output.Errorf(output.ExitUsage, "too_many_changes", "split the plan, or pick changes with --only",
 			"%d changes, at most %d per run", len(specs), o.maxChanges)
 	}
+	for _, s := range specs {
+		if s.Kind == "automation.map" && !automationsMapEnabled {
+			return errMapNotEnabled()
+		}
+	}
 	ctx := cmd.Context()
 	var changes []*change
 	for i, s := range specs {

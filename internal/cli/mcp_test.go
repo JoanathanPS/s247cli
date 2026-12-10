@@ -177,7 +177,10 @@ func TestMCPToolsList(t *testing.T) {
 	if p := tools["explain"]["inputSchema"].(map[string]any)["properties"].(map[string]any); p["out"] != nil || p["export"] != nil {
 		t.Errorf("explain exposes file/export flags: %v", p)
 	}
-	for _, w := range []string{"maintenance_create", "maintenance_update", "maintenance_delete", "automations_create", "automations_update", "automations_map", "apply"} {
+	if tools["automations_map"] != nil {
+		t.Error("tools/list exposes the disabled automations_map")
+	}
+	for _, w := range []string{"maintenance_create", "maintenance_update", "maintenance_delete", "automations_create", "automations_update", "apply"} {
 		tl := tools[w]
 		p := tl["inputSchema"].(map[string]any)["properties"].(map[string]any)
 		for _, hidden := range []string{"yes", "expect", "plan-out"} {

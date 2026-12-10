@@ -62,7 +62,7 @@ The same data is in the ontology catalog: [CATALOG.md](ontology/CATALOG.md) and 
 | 44 | Global Parameters | api only | Global parameters. | 1 read, 3 write |
 | 45 | Audit Logs | command | `audit list`. | 1 read, 0 write |
 | 46 | IT Automation Parameters | skipped | Request-body reference only, no endpoints. | 0 read, 0 write |
-| 47 | IT Automation | command | `automations list` and `automations get`. Writes: `automations create`, `automations update` and `automations map`. | 2 read, 4 write |
+| 47 | IT Automation | command | `automations list` and `automations get`. Writes: `automations create` and `automations update`. `automations map` exists but is disabled (hidden, not_enabled) until it is live-tested on a test monitor. | 2 read, 4 write |
 | 48 | IT Automation Logs | command | `automations logs`. | 1 read, 0 write |
 | 49 | Third-Party Integrations | api only | Third-party integrations. `integration/*` is refused (service keys and tokens). | 15 read, 31 write |
 | 50 | Tags | command | `tags list`, `tags get` and `tags monitors`. | 3 read, 3 write |

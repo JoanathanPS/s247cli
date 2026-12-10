@@ -86,7 +86,7 @@ The 86 groups of https://www.site24x7.com/help/api/. Status: command (an s247cli
 | 44 | Global Parameters | api only | Global parameters. | 1 | 3 | `global_parameter` |
 | 45 | Audit Logs | command | `audit list`. | 1 | 0 | `audit_log` |
 | 46 | IT Automation Parameters | skipped | Request-body reference only, no endpoints. | 0 | 0 | `it_automation_parameters` |
-| 47 | IT Automation | command | `automations list` and `automations get`. Writes: `automations create`, `automations update` and `automations map`. | 2 | 4 | `it_automation` |
+| 47 | IT Automation | command | `automations list` and `automations get`. Writes: `automations create` and `automations update`. `automations map` exists but is disabled (hidden, not_enabled) until it is live-tested on a test monitor. | 2 | 4 | `it_automation` |
 | 48 | IT Automation Logs | command | `automations logs`. | 1 | 0 | `automation_log` |
 | 49 | Third-Party Integrations | api only | Third-party integrations. `integration/*` is refused (service keys and tokens). | 15 | 31 | `third_party_integration` |
 | 50 | Tags | command | `tags list`, `tags get` and `tags monitors`. | 3 | 3 | `tag` |

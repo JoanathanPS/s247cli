@@ -13,7 +13,7 @@ concepts:
     synonyms: [automation, action, action_id, action_ids]
     notes:
       - "s247cli creates and updates only Invoke URL automations, without URL credentials."
-      - "Mapping an automation uses Update Monitor (version 2.1, Site24x7.Admin.Update), which takes the monitor's full body."
+      - "Mapping an automation uses Update Monitor (version 2.1, Site24x7.Admin.Update), which takes the monitor's full body. Disabled: not enabled until live-tested on a test monitor; map it in the Site24x7 console."
     lineage: [api.it_automation.write, api.monitors.update, doc.writes]
     certification: {status: draft}
 
@@ -140,6 +140,8 @@ mappings:
 
   - id: write.automation_map
     kind: write
+    notes:
+      - "Disabled: not enabled until live-tested on a test monitor. The command is hidden and refuses to run (not_enabled)."
     write:
       effect: Adds the automation to a monitor's action_ids, sending the monitor's full body with only action_ids changed.
       dry_run: Prints the action_ids diff and plan_hash and exits 6; sends nothing.

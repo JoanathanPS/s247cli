@@ -19,7 +19,9 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
   Package `internal/investigate`; plan in `docs/investigate-plan.md`; endpoints in
   `testdata/docs/investigate_endpoints.md`. Write commands wait for the TL's written sign-off.
 - Writes (2026-12-10, branch `writes`): `maintenance create|update|delete`,
-  `automations create|update|map`, `apply <plan.json>`, `auth login|logout --write`.
+  `automations create|update`, `apply <plan.json>`, `auth login|logout --write`.
+  `automations map` is disabled (hidden, `not_enabled`, exit 2) until it is live-tested on a test
+  monitor; flip `automationsMapEnabled` in `internal/cli/automations_write.go` to enable it.
   Separate `internal/apiwrite` client with an allowlist of six method+path pairs; only
   `internal/cli/write_*.go` and `*_write.go` import it. Dry run by default (exit 6
   `needs_confirmation`), `--yes` applies, `--expect <plan_hash>` refuses a stale plan
