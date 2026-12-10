@@ -65,6 +65,8 @@ The docs list POST, PUT and DELETE on most of these paths. s247cli does not use 
 ### Threshold profiles
 - Comparison operators come from Getting Started > Constants > Threshold Condition Constants: 1 greater than, 2 less than, 3 greater than or equal to, 4 less than or equal to. The investigate ontology no longer marks them as inferred.
 - Severities (trouble, critical, down) come from the same constants. The "Info" severity of anomalies is a separate table (Anomaly Severity Constants: 1 CONFIRMED, 2 LIKELY, 3 INFO).
+- Rule shapes in `GET /threshold_profiles/{id}` (checked 2026-12-10 against 72 live profiles, read-only): a plain list of rules as the attribute value (33 rules), state limits `{severity, value}` and `{polls_check, severity, strategy, value}` with no `comparison_operator` (80), the older `{comparison_operator, polls_check, strategy, trouble}` (3; the reference says `trouble` is supported until version 2.0, so it is a trouble-severity rule whose value is in `trouble`), a list with `text_attribute: true` (2 rules, text conditions: 1 equals), and the `primary`/`secondary` lists of the docs sample (none live). `{notify: "true"}` (HEALTHCHECK) is a setting, not a rule, and is skipped. The reference gives state limits no operator, so the compact rule leaves `operator` empty. 35 of the 72 profiles have rules; the others hold none.
+- `investigate` reads thresholds with the same parser (`site24x7.ThresholdRules`); its percent check looks only at rules with operator `>` or `>=`.
 - `profile_type` 1 is static, 2 Zia based (the docs say Zia, not AI) and 3 time based.
 - `secondary_check_frequency` is returned as the API sends it; its unit is not documented.
 

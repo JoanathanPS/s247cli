@@ -21,7 +21,7 @@ Every element is `draft`: no person has checked it yet. Gaps are console feature
 | Inferred facts | 104 |
 | Gaps | 421 (41 console-only features, 380 endpoints with no command) |
 | API reference groups | 86: 29 command, 48 api only, 2 refused, 7 skipped |
-| Lineage sources | 301 |
+| Lineage sources | 302 |
 | Certification | 732 of 732 elements draft |
 
 ## Contents
@@ -1510,6 +1510,7 @@ Every element cites these sources. The crawl files live outside the repository.
 | `fx.docs.tag_monitors` | docs_fixture | testdata/fixtures/docs/tag_monitors.json |  |  |
 | `fx.docs.threshold_profiles` | docs_fixture | testdata/fixtures/docs/threshold_profiles.json |  |  |
 | `fx.docs.threshold_profile` | docs_fixture | testdata/fixtures/docs/threshold_profile.json |  |  |
+| `fx.docs.threshold_profile_shapes` | docs_fixture | testdata/fixtures/docs/threshold_profile_shapes.json | synthetic, hand-written: one attribute per rule shape |  |
 | `fx.docs.notification_profiles` | docs_fixture | testdata/fixtures/docs/notification_profiles.json |  |  |
 | `fx.docs.notification_profile` | docs_fixture | testdata/fixtures/docs/notification_profile.json |  |  |
 | `fx.docs.location_profiles` | docs_fixture | testdata/fixtures/docs/location_profiles.json |  |  |

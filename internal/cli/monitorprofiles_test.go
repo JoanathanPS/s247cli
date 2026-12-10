@@ -13,7 +13,7 @@ func TestThresholdProfilesList(t *testing.T) {
 	}
 	p := l[0]
 	if p["id"] != "4000000176014" || p["name"] != "URL Threshold and Availability Profile" || p["type"] != "URL" ||
-		p["profile_type"] != "static" || p["attribute_count"] != 2.0 {
+		p["profile_type"] != "static" || p["attribute_count"] != 3.0 {
 		t.Errorf("first %v", p)
 	}
 	if _, has := p["thresholds"]; has {
@@ -49,7 +49,7 @@ func TestThresholdProfileGetFlattensRules(t *testing.T) {
 	h := t8Harness(t)
 	d := h.object("monitor-profiles", "threshold", "get", "113770000041195208")
 	rules, _ := d["thresholds"].([]any)
-	if d["profile_type"] != "static" || len(rules) != 5 {
+	if d["profile_type"] != "static" || len(rules) != 6 {
 		t.Fatalf("profile %v", d)
 	}
 	var found bool
@@ -157,5 +157,23 @@ func TestLocationProfilesFallBackToIDs(t *testing.T) {
 	l := h.list("monitor-profiles", "location", "list")
 	if l[0]["primary_location"] != "15" {
 		t.Errorf("want the ID when the name lookup fails: %v", l[0])
+	}
+}
+
+func TestThresholdProfileGetEveryShape(t *testing.T) {
+	h := t8Harness(t)
+	h.routes["/threshold_profiles/100000000000000001"] = docFixture(t, "threshold_profile_shapes.json")
+	d := h.object("monitor-profiles", "threshold", "get", "100000000000000001")
+	rules, _ := d["thresholds"].([]any)
+	if d["attribute_count"] != 7.0 || len(rules) != 10 {
+		t.Fatalf("profile %v", d)
+	}
+	for _, x := range rules {
+		r := x.(map[string]any)
+		if r["attribute"] == "agent_alert" {
+			if _, has := r["operator"]; has || r["value"] != true || r["severity"] != "trouble" {
+				t.Errorf("state rule %v", r)
+			}
+		}
 	}
 }

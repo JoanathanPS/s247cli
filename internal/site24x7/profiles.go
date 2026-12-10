@@ -85,16 +85,28 @@ func AlertMediumName(code int) string {
 	return strconv.Itoa(code)
 }
 
+// textOperatorNames are the Text Threshold Condition Constants, used when a
+// rule has text_attribute set (the value is compared as text).
+var textOperatorNames = map[int]string{
+	1: "equals", 2: "not_equals", 3: "contains", 4: "not_contains",
+	5: "on_change", 6: "matches", 7: "starts_with", 8: "ends_with",
+}
+
 // ThresholdRule is one limit of a threshold profile: when Attribute's value
 // is Operator Value for Polls polls (Strategy), the monitor goes Severity.
+// Operator is empty for state limits ({severity, value}, for example "notify
+// when the site is down: true"), which carry no comparison_operator.
+// TextAttribute is true when the value is compared as text, so Operator is one
+// of the text conditions (equals, contains ...).
 type ThresholdRule struct {
-	Attribute string `json:"attribute" yaml:"attribute"`
-	Scope     string `json:"scope,omitempty" yaml:"scope,omitempty"` // primary or secondary check
-	Severity  string `json:"severity" yaml:"severity"`
-	Operator  string `json:"operator" yaml:"operator"`
-	Value     any    `json:"value" yaml:"value"`
-	Strategy  string `json:"strategy,omitempty" yaml:"strategy,omitempty"`
-	Polls     int    `json:"polls,omitempty" yaml:"polls,omitempty"`
+	Attribute     string `json:"attribute" yaml:"attribute"`
+	Scope         string `json:"scope,omitempty" yaml:"scope,omitempty"` // primary or secondary check
+	Severity      string `json:"severity" yaml:"severity"`
+	Operator      string `json:"operator,omitempty" yaml:"operator,omitempty"`
+	Value         any    `json:"value" yaml:"value"`
+	Strategy      string `json:"strategy,omitempty" yaml:"strategy,omitempty"`
+	Polls         int    `json:"polls,omitempty" yaml:"polls,omitempty"`
+	TextAttribute bool   `json:"text_attribute,omitempty" yaml:"text_attribute,omitempty"`
 }
 
 // ThresholdProfile is the compact form of a threshold profile.
@@ -110,21 +122,43 @@ type ThresholdProfile struct {
 // ThresholdProfileColumns is the table column order for threshold profile lists.
 var ThresholdProfileColumns = []string{"id", "name", "type", "profile_type", "attribute_count"}
 
-// isRule reports whether m is one threshold rule.
-func isRule(m map[string]any) bool { _, ok := m["comparison_operator"]; return ok }
+var inlineSeverityKeys = []string{"down", "trouble", "critical"}
+
+// isRule reports whether m is one threshold rule or a state limit. A rule has
+// a comparison_operator, or a severity with a value (state limits), or the
+// older form with the limit under a "trouble", "critical" or "down" key next
+// to polls_check or strategy. Objects like {"notify": "true"} are settings,
+// not rules.
+func isRule(m map[string]any) bool {
+	if _, ok := m["comparison_operator"]; ok {
+		return true
+	}
+	if _, ok := m["severity"]; ok {
+		_, hasValue := m["value"]
+		return hasValue
+	}
+	for _, sev := range inlineSeverityKeys {
+		if _, ok := m[sev]; ok {
+			_, polls := m["polls_check"]
+			_, hasStrategy := m["strategy"]
+			return polls || hasStrategy
+		}
+	}
+	return false
+}
 
 // rulesFrom turns one rule object into rules. Besides the documented form
-// (severity and value), live profiles carry the limits inline as "trouble",
-// "critical" and "down" keys next to the operator; each becomes a rule.
+// (severity and value), older profiles carry the limit inline under a
+// "trouble", "critical" or "down" key (the API reference: "trouble ... Supported
+// until version 2.0"); each becomes a rule of that severity.
 func rulesFrom(attr, scope string, m map[string]any) []ThresholdRule {
 	if _, ok := m["severity"]; !ok {
 		var out []ThresholdRule
-		for _, sev := range []string{"down", "trouble", "critical"} {
+		for _, sev := range inlineSeverityKeys {
 			if v, ok := m[sev]; ok {
-				out = append(out, ThresholdRule{
-					Attribute: attr, Scope: scope, Severity: sev, Operator: ThresholdOperatorSymbol(toInt(m["comparison_operator"])),
-					Value: v, Polls: toInt(m["polls_check"]),
-				})
+				r := ruleFrom(attr, scope, m)
+				r.Severity, r.Value = sev, v
+				out = append(out, r)
 			}
 		}
 		if out != nil {
@@ -135,19 +169,37 @@ func rulesFrom(attr, scope string, m map[string]any) []ThresholdRule {
 }
 
 func ruleFrom(attr, scope string, m map[string]any) ThresholdRule {
-	return ThresholdRule{
-		Attribute: attr, Scope: scope,
-		Severity: ThresholdSeverityName(toIntDefault(m["severity"], -1)),
-		Operator: ThresholdOperatorSymbol(toInt(m["comparison_operator"])),
-		Value:    m["value"],
-		Strategy: ThresholdStrategyName(toInt(m["strategy"])),
-		Polls:    toInt(m["polls_check"]),
+	r := ThresholdRule{Attribute: attr, Scope: scope, Value: m["value"], Polls: toInt(m["polls_check"])}
+	if _, ok := m["severity"]; ok {
+		r.Severity = ThresholdSeverityName(toIntDefault(m["severity"], -1))
 	}
+	if _, ok := m["strategy"]; ok {
+		r.Strategy = ThresholdStrategyName(toInt(m["strategy"]))
+	}
+	if t, ok := m["text_attribute"].(bool); ok && t {
+		r.TextAttribute = true
+	}
+	if _, ok := m["comparison_operator"]; ok {
+		code := toInt(m["comparison_operator"])
+		if n, ok := textOperatorNames[code]; ok && r.TextAttribute {
+			r.Operator = n
+		} else {
+			r.Operator = ThresholdOperatorSymbol(code)
+		}
+	}
+	return r
 }
 
 // ThresholdRules flattens a profile record into rules. A threshold attribute
-// is a top-level key whose value is a rule object, a list of rule objects,
-// or an object with "primary" and/or "secondary" lists of rules.
+// is a top-level key whose value is one of:
+//   - a rule object: {comparison_operator, severity, value, strategy, polls_check}
+//     or the older {comparison_operator, trouble|critical|down, ...};
+//   - a state limit without an operator: {severity, value} or
+//     {polls_check, severity, strategy, value}, where value is a bool or number;
+//   - a list of rule objects, directly as the attribute value;
+//   - an object with "primary" and/or "secondary" lists of rules.
+//
+// Other keys (names, ids, {"notify": ...} settings) are not rules.
 func ThresholdRules(r record) []ThresholdRule {
 	keys := make([]string, 0, len(r))
 	for k := range r {

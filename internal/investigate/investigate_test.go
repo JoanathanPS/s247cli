@@ -593,3 +593,21 @@ func TestLocationsOnlyWhileOngoing(t *testing.T) {
 		t.Errorf("ended outage: %+v %+v", rep.Sections.History.Locations, rep.Conclusion)
 	}
 }
+
+// The percent check reads every rule shape through the shared parser.
+func TestThresholdChecksShapes(t *testing.T) {
+	got := thresholdChecks(mustRec(t, "threshold_profile_shapes.json"))
+	if len(got) != 1 || !strings.HasPrefix(got[0].Finding, "cpu_utilization alerts when above 5%") {
+		t.Fatalf("shapes fixture: %+v", got)
+	}
+	tp := map[string]any{
+		"memory_used": map[string]any{"primary": []any{map[string]any{"severity": 2.0, "comparison_operator": 1.0, "value": 7.0}}},
+		"disk_used":   map[string]any{"severity": 2.0, "value": true}, // state limit: no operator
+		"swap_usage":  []any{map[string]any{"severity": 2.0, "value": "Warning", "comparison_operator": 1.0, "text_attribute": true}},
+		"cpu_old":     map[string]any{"trouble": 4.0, "comparison_operator": 1.0, "polls_check": 3.0}, // older inline form
+	}
+	got = thresholdChecks(tp)
+	if len(got) != 2 || !strings.HasPrefix(got[0].Finding, "cpu_old") || !strings.HasPrefix(got[1].Finding, "memory_used.primary") {
+		t.Errorf("%+v", got)
+	}
+}

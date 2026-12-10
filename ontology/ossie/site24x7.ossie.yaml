@@ -19604,6 +19604,7 @@ nonportable_extensions:
               lineage:
                 - api.threshold_profile_get
                 - fx.docs.threshold_profile
+                - fx.docs.threshold_profile_shapes
                 - code.t8
               name: Threshold rule
               not_to_confuse:
@@ -22734,6 +22735,10 @@ nonportable_extensions:
             - id: fx.docs.threshold_profile
               kind: docs_fixture
               ref: testdata/fixtures/docs/threshold_profile.json
+            - id: fx.docs.threshold_profile_shapes
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/threshold_profile_shapes.json
+              note: 'synthetic, hand-written: one attribute per rule shape'
             - id: fx.docs.notification_profiles
               kind: docs_fixture
               ref: testdata/fixtures/docs/notification_profiles.json

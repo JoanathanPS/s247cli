@@ -10,7 +10,7 @@ import (
 
 const (
 	thresholdShape = `{"id","name","type","profile_type","attribute_count"}`
-	thresholdRule  = `"thresholds":[{"attribute","scope","severity","operator","value","strategy","polls"}]`
+	thresholdRule  = `"thresholds":[{"attribute","scope","severity","operator","value","strategy","polls","text_attribute"}]`
 )
 
 func newThresholdProfilesCmd(a *app) *cobra.Command {
@@ -72,6 +72,9 @@ Output: {"data":{` + strings.Trim(thresholdShape, "{}") + `,` + thresholdRule + 
 Each threshold is: when the attribute's value is "operator" "value" for "polls" polls
 (by "strategy"), the monitor goes "severity" (down, trouble or critical).
 "scope" is primary or secondary for response time limits, empty otherwise.
+"operator" is empty for state limits (for example notify when the site is down:
+value true); "text_attribute" is true for text limits, whose operator is equals,
+contains and so on. A setting such as {"notify": "true"} is not a limit and is left out.
 --full returns the API's record unchanged. Exit code 4 if it does not exist.`,
 		Example: "  s247cli monitor-profiles threshold get 113770000041195208",
 		IDName:  "profile_id", Path: "/threshold_profiles/%s", Version: apiV21,

@@ -70,7 +70,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <div><dt>Inferred facts</dt><dd>104</dd></div>
 <div><dt>Gaps</dt><dd>421 (41 console-only features, 380 endpoints with no command)</dd></div>
 <div><dt>API reference groups</dt><dd>86: 29 command, 48 api only, 2 refused, 7 skipped</dd></div>
-<div><dt>Lineage sources</dt><dd>301</dd></div>
+<div><dt>Lineage sources</dt><dd>302</dd></div>
 <div><dt>Certification</dt><dd>732 of 732 elements draft</dd></div>
 </dl>
 </header>
@@ -1116,8 +1116,11 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <p>One limit inside a threshold profile: when an attribute&#39;s polled value is above, below or equal to a value for a number of polls (strategy), the monitor goes trouble, critical or down. Response time limits come as primary and secondary lists (for the primary and secondary location checks).</p>
 <p class="meta">Also called: threshold, limit, comparison_operator, polls_check</p>
 <p class="meta">Not the same as <a href="#c-threshold_profile"><code>threshold_profile</code></a>: A profile is the named set of rules a monitor uses; a rule is one limit in it.</p>
-<p class="meta">Note: s247cli flattens a profile by walking its top-level keys: an object with comparison_operator is one rule, a list of such objects is several, and an object with primary/secondary lists is a response time style limit. Keys like down_location_threshold or website_content_modified have no operator and are not rules.</p>
-<p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-api.threshold_profile_get">api.threshold_profile_get</a>, <a href="#s-fx.docs.threshold_profile">fx.docs.threshold_profile</a>, <a href="#s-code.t8">code.t8</a></p>
+<p class="meta">Note: s247cli flattens a profile by walking its top-level keys. Each attribute value is one of: a rule object with comparison_operator; a state limit without an operator ({severity, value}, or with strategy and polls_check; the value is a bool or number, for example notify when the site is down); a plain list of rule objects; an object with primary/secondary lists (response time style limits); or the older form with the limit under a trouble, critical or down key (the reference: trouble is supported until version 2.0), which becomes a rule of that severity.</p>
+<p class="meta">Note: A rule without comparison_operator has an empty operator. The reference does not give state limits an operator, so none is invented. A rule with text_attribute true compares text, so its operator is read from the Text Threshold Condition Constants (1 equals, 3 contains...).</p>
+<p class="meta">Note: An object like {notify: true} (HEALTHCHECK) is a setting, not a rule, and is skipped. Plain keys such as down_location_threshold are not rules. attribute_count is the number of attributes that have at least one rule.</p>
+<p class="meta">Note: Checked 2026-12-10 against 72 live profiles (read-only): 35 profiles have rules, 118 rules in all (80 state limits, 33 list rules, 2 text rules, 3 older inline trouble rules). The other 37 profiles hold no limit attributes.</p>
+<p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-api.threshold_profile_get">api.threshold_profile_get</a>, <a href="#s-fx.docs.threshold_profile">fx.docs.threshold_profile</a>, <a href="#s-fx.docs.threshold_profile_shapes">fx.docs.threshold_profile_shapes</a>, <a href="#s-code.t8">code.t8</a></p>
 </article>
 <article id="c-threshold_severity" class="item f" data-s="threshold_severity threshold severity the status a monitor takes when a threshold rule is met: down (0), trouble (2) or critical (3). profiles severity">
 <h4>Threshold severity <code>threshold_severity</code></h4>
@@ -2728,6 +2731,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <tr id="s-fx.docs.tag_monitors" class="f" data-s="fx.docs.tag_monitors docs_fixture testdata/fixtures/docs/tag_monitors.json  "><td><code>fx.docs.tag_monitors</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/tag_monitors.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.threshold_profiles" class="f" data-s="fx.docs.threshold_profiles docs_fixture testdata/fixtures/docs/threshold_profiles.json  "><td><code>fx.docs.threshold_profiles</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/threshold_profiles.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.threshold_profile" class="f" data-s="fx.docs.threshold_profile docs_fixture testdata/fixtures/docs/threshold_profile.json  "><td><code>fx.docs.threshold_profile</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/threshold_profile.json</code></td><td></td><td></td></tr>
+<tr id="s-fx.docs.threshold_profile_shapes" class="f" data-s="fx.docs.threshold_profile_shapes docs_fixture testdata/fixtures/docs/threshold_profile_shapes.json synthetic, hand-written: one attribute per rule shape "><td><code>fx.docs.threshold_profile_shapes</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/threshold_profile_shapes.json</code></td><td>synthetic, hand-written: one attribute per rule shape</td><td></td></tr>
 <tr id="s-fx.docs.notification_profiles" class="f" data-s="fx.docs.notification_profiles docs_fixture testdata/fixtures/docs/notification_profiles.json  "><td><code>fx.docs.notification_profiles</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/notification_profiles.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.notification_profile" class="f" data-s="fx.docs.notification_profile docs_fixture testdata/fixtures/docs/notification_profile.json  "><td><code>fx.docs.notification_profile</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/notification_profile.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.location_profiles" class="f" data-s="fx.docs.location_profiles docs_fixture testdata/fixtures/docs/location_profiles.json  "><td><code>fx.docs.location_profiles</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/location_profiles.json</code></td><td></td><td></td></tr>

@@ -178,6 +178,7 @@ sources:
   - {id: fx.docs.tag_monitors, kind: docs_fixture, ref: testdata/fixtures/docs/tag_monitors.json}
   - {id: fx.docs.threshold_profiles, kind: docs_fixture, ref: testdata/fixtures/docs/threshold_profiles.json}
   - {id: fx.docs.threshold_profile, kind: docs_fixture, ref: testdata/fixtures/docs/threshold_profile.json}
+  - {id: fx.docs.threshold_profile_shapes, kind: docs_fixture, ref: testdata/fixtures/docs/threshold_profile_shapes.json, note: "synthetic, hand-written: one attribute per rule shape"}
   - {id: fx.docs.notification_profiles, kind: docs_fixture, ref: testdata/fixtures/docs/notification_profiles.json}
   - {id: fx.docs.notification_profile, kind: docs_fixture, ref: testdata/fixtures/docs/notification_profile.json}
   - {id: fx.docs.location_profiles, kind: docs_fixture, ref: testdata/fixtures/docs/location_profiles.json}

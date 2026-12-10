@@ -27,8 +27,8 @@ func TestThresholdRulesFlatten(t *testing.T) {
 	  "disk":{"severity":0,"comparison_operator":2,"value":1,"strategy":12}
 	}`)
 	rules := ThresholdRules(r)
-	if len(rules) != 6 {
-		t.Fatalf("want 6 rules, got %d: %+v", len(rules), rules)
+	if len(rules) != 7 {
+		t.Fatalf("want 7 rules, got %d: %+v", len(rules), rules)
 	}
 	want := map[string]ThresholdRule{
 		"cpu_utilization/trouble":           {Attribute: "cpu_utilization", Severity: "trouble", Operator: ">", Value: 80.0, Polls: 3},
@@ -49,10 +49,10 @@ func TestThresholdRulesFlatten(t *testing.T) {
 		}
 	}
 	p := ThresholdProfileFrom(r)
-	if p.AttributeCount != 4 || p.Thresholds != nil || p.ProfileType != "static" {
+	if p.AttributeCount != 5 || p.Thresholds != nil || p.ProfileType != "static" {
 		t.Errorf("list form %+v", p)
 	}
-	if d := ThresholdProfileDetailFrom(r); len(d.Thresholds) != 6 {
+	if d := ThresholdProfileDetailFrom(r); len(d.Thresholds) != 7 {
 		t.Errorf("detail form %+v", d)
 	}
 }
@@ -124,5 +124,62 @@ func TestAPMRUMStringsAndGaps(t *testing.T) {
 	p := APMAppFrom(rec(t, `{"application_info":{"application_id":"1","application_name":"n","instance_count":2},"response_time_data":{"response_time":"12.5"}}`))
 	if p.ResponseMs == nil || *p.ResponseMs != 12.5 || p.Apdex != nil || p.Availability != "" || p.InstanceCount != 2 {
 		t.Errorf("%+v", p)
+	}
+}
+
+// threshold_profile_shapes.json is a synthetic profile with one attribute for
+// every value shape live threshold profiles carry.
+func TestThresholdRulesEveryShape(t *testing.T) {
+	var r record
+	if err := json.Unmarshal(fixture(t, "threshold_profile_shapes.json"), &r); err != nil {
+		t.Fatal(err)
+	}
+	rules := ThresholdRules(r)
+	by := map[string][]ThresholdRule{}
+	for _, x := range rules {
+		by[x.Attribute] = append(by[x.Attribute], x)
+	}
+	if len(rules) != 10 || len(by) != 7 {
+		t.Fatalf("want 10 rules on 7 attributes, got %d on %d: %+v", len(rules), len(by), rules)
+	}
+	// Plain list directly as the attribute value.
+	if got := by["cpu_utilization"]; len(got) != 2 || got[0].Operator != ">=" || got[0].Value != 5.0 || got[0].Severity != "trouble" ||
+		got[0].Strategy != "poll_count" || got[0].Polls != 3 || got[1].Severity != "critical" || got[1].Strategy != "poll_avg" {
+		t.Errorf("list shape %+v", got)
+	}
+	// primary and secondary lists.
+	if got := by["response_time_threshold"]; len(got) != 2 || got[0].Scope != "primary" || got[1].Scope != "secondary" || got[1].Severity != "critical" {
+		t.Errorf("primary/secondary shape %+v", got)
+	}
+	// State limits carry no operator: {severity, value} and with strategy and polls.
+	want := map[string]ThresholdRule{
+		"agent_alert":        {Attribute: "agent_alert", Severity: "trouble", Value: true},
+		"read_timeout_alert": {Attribute: "read_timeout_alert", Severity: "critical", Value: false, Strategy: "poll_count", Polls: 2},
+		"queue_depth_alert":  {Attribute: "queue_depth_alert", Severity: "trouble", Value: 10.0, Strategy: "poll_count", Polls: 1},
+		// Older form: the limit sits under the severity key.
+		"hb_availability1": {Attribute: "hb_availability1", Severity: "trouble", Operator: ">", Value: 15.0, Strategy: "poll_count", Polls: 1},
+	}
+	for k, w := range want {
+		if len(by[k]) != 1 || !reflect.DeepEqual(by[k][0], w) {
+			t.Errorf("%s: got %+v want %+v", k, by[k], w)
+		}
+	}
+	// Text rules use the text conditions.
+	if got := by["service_state"]; len(got) != 2 || !got[0].TextAttribute || got[0].Operator != "equals" || got[0].Value != "Warning" || got[1].Operator != "contains" {
+		t.Errorf("text shape %+v", got)
+	}
+	// A setting like {"notify": "true"} and plain numbers are not rules.
+	if len(by["health_check_settings"]) != 0 || len(by["down_location_threshold"]) != 0 {
+		t.Error("settings counted as rules")
+	}
+	if d := ThresholdProfileDetailFrom(r); d.AttributeCount != 7 || len(d.Thresholds) != 10 {
+		t.Errorf("detail %+v", d)
+	}
+	if p := ThresholdProfileFrom(r); p.AttributeCount != 7 || p.Thresholds != nil {
+		t.Errorf("list %+v", p)
+	}
+	b, _ := json.Marshal(by["agent_alert"][0])
+	if string(b) != `{"attribute":"agent_alert","severity":"trouble","value":true}` {
+		t.Errorf("compact json %s", b)
 	}
 }

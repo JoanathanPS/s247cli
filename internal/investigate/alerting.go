@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/JoanathanPS/s247cli/internal/site24x7"
 )
 
 // alerting builds section 3: who would be told, how fast, and what looks
@@ -245,50 +247,34 @@ func escalationLevels(np rec) int {
 var percentKeys = []string{"cpu", "memory", "mem_", "disk", "swap", "utilization", "percent", "usage"}
 
 // thresholdChecks flags percent thresholds that are set so low they
-// fire on normal load (e.g. cpu > 5 instead of 95). It walks the profile
-// generically: Site24x7 has many shapes per monitor type.
+// fire on normal load (e.g. cpu > 5 instead of 95). It reads the profile
+// with the same parser as "monitor-profiles threshold get"
+// (site24x7.ThresholdRules), so every shape Site24x7 returns is seen:
+// rule lists, primary/secondary lists and the older inline "trouble" form.
+// State limits and text rules carry no numeric comparison and are skipped.
 //
-// comparison_operator 1 is read as ">" and 3 as ">=". Inferred: the API
-// reference has no constant table and the UI crawl did not capture the
-// threshold form. Checked 2026-12-09 against 72 live threshold profiles
-// (read-only): 1 goes with response_time 2000 and sku_util_high 80 (">"),
-// 3 with no_of_critical 1 (">= 1"), and 2 with DAYS_TO_EXPIRE 30 and
-// apdex 0.5 ("<"). Consistent, but still a reading, so findings say "inferred".
+// Operators are the Threshold Condition Constants of the API reference:
+// 1 is ">" and 3 is ">=".
 func thresholdChecks(tp rec) []Finding {
 	var out []Finding
-	var walk func(key string, v any)
-	walk = func(key string, v any) {
-		switch x := v.(type) {
-		case []any:
-			for _, e := range x {
-				walk(key, e)
-			}
-		case map[string]any:
-			op := toInt(x["comparison_operator"], 0)
-			for _, vk := range []string{"value", "trouble", "critical"} {
-				val, ok := num(x[vk])
-				if !ok || !isPercentKey(key) || (op != 1 && op != 3) {
-					continue
-				}
-				if val > 0 && val < 20 {
-					out = append(out, Finding{
-						Rule: "threshold_too_low", Severity: "high",
-						Finding:  fmt.Sprintf("%s alerts when above %g%%, which normal load reaches", key, val),
-						Evidence: fmt.Sprintf("%s: %s %g (comparison_operator %d, read as greater than; inferred)", key, vk, val, op),
-						FixHint:  "check the value: thresholds like this are usually 80 to 95",
-					})
-				}
-			}
-			for k, e := range x {
-				switch e.(type) {
-				case map[string]any, []any:
-					walk(key+"."+k, e)
-				}
-			}
+	for _, r := range site24x7.ThresholdRules(tp) {
+		if r.TextAttribute || (r.Operator != ">" && r.Operator != ">=") || !isPercentKey(r.Attribute) {
+			continue
 		}
-	}
-	for k, v := range tp {
-		walk(k, v)
+		val, ok := num(r.Value)
+		if !ok || val <= 0 || val >= 20 {
+			continue
+		}
+		key := r.Attribute
+		if r.Scope != "" {
+			key += "." + r.Scope
+		}
+		out = append(out, Finding{
+			Rule: "threshold_too_low", Severity: "high",
+			Finding:  fmt.Sprintf("%s alerts when above %g%%, which normal load reaches", key, val),
+			Evidence: fmt.Sprintf("%s: %s when %s %g", key, r.Severity, r.Operator, val),
+			FixHint:  "check the value: thresholds like this are usually 80 to 95",
+		})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Finding < out[j].Finding })
 	return out

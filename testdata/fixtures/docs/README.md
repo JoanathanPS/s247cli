@@ -11,3 +11,6 @@ a second record was added by hand with made-up IDs and names (`192.0.2.x` addres
 compact output.
 
 `sla_executive_summary_live.json` is not from the docs. It holds made-up values in the shape the live API returns when no SLA is configured (see `testdata/docs/t8_endpoints.md`).
+
+`threshold_profile_shapes.json` is not from the docs. It is a synthetic profile written by hand with
+made-up names and IDs, one attribute for each value shape a threshold profile can carry.

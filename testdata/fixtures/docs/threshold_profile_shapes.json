@@ -1,0 +1,91 @@
+{
+    "code": 0,
+    "message": "success",
+    "data": {
+        "profile_id": "100000000000000001",
+        "profile_name": "Synthetic shapes profile",
+        "type": "SERVER",
+        "subtype": "",
+        "profile_type": 1,
+        "cpu_utilization": [
+            {
+                "severity": 2,
+                "comparison_operator": 3,
+                "value": 5,
+                "strategy": 1,
+                "polls_check": 3
+            },
+            {
+                "severity": 3,
+                "comparison_operator": 3,
+                "value": 95,
+                "strategy": 2,
+                "polls_check": 5
+            }
+        ],
+        "response_time_threshold": {
+            "primary": [
+                {
+                    "severity": 2,
+                    "comparison_operator": 1,
+                    "value": 1000,
+                    "strategy": 1,
+                    "polls_check": 5
+                }
+            ],
+            "secondary": [
+                {
+                    "severity": 3,
+                    "comparison_operator": 1,
+                    "value": 2000,
+                    "strategy": 3,
+                    "polls_check": 5
+                }
+            ]
+        },
+        "agent_alert": {
+            "severity": 2,
+            "value": true
+        },
+        "read_timeout_alert": {
+            "polls_check": 2,
+            "severity": 3,
+            "strategy": 1,
+            "value": false
+        },
+        "queue_depth_alert": {
+            "polls_check": 1,
+            "severity": 2,
+            "strategy": 1,
+            "value": 10
+        },
+        "hb_availability1": {
+            "comparison_operator": 1,
+            "polls_check": 1,
+            "strategy": 1,
+            "trouble": 15
+        },
+        "service_state": [
+            {
+                "severity": 2,
+                "comparison_operator": 1,
+                "value": "Warning",
+                "strategy": 1,
+                "polls_check": 1,
+                "text_attribute": true
+            },
+            {
+                "severity": 3,
+                "comparison_operator": 3,
+                "value": "Failed",
+                "strategy": 1,
+                "polls_check": 1,
+                "text_attribute": true
+            }
+        ],
+        "health_check_settings": {
+            "notify": "true"
+        },
+        "down_location_threshold": 3
+    }
+}

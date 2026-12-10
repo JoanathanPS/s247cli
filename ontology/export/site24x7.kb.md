@@ -1578,7 +1578,13 @@ Also called: threshold, limit, comparison_operator, polls_check.
 
 Not the same as threshold_profile: A profile is the named set of rules a monitor uses; a rule is one limit in it.
 
-Note: s247cli flattens a profile by walking its top-level keys: an object with comparison_operator is one rule, a list of such objects is several, and an object with primary/secondary lists is a response time style limit. Keys like down_location_threshold or website_content_modified have no operator and are not rules.
+Note: s247cli flattens a profile by walking its top-level keys. Each attribute value is one of: a rule object with comparison_operator; a state limit without an operator ({severity, value}, or with strategy and polls_check; the value is a bool or number, for example notify when the site is down); a plain list of rule objects; an object with primary/secondary lists (response time style limits); or the older form with the limit under a trouble, critical or down key (the reference: trouble is supported until version 2.0), which becomes a rule of that severity.
+
+Note: A rule without comparison_operator has an empty operator. The reference does not give state limits an operator, so none is invented. A rule with text_attribute true compares text, so its operator is read from the Text Threshold Condition Constants (1 equals, 3 contains...).
+
+Note: An object like {notify: true} (HEALTHCHECK) is a setting, not a rule, and is skipped. Plain keys such as down_location_threshold are not rules. attribute_count is the number of attributes that have at least one rule.
+
+Note: Checked 2026-12-10 against 72 live profiles (read-only): 35 profiles have rules, 118 rules in all (80 state limits, 33 list rules, 2 text rules, 3 older inline trouble rules). The other 37 profiles hold no limit attributes.
 
 Certification: draft.
 
