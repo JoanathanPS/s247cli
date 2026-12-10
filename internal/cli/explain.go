@@ -54,19 +54,21 @@ operations so an agent cannot call them and skip the dry run; add
 --include-writes to keep them. The kb export always lists the write endpoints
 in its table (it describes them, it does not expose them as tools).
 docs/ontology/CATALOG.md,
-docs/ontology/catalog.html and docs/coverage.md are these exports.`,
+docs/ontology/catalog.html and docs/coverage.md are these exports.
+` + "\n" + outNote,
 		Example: `  s247cli explain availability_pct
   s247cli explain "monitor status"
   s247cli explain status 2
   s247cli explain summary.mttr
   s247cli explain --search outage
-  s247cli explain --export ossie > site24x7.ossie.yaml
+  s247cli explain --export ossie --out site24x7.ossie.yaml
   s247cli explain --export openapi --out site24x7.openapi.yaml
   s247cli explain --export openapi --include-writes --out site24x7.openapi.yaml
   s247cli explain --export kb --out site24x7.kb.md
-  s247cli explain --export html --out catalog.html
   s247cli explain --export catalog --out CATALOG.md
-  s247cli explain --export coverage`,
+  s247cli explain --export coverage --out docs/coverage.md
+  # In Windows PowerShell 5.1, ">" writes UTF-16: use --out instead
+  s247cli explain --export html --out catalog.html`,
 		Args: cobra.MaximumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			o, err := ontology.Load()
@@ -129,9 +131,9 @@ docs/ontology/catalog.html and docs/coverage.md are these exports.`,
 	}
 	cmd.Flags().StringVar(&search, "search", "", "list terms whose id, name, synonyms or definition contain this text")
 	cmd.Flags().StringVar(&export, "export", "", "print the whole ontology in another format: "+exportNames)
-	cmd.Flags().StringVar(&out, "out", "", "with --export: write to this file instead of stdout")
+	cmd.Flags().StringVar(&out, "out", "", outFlagHelp)
 	cmd.Flags().BoolVar(&includeWrites, "include-writes", false, "with --export openapi: also include write operations (left out by default)")
-	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"endpoints":[{"id","kind","endpoint","api_version","scope","group","command","access"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie|openapi|kb|catalog|html|coverage: Apache Ossie YAML, OpenAPI 3.0 YAML (reads only unless --include-writes), a markdown knowledge base, the markdown catalog, the self-contained HTML catalog or docs/coverage.md on stdout, or in --out FILE (then {"data":{"out","format","bytes"}})`)
+	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"endpoints":[{"id","kind","endpoint","api_version","scope","group","command","access"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie|openapi|kb|catalog|html|coverage: Apache Ossie YAML, OpenAPI 3.0 YAML (reads only unless --include-writes), a markdown knowledge base, the markdown catalog, the self-contained HTML catalog or docs/coverage.md on stdout, or in --out FILE (then nothing on stdout; stderr gets one confirmation line, JSON {"data":{"out","format","bytes"}} for agents)`)
 }
 
 func notFound(o *ontology.Ontology, term string) error {

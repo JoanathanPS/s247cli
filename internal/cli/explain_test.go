@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -291,8 +292,80 @@ func TestExplainExportOut(t *testing.T) {
 	if err != nil || !strings.Contains(string(b), "## Metrics") {
 		t.Errorf("file not written: %v", err)
 	}
-	if !strings.Contains(h.stdout.String(), `"bytes"`) {
-		t.Errorf("no status on stdout: %s", h.stdout.String())
+	if h.stdout.Len() != 0 {
+		t.Errorf("stdout not empty: %s", h.stdout.String())
+	}
+	if !strings.Contains(h.stderr.String(), "bytes") {
+		t.Errorf("no confirmation on stderr: %s", h.stderr.String())
+	}
+}
+
+func TestOutFileMatchesStdout(t *testing.T) {
+	cases := [][]string{
+		{"explain", "--export", "ossie"}, {"explain", "--export", "openapi"}, {"explain", "--export", "kb"},
+		{"explain", "--export", "html"}, {"explain", "--export", "catalog"}, {"explain", "--export", "coverage"},
+		{"schema"}, {"completion", "bash"}, {"completion", "zsh"}, {"completion", "powershell"}, {"completion", "fish"},
+	}
+	for _, args := range cases {
+		h := newHarness(t)
+		if code := h.run(args...); code != 0 {
+			t.Fatalf("%v: exit %d %s", args, code, h.stderr.String())
+		}
+		want := h.stdout.String()
+		file := filepath.Join(t.TempDir(), "new", "sub", "doc.out")
+		h2 := newHarness(t)
+		if code := h2.run(append(append([]string{}, args...), "--out", file)...); code != 0 {
+			t.Fatalf("%v --out: exit %d %s", args, code, h2.stderr.String())
+		}
+		b, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		if bytes.HasPrefix(b, []byte("\xef\xbb\xbf")) || bytes.HasPrefix(b, []byte("\xff\xfe")) {
+			t.Errorf("%v: file starts with a BOM", args)
+		}
+		if bytes.Contains(b, []byte("\r")) {
+			t.Errorf("%v: file has CR bytes", args)
+		}
+		if string(b) != want {
+			t.Errorf("%v: file differs from stdout (%d vs %d bytes)", args, len(b), len(want))
+		}
+		if h2.stdout.Len() != 0 {
+			t.Errorf("%v: stdout not empty: %.100s", args, h2.stdout.String())
+		}
+		if !strings.Contains(h2.stderr.String(), "doc.out") {
+			t.Errorf("%v: confirmation does not name the file: %s", args, h2.stderr.String())
+		}
+	}
+}
+
+func TestOutFileReplacesAndFailsClearly(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "a.md")
+	if err := os.WriteFile(file, []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h := newHarness(t)
+	if code := h.run("explain", "--export", "kb", "--out", file); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	if b, _ := os.ReadFile(file); strings.HasPrefix(string(b), "old") {
+		t.Error("file not replaced")
+	}
+	if m, _ := filepath.Glob(filepath.Join(dir, ".s247cli-out-*")); len(m) != 0 {
+		t.Errorf("temp files left: %v", m)
+	}
+	// The parent of the target is a regular file, so it cannot be created.
+	h = newHarness(t)
+	if code := h.run("explain", "--export", "kb", "--out", filepath.Join(file, "x", "kb.md")); code != output.ExitUsage {
+		t.Errorf("exit %d, want %d", code, output.ExitUsage)
+	}
+	if !strings.Contains(h.stderr.String(), "write_failed") || h.stdout.Len() != 0 {
+		t.Errorf("stderr %q stdout %q", h.stderr.String(), h.stdout.String())
+	}
+	h = newHarness(t)
+	if code := h.run("schema", "--out", ""); code != output.ExitUsage {
+		t.Errorf("empty --out: exit %d, want %d", code, output.ExitUsage)
 	}
 }
 

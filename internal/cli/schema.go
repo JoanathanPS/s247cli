@@ -151,6 +151,7 @@ var envDocs = map[string]string{ //nolint:gosec // G101: names, not credentials
 }
 
 func newSchemaCmd(a *app) *cobra.Command {
+	var out string
 	cmd := &cobra.Command{
 		Use:   "schema [command...]",
 		Short: "Describe every command as JSON: flags, API endpoint, scope, output shape",
@@ -159,9 +160,11 @@ arguments, flags, the Site24x7 endpoint and OAuth scope it uses, and the shape
 of its JSON output, plus exit codes and environment variables.
 
 Give a command path (e.g. "schema reports availability") to describe only the
-commands under it. Always JSON unless -o yaml is given. Needs no login.`,
+commands under it. Always JSON unless -o yaml is given. Needs no login.
+` + "\n" + outNote,
 		Example: `  s247cli schema
   s247cli schema monitors
+  s247cli schema --out schema.json
   s247cli schema | jq '.data.commands[].command'`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := cmd.Root()
@@ -178,9 +181,17 @@ commands under it. Always JSON unless -o yaml is given. Needs no login.`,
 			if r.Format == output.Table {
 				r.Format = output.JSON
 			}
-			return r.Write(doc, nil)
+			if !cmd.Flags().Changed("out") {
+				return r.Write(doc, nil)
+			}
+			br, buf := bufferedRenderer(r)
+			if err := br.Write(doc, nil); err != nil {
+				return err
+			}
+			return emitDocument(cmd, r, buf.Bytes(), "schema", out)
 		},
 	}
+	cmd.Flags().StringVar(&out, "out", "", outFlagHelp)
 	return apiDoc(cmd, "", "", `{"data":{"name","version","read_only","writes","output","exit_codes","env","global_flags","commands":[{"command","usage","summary","aliases","flags","api":{"endpoints","scope","version"},"output","note","write":{"scope","login","default","confirm","expect","max_changes","log","dry_run_exit"},"examples","terms"}]}}`)
 }
 

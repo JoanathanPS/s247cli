@@ -1,9 +1,6 @@
 package cli
 
 import (
-	"os"
-	"strings"
-
 	"github.com/spf13/cobra"
 
 	"github.com/JoanathanPS/s247cli/internal/output"
@@ -40,15 +37,5 @@ func runExport(cmd *cobra.Command, r *output.Renderer, o *ontology.Ontology, for
 	if err != nil {
 		return err
 	}
-	if out == "" {
-		_, err = cmd.OutOrStdout().Write(b)
-		return err
-	}
-	if strings.TrimSpace(out) == "" {
-		return output.Usage("--out needs a file path")
-	}
-	if err := os.WriteFile(out, b, 0o600); err != nil {
-		return output.Errorf(output.ExitUsage, "write_failed", "check the path and permissions", "cannot write %s: %v", out, err)
-	}
-	return r.Write(map[string]any{"out": out, "format": format, "bytes": len(b)}, nil)
+	return emitDocument(cmd, r, b, format, out)
 }

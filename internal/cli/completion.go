@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"bytes"
+
 	"github.com/spf13/cobra"
 
 	"github.com/JoanathanPS/s247cli/internal/dc"
@@ -10,7 +12,7 @@ import (
 // newCompletionCmd prints shell completion scripts (Cobra's generator).
 // The scripts go to stdout as plain text, not JSON: they are meant to be
 // sourced or saved.
-func newCompletionCmd() *cobra.Command {
+func newCompletionCmd(a *app) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "completion",
 		Short: "Print a shell completion script (bash, zsh, PowerShell, fish)",
@@ -45,14 +47,30 @@ fish:
 		DisableFlagsInUseLine: true,
 	}
 	gen := func(shell string, run func(root *cobra.Command, w *cobra.Command) error) *cobra.Command {
+		var out string
 		sub := &cobra.Command{
-			Use:     shell,
-			Short:   "Print the " + shell + " completion script",
-			Example: "  s247cli completion " + shell,
-			Args:    cobra.NoArgs,
-			RunE:    func(c *cobra.Command, _ []string) error { return run(c.Root(), c) },
+			Use:   shell,
+			Short: "Print the " + shell + " completion script",
+			Long:  "Print the " + shell + " completion script on stdout, or write it with --out FILE.\n\n" + outNote,
+			Example: "  s247cli completion " + shell + "\n  s247cli completion " + shell + " --out s247cli-completion." + shell +
+				"\n  # In Windows PowerShell 5.1, \">\" writes UTF-16: use --out instead",
+			Args: cobra.NoArgs,
+			RunE: func(c *cobra.Command, _ []string) error {
+				if !c.Flags().Changed("out") {
+					return run(c.Root(), c)
+				}
+				var buf bytes.Buffer
+				c.SetOut(&buf)
+				err := run(c.Root(), c)
+				c.SetOut(nil)
+				if err != nil {
+					return err
+				}
+				return emitDocument(c, a.renderer(c), buf.Bytes(), shell+"-completion", out)
+			},
 		}
-		return apiDoc(sub, "", "", "a "+shell+" script as plain text on stdout (not JSON)")
+		sub.Flags().StringVar(&out, "out", "", outFlagHelp)
+		return apiDoc(sub, "", "", "a "+shell+" script as plain text on stdout (not JSON), or in --out FILE (nothing on stdout; stderr gets a confirmation)")
 	}
 	cmd.AddCommand(
 		gen("bash", func(r, c *cobra.Command) error { return r.GenBashCompletionV2(c.OutOrStdout(), true) }),

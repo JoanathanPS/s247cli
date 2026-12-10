@@ -17,6 +17,9 @@ credentials.json
 token.json
 config.local.toml
 
+# Local export output (use docs/ontology/catalog.html for the committed copy)
+/catalog.html
+
 # Raw (unscrubbed) API recordings. Only scrubbed fixtures in testdata/fixtures are committed.
 testdata/raw/
 
