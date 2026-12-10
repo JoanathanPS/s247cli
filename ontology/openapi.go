@@ -14,7 +14,8 @@ import (
 // OpenAPIVersion is the OpenAPI specification version the export targets.
 const OpenAPIVersion = "3.0.3"
 
-// The OpenAPI export lists every mapping of the ontology as one operation:
+// The OpenAPI export lists every read mapping of the ontology as one operation
+// (write mappings only with ExportOpenAPIWithWrites):
 // the endpoint, its scope as a security requirement, the API version header,
 // and whether it reads or writes (x-s247cli-kind). It works from whatever
 // mappings the ontology holds. Query parameters are not part of the ontology,
@@ -153,9 +154,17 @@ func opSummary(concept string, m *Mapping) string {
 
 func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
 
-// ExportOpenAPI renders the ontology's mappings as an OpenAPI 3.0 YAML
-// document. The output is sorted and does not depend on file order.
-func (o *Ontology) ExportOpenAPI() ([]byte, error) {
+// ExportOpenAPI renders the ontology's read mappings as an OpenAPI 3.0 YAML
+// document. Write mappings are left out: an agent that loads the file could
+// call them and skip the dry run. Use ExportOpenAPIWithWrites to keep them.
+// The output is sorted and does not depend on file order.
+func (o *Ontology) ExportOpenAPI() ([]byte, error) { return o.exportOpenAPI(false) }
+
+// ExportOpenAPIWithWrites is ExportOpenAPI plus the write mappings, each
+// marked x-s247cli-kind: write with its x-s247cli-write block.
+func (o *Ontology) ExportOpenAPIWithWrites() ([]byte, error) { return o.exportOpenAPI(true) }
+
+func (o *Ontology) exportOpenAPI(includeWrites bool) ([]byte, error) {
 	concepts := map[string]*Concept{}
 	for _, c := range o.Concepts() {
 		concepts[c.ID] = c
@@ -163,6 +172,10 @@ func (o *Ontology) ExportOpenAPI() ([]byte, error) {
 	maps := o.Mappings()
 	sort.SliceStable(maps, func(i, j int) bool { return maps[i].ID < maps[j].ID })
 
+	scopeNote := "Write operations are left out of this file (s247cli explain --export openapi --include-writes adds them)."
+	if includeWrites {
+		scopeNote = "Write operations are included: do not expose them to an agent without a human confirmation step."
+	}
 	doc := oaDoc{
 		OpenAPI: OpenAPIVersion,
 		Info: oaInfo{
@@ -174,7 +187,7 @@ func (o *Ontology) ExportOpenAPI() ([]byte, error) {
 				"Auth is a Zoho OAuth access token sent as Authorization: Zoho-oauthtoken <token>. " +
 				"x-s247cli-kind is read for a GET that only reads, write for a call that changes Site24x7; " +
 				"in s247cli a write is a dry run unless --yes is given, and a person must confirm it before use. " +
-				"Query parameters (such as period) are not modelled: see each operation's CLI command.",
+				"Query parameters (such as period) are not modelled: see each operation's CLI command. " + scopeNote,
 		},
 		Paths: map[string]oaPath{},
 		Extensions: map[string]any{
@@ -188,6 +201,9 @@ func (o *Ontology) ExportOpenAPI() ([]byte, error) {
 	scopes := map[string]string{}
 	tagSeen := map[string]bool{}
 	for _, m := range maps {
+		if m.Kind == MappingWrite && !includeWrites {
+			continue
+		}
 		method, path, params, query := oaEndpoint(m.Endpoint)
 		if method == "" || path == "" {
 			return nil, fmt.Errorf("mapping %s: cannot parse endpoint %q", m.ID, m.Endpoint)

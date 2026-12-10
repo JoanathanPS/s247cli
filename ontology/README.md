@@ -36,7 +36,7 @@ the Site24x7 API reference and how s247cli covers each one.
 | `investigate.yaml`, `ui_only.yaml` | Terms of the investigate report; console features with no API (`ui_only`) |
 | `coverage.yaml` | The 86 API reference groups: status, commands, concepts. `docs/coverage.md` is generated from it |
 | `ossie/site24x7.ossie.yaml` | Generated Apache Ossie export. Do not edit by hand |
-| `export/` | Generated OpenAPI and knowledge-base exports. Do not edit by hand |
+| `export/` | Generated OpenAPI (reads only) and knowledge-base exports. Do not edit by hand |
 
 Generated from the ontology, and checked by golden tests:
 

@@ -121,10 +121,31 @@ func TestOpenAPIShape(t *testing.T) {
 			}
 		}
 	}
-	for id := range kindOf {
-		if !covered[id] {
+	for id, kind := range kindOf {
+		switch {
+		case kind == MappingWrite && covered[id]:
+			t.Errorf("write mapping %s is in the default openapi", id)
+		case kind != MappingWrite && !covered[id]:
 			t.Errorf("mapping %s missing from openapi", id)
 		}
+	}
+	if strings.Contains(string(b), "x-s247cli-kind: write") {
+		t.Error("default openapi has a write operation")
+	}
+}
+
+func TestOpenAPIIncludeWrites(t *testing.T) {
+	o := load(t)
+	all, err := o.ExportOpenAPIWithWrites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, _ := o.ExportOpenAPI()
+	if !strings.Contains(string(all), "x-s247cli-kind: write") {
+		t.Error("--include-writes export has no write operation")
+	}
+	if len(all) <= len(def) {
+		t.Error("--include-writes export is not larger than the default")
 	}
 }
 
@@ -179,7 +200,14 @@ func TestExportsWriteMapping(t *testing.T) {
 	if err := o.index(); err != nil {
 		t.Fatal(err)
 	}
-	b, err := o.ExportOpenAPI()
+	def, err := o.ExportOpenAPI()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(def), "put:") || strings.Contains(string(def), "x-s247cli-kind: write") {
+		t.Errorf("default openapi has the write operation: %s", def)
+	}
+	b, err := o.ExportOpenAPIWithWrites()
 	if err != nil {
 		t.Fatal(err)
 	}

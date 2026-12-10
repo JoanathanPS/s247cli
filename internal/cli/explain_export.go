@@ -24,10 +24,17 @@ var exportFormats = map[string]func(*ontology.Ontology) ([]byte, error){
 const exportNames = "ossie, openapi, kb, catalog, html or coverage"
 
 // runExport prints one export to stdout, or writes it to out.
-func runExport(cmd *cobra.Command, r *output.Renderer, o *ontology.Ontology, format, out string) error {
+// includeWrites only applies to the openapi format.
+func runExport(cmd *cobra.Command, r *output.Renderer, o *ontology.Ontology, format, out string, includeWrites bool) error {
 	gen, ok := exportFormats[format]
 	if !ok {
 		return output.Usage("--export must be %s, got %q", exportNames, format)
+	}
+	if includeWrites {
+		if format != "openapi" {
+			return output.Usage("--include-writes only applies to --export openapi")
+		}
+		gen = (*ontology.Ontology).ExportOpenAPIWithWrites
 	}
 	b, err := gen(o)
 	if err != nil {

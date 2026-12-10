@@ -7,19 +7,18 @@ s247cli can generate two files from its built-in ontology, offline (no login, no
 | OpenAPI 3.0 YAML | `s247cli explain --export openapi --out site24x7.openapi.yaml` | Source for custom tools (one per operation) |
 | Markdown knowledge base | `s247cli explain --export kb --out site24x7.kb.md` | Document for the agent's knowledge base |
 
-Without `--out` both go to stdout. The output is sorted, so a regenerated file only differs when the
+Without `--out` both go to stdout. The OpenAPI file has read operations only; see
+"Write operations" below. The output is sorted, so a regenerated file only differs when the
 ontology changed. Both are generated from whatever the ontology holds, so new read groups and write
 mappings appear after you regenerate. The committed copies used as test goldens are in
 `ontology/export/`.
 
 ## What is in the OpenAPI file
 
-- One operation per ontology mapping: method, path, a one-line summary, the concept definition and the
+- One operation per read mapping: method, path, a one-line summary, the concept definition and the
   matching s247cli command.
-- `x-s247cli-kind` is `read` for a GET that only reads and `write` for a call that changes Site24x7.
-  Write operations also carry `x-s247cli-write` (effect, dry-run, confirmation flag, reversibility).
-  The CLI has no write commands yet; if the ontology lists write mappings, they are planned. Do not
-  expose a write operation to an agent without a human confirmation step.
+- `x-s247cli-kind` is `read` for every operation in the default file. Write mappings (calls that
+  change Site24x7) are left out; see "Write operations".
 - Each operation's `security` names its OAuth scope, for example `Site24x7.Reports.Read`. The
   `zohoOAuth` scheme lists every scope in use. Its URLs are for the US data center; other data
   centers use their own Zoho accounts host (see `s247cli auth login --help`), and the `servers` list
@@ -34,6 +33,21 @@ Limits: the ontology records endpoints and response fields, not query parameters
 declare only path parameters (and a literal `?name=` in the endpoint). Query parameters such as
 `period` are missing; take them from `s247cli <command> --help` or the Site24x7 API reference and add
 them by hand. Response schemas are a plain object.
+
+## Write operations
+
+The OpenAPI export leaves out write mappings by default. A tool loaded into an external agent can be
+called directly, so the agent could change Site24x7 and skip the dry run and the confirmation that
+s247cli puts in front of every write. Keeping writes out of the file means the agent cannot reach
+them at all.
+
+`s247cli explain --export openapi --include-writes` adds them back. Those operations are marked
+`x-s247cli-kind: write` and carry `x-s247cli-write` (effect, dry-run, confirmation flag,
+reversibility). Do not expose them to an agent without a human confirmation step.
+
+The knowledge base always lists write endpoints in its endpoint table. It is a document the agent
+reads, not a set of callable tools, so it describes what exists without giving a way to call it, and
+an agent that knows a write exists can tell the user it is not available.
 
 ## What is in the knowledge base
 

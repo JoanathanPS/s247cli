@@ -251,6 +251,29 @@ func TestExplainExportOpenAPIAndKB(t *testing.T) {
 	}
 }
 
+func TestExplainExportIncludeWrites(t *testing.T) {
+	h := newHarness(t)
+	if code := h.run("explain", "--export", "openapi"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	if strings.Contains(h.stdout.String(), "x-s247cli-kind: write") {
+		t.Error("default openapi export has a write operation")
+	}
+	h = newHarness(t)
+	if code := h.run("explain", "--export", "openapi", "--include-writes"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	if !strings.Contains(h.stdout.String(), "x-s247cli-kind: write") {
+		t.Error("--include-writes has no write operation")
+	}
+	for _, args := range [][]string{{"explain", "--export", "kb", "--include-writes"}, {"explain", "--include-writes"}} {
+		h = newHarness(t)
+		if code := h.run(args...); code == 0 {
+			t.Errorf("%v: want a usage error", args)
+		}
+	}
+}
+
 func TestExplainExportOut(t *testing.T) {
 	h := newHarness(t)
 	file := filepath.Join(t.TempDir(), "kb.md")

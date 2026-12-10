@@ -14,6 +14,8 @@ func newExplainCmd(a *app) *cobra.Command {
 		search string
 		export string
 		out    string
+
+		includeWrites bool
 	)
 	cmd := &cobra.Command{
 		Use:   "explain [term] [code]",
@@ -47,7 +49,11 @@ YAML), openapi (OpenAPI 3.0 YAML), kb (markdown knowledge base), catalog
 (markdown catalog with stats, the coverage map of the 86 API reference groups,
 terms by area, metrics, mappings and lineage), html (the same catalog as one
 self-contained HTML page with a search box; no external requests, works
-offline) or coverage (docs/coverage.md). docs/ontology/CATALOG.md,
+offline) or coverage (docs/coverage.md). The openapi export leaves out write
+operations so an agent cannot call them and skip the dry run; add
+--include-writes to keep them. The kb export always lists the write endpoints
+in its table (it describes them, it does not expose them as tools).
+docs/ontology/CATALOG.md,
 docs/ontology/catalog.html and docs/coverage.md are these exports.`,
 		Example: `  s247cli explain availability_pct
   s247cli explain "monitor status"
@@ -56,6 +62,7 @@ docs/ontology/catalog.html and docs/coverage.md are these exports.`,
   s247cli explain --search outage
   s247cli explain --export ossie > site24x7.ossie.yaml
   s247cli explain --export openapi --out site24x7.openapi.yaml
+  s247cli explain --export openapi --include-writes --out site24x7.openapi.yaml
   s247cli explain --export kb --out site24x7.kb.md
   s247cli explain --export html --out catalog.html
   s247cli explain --export catalog --out CATALOG.md
@@ -72,7 +79,9 @@ docs/ontology/catalog.html and docs/coverage.md are these exports.`,
 			}
 			switch {
 			case export != "":
-				return runExport(cmd, r, o, export, out)
+				return runExport(cmd, r, o, export, out, includeWrites)
+			case includeWrites:
+				return output.Usage("--include-writes needs --export openapi")
 			case len(args) == 0 || search != "":
 				if len(args) > 0 {
 					return output.Usage("use a term or --search, not both")
@@ -121,7 +130,8 @@ docs/ontology/catalog.html and docs/coverage.md are these exports.`,
 	cmd.Flags().StringVar(&search, "search", "", "list terms whose id, name, synonyms or definition contain this text")
 	cmd.Flags().StringVar(&export, "export", "", "print the whole ontology in another format: "+exportNames)
 	cmd.Flags().StringVar(&out, "out", "", "with --export: write to this file instead of stdout")
-	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"endpoints":[{"id","kind","endpoint","api_version","scope","group","command","access"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie|openapi|kb|catalog|html|coverage: Apache Ossie YAML, OpenAPI 3.0 YAML, a markdown knowledge base, the markdown catalog, the self-contained HTML catalog or docs/coverage.md on stdout, or in --out FILE (then {"data":{"out","format","bytes"}})`)
+	cmd.Flags().BoolVar(&includeWrites, "include-writes", false, "with --export openapi: also include write operations (left out by default)")
+	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"endpoints":[{"id","kind","endpoint","api_version","scope","group","command","access"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie|openapi|kb|catalog|html|coverage: Apache Ossie YAML, OpenAPI 3.0 YAML (reads only unless --include-writes), a markdown knowledge base, the markdown catalog, the self-contained HTML catalog or docs/coverage.md on stdout, or in --out FILE (then {"data":{"out","format","bytes"}})`)
 }
 
 func notFound(o *ontology.Ontology, term string) error {

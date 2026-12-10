@@ -128,7 +128,8 @@ s247cli explain --search outage
 ```
 
 `explain --export` prints the whole ontology as `ossie`, `openapi`, `kb`, `catalog`, `html`
-or `coverage`, to stdout or a file with `--out`. The browsable results are checked in:
+or `coverage`, to stdout or a file with `--out`. The `openapi` export has read operations only; `--include-writes`
+adds the write operations (see [docs/zia.md](docs/zia.md)). The browsable results are checked in:
 [docs/ontology/CATALOG.md](docs/ontology/CATALOG.md), the offline search page
 [docs/ontology/catalog.html](docs/ontology/catalog.html), and
 [docs/coverage.md](docs/coverage.md), which lists the groups of the API reference that have no

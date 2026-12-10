@@ -77,6 +77,9 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
   fresh. Corrections from the crawl: Monitor Parameters has one GET (`monitors/steps/{monitor_id}`),
   so it is api only; Custom Reports has no GET, so it is skipped.
   MSP commands need the `Site24x7.Msp.Read` scope, not in the default login (`auth login --scopes`).
+- F1 export writes (2026-12-10): `explain --export openapi` leaves out write mappings unless
+  `--include-writes` is given, so an external agent cannot call a write and skip the dry run. The kb
+  export keeps write endpoints in its table (it describes, it does not expose). Golden is reads only.
 - T9 MCP (2026-12-10): `s247cli mcp`, a stdio MCP server (hand-written JSON-RPC 2.0, no new
   dependency). Tools are generated from the command tree (name = path joined by `_`, inputs
   from args and flags, ontology concept in the description) and run in-process. Writes are
