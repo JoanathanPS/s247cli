@@ -97,10 +97,8 @@ func (s *state) automation(ctx context.Context) *Automation {
 	}
 
 	// Failures of the target's automations in the window.
-	var runs []rec
-	if err := s.f.get(ctx, "/it_automation/log_report", nil, v20, &runs); err != nil {
-		a.fail(err)
-	}
+	runs, err := s.automationRuns(ctx, s.from, s.opt.Now)
+	a.fail(err)
 	fails := map[string]*AutomationRef{}
 	for _, r := range runs {
 		id := str(r["action_id"])

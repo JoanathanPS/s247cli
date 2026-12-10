@@ -20,10 +20,23 @@ with the default read scopes: two monitors (DNS), every call below answered,
 | `GET /mute_alerts` | 2.0 | Operations.Read | Monitors > Mute Monitor Alerts | `mute_alerts.json` |
 | `GET /audit_logs?time_greater_than&time_less_than` | 2.0 | Operations.Read | Audit Logs > Retrieve Action | `audit_logs.json` |
 | `GET /it_automation` | 2.0 | Operations.Read | IT Automation > List | `it_automation.json` (username and password redacted) |
-| `GET /it_automation/log_report` | 2.0 | Operations.Read | IT Automation Logs > Retrieve Action | `it_automation_log_report.json` |
+| `GET /it_automation/log_report?date=yyyy-mm-dd` | 2.0 | Operations.Read | IT Automation Logs > Retrieve Action | `it_automation_log_report.json` |
 | `GET /maintenance` | 2.0 | Operations.Read | Schedule Maintenances > List | `maintenance.json` |
 
 ## Notes and differences
+
+- IT automation log `date` (fixed): the docs mark `date` (yyyy-mm-dd) as mandatory on
+  `/it_automation/log_report`; earlier versions of `investigate` called it without.
+  Now the activity and automation sections send one call per calendar day of their
+  window, at most the 7 most recent days (for a longer window the report lists the gap
+  `automation_log_older_days`), then merge the days and drop repeated runs (same action, time,
+  monitor and reason). A day that fails is reported as a gap naming the day; the
+  other days still count. Timezone: the docs do not say which zone `date` is read in,
+  and the account zone is not known without another call. Days are taken in the zone
+  of the run's `Now` (local time), the same rule as `automations logs`. Run times in
+  the response carry the account offset (for example `+0530`) and the window check
+  on `executed_time` still decides what is kept, so a zone mismatch can only move a
+  run near midnight to the neighbouring day's call. Not yet checked live.
 
 - Open outage (inferred): `/reports/outage/{id}` has no field saying an outage is still
   in progress. Live (IN, 2026-12-09), an outage in progress came back with `end_time`

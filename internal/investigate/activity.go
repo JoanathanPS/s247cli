@@ -63,10 +63,8 @@ func (s *state) activity(ctx context.Context, deps *Dependencies) *Activity {
 		events = append(events, ev)
 	}
 
-	var runs []rec
-	if err := s.f.get(ctx, "/it_automation/log_report", nil, v20, &runs); err != nil {
-		a.fail(err)
-	}
+	runs, err := s.automationRuns(ctx, from, to)
+	a.fail(err)
 	for _, r := range runs {
 		tm, ok := parseTime(str(r["executed_time"]))
 		if !ok || tm.Before(from) || tm.After(to) || !names[strings.ToLower(str(r["monitor_name"]))] {

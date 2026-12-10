@@ -342,6 +342,11 @@ func (s *state) combine(ctx context.Context, rep *Report, deps *Dependencies) {
 			rep.Gaps = append(rep.Gaps, g)
 		}
 	}
+	if rep.Window.Days > maxLogDays && (sec.Activity != nil || sec.Automation != nil) {
+		rep.Gaps = append(rep.Gaps, Gap{What: "automation_log_older_days", Section: SecAutomation,
+			Reason:  fmt.Sprintf("the automation log takes one date per call, so only the last %d days of the window are read", maxLogDays),
+			Instead: "automation runs and failures older than that are not counted; use --days 7 or less to cover the whole window", ConsolePath: "Admin > IT Automation > Automation Logs"})
+	}
 }
 
 func sortCauses(cs []Cause) {

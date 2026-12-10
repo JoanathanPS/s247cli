@@ -53,7 +53,7 @@ The docs list POST, PUT and DELETE on most of these paths. s247cli does not use 
 ## Notes and differences
 
 ### IT automation log: `date` is mandatory in the docs
-`GET /it_automation/log_report` documents `date` (yyyy-mm-dd) as a mandatory query parameter. `automations logs` always sends it (default today, `--date` to change). The investigate report (`internal/investigate`) calls the endpoint without it. That code was left alone on purpose; check which behaviour the live API accepts.
+`GET /it_automation/log_report` documents `date` (yyyy-mm-dd) as a mandatory query parameter. `automations logs` always sends it (default today, `--date` to change). The investigate report (`internal/investigate`) now sends it too: one call per calendar day of its window, at most the last 7 days, merged and de-duplicated, days taken in local time like `automations logs` (fixed; see `investigate_endpoints.md`). Not yet checked live.
 
 ### Scopes
 - The MSP commands need `Site24x7.Msp.Read`. The default login does not request it: log in with `auth login --scopes Site24x7.Account.Read,Site24x7.Admin.Read,Site24x7.Reports.Read,Site24x7.Operations.Read,Site24x7.Msp.Read`. The default scopes are unchanged.
