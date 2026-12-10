@@ -17,20 +17,25 @@ builds:
       - -X github.com/JoanathanPS/s247cli/internal/cli.version={{.Version}}
       - -X github.com/JoanathanPS/s247cli/internal/cli.commit={{.ShortCommit}}
       - -X github.com/JoanathanPS/s247cli/internal/cli.date={{.CommitDate}}
-      - -X github.com/JoanathanPS/s247cli/internal/config.DefaultClientID={{ .Env.S247_DEFAULT_CLIENT_ID }}
+      - -X github.com/JoanathanPS/s247cli/internal/config.DefaultClientID={{ envOrDefault "S247_DEFAULT_CLIENT_ID" "" }}
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:
-  - formats: [tar.gz]
+  - id: s247cli
+    # Asset names: s247cli_<version>_<os>_<arch>.tar.gz (.zip on windows).
+    # scripts/install.sh and scripts/install.ps1 build these names; keep in sync.
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
     format_overrides:
       - goos: windows
         formats: [zip]
-    files: [README.md, LICENSE*, NOTICE*]
+    files: [README.md, SKILL.md]
 
 checksum:
   name_template: checksums.txt
+  algorithm: sha256
 
 release:
   prerelease: auto
@@ -39,3 +44,6 @@ release:
 changelog:
   use: git
   sort: asc
+  filters:
+    exclude:
+      - "^Merge "

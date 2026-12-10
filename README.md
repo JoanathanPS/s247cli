@@ -11,13 +11,43 @@ you pass `--yes`, and they use a separate write login.
 
 ## Install
 
-Needs Go 1.27.4 or later (see `go.mod`).
+Pick one. No admin rights are needed.
+
+**Install script.** It finds your OS and CPU, downloads the latest release from
+[GitHub Releases](https://github.com/JoanathanPS/s247cli/releases), checks its SHA-256
+against `checksums.txt`, and installs `s247cli` to a user folder
+(`~/.local/bin`, or `%LOCALAPPDATA%\s247cli\bin` on Windows). It prints how to add that
+folder to your `PATH` when it is not there yet.
+
+```sh
+# Linux and macOS
+curl -fsSL https://raw.githubusercontent.com/JoanathanPS/s247cli/main/scripts/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/JoanathanPS/s247cli/main/scripts/install.ps1 | iex
+```
+
+To pin a version, pass it: `sh install.sh v0.1.0`, or `.\install.ps1 -Version v0.1.0`
+(save the script first; `S247_VERSION` works too). `S247_INSTALL_DIR` or `-InstallDir`
+changes the folder.
+
+**Manual download.** Take the archive for your system from the latest release:
+`s247cli_<version>_<os>_<arch>.tar.gz` (`.zip` on Windows), with `os` one of `linux`,
+`darwin`, `windows` and `arch` one of `amd64`, `arm64`. Check it against `checksums.txt`
+(`sha256sum -c --ignore-missing checksums.txt`), unpack it, and put `s247cli` on your `PATH`.
+
+**From source.** Needs Go 1.27.4 or later (see `go.mod`).
 
 ```sh
 go install github.com/JoanathanPS/s247cli/cmd/s247cli@latest
 ```
 
 Or build from a checkout: `go build -o s247cli ./cmd/s247cli`.
+
+Check it works with `s247cli version`. `s247cli version --check` asks GitHub whether a newer
+release exists; it never installs anything.
 
 ## Log in
 
@@ -31,8 +61,10 @@ s247cli auth login --dc in      # opens the browser
 s247cli auth status             # data center, scopes, expiry (never the token)
 ```
 
-- Client file: `s247cli auth login --client-file client.json`, or leave `s247cli-client.json` in the config
-  directory. Format and rules: [docs/auth.md](docs/auth.md).
+- Client file: `s247cli auth login --client-file client.json` (a JSON file with `client_id` and,
+  for the device flow, `client_secret`), or leave `s247cli-client.json` in the config
+  directory. Format and rules: [docs/auth.md](docs/auth.md). Never commit that file.
+- `s247cli doctor` checks the login, data center, network and token store, and says how to fix each problem.
 - Data centers: `ae au ca cn eu in jp sa uk us`. Pick yours with `--dc` or `S247_DC`.
 - Requested scopes (read): `Site24x7.Account.Read`, `Site24x7.Admin.Read`,
   `Site24x7.Reports.Read`, `Site24x7.Operations.Read`. The write scopes are requested only
@@ -56,6 +88,51 @@ S247_ACCESS_TOKEN=$TOKEN S247_DC=in s247cli status
 ```
 
 `s247cli auth refresh` refuses to run while `S247_ACCESS_TOKEN` is set.
+
+## Five commands to start
+
+```sh
+s247cli status                                   # what is down right now
+s247cli monitors list --type URL                 # monitor configuration
+s247cli reports availability 355000002275036 --from 7d
+s247cli reports outages 355000002275036          # outages in a window
+s247cli api /monitors/status/count               # any Site24x7 GET endpoint
+```
+
+Every command has examples in `--help`.
+
+## Investigate
+
+`investigate` builds an incident report for one monitor, read-only: dependencies, outage
+history and probable causes, alerting gaps, recent changes, maintenance and IT automation.
+Recommendations are text only; nothing is changed. Causes are inferred by rules and marked
+"likely" or "possible".
+
+```sh
+s247cli investigate "Checkout API" -o table
+s247cli investigate 355000002275036 --sections deps,history
+s247cli investigate 355000002275036 -o markdown > incident.md
+```
+
+Details and limits: [docs/investigate-plan.md](docs/investigate-plan.md).
+
+## Explain
+
+`explain` defines a Site24x7 term, metric, output field or coded value from a built-in
+ontology. It works offline, with no login.
+
+```sh
+s247cli explain availability_pct
+s247cli explain status 2
+s247cli explain --search outage
+```
+
+`explain --export` prints the whole ontology as `ossie`, `openapi`, `kb`, `catalog`, `html`
+or `coverage`, to stdout or a file with `--out`. The browsable results are checked in:
+[docs/ontology/CATALOG.md](docs/ontology/CATALOG.md), the offline search page
+[docs/ontology/catalog.html](docs/ontology/catalog.html), and
+[docs/coverage.md](docs/coverage.md), which lists the groups of the API reference that have no
+command.
 
 ## Changing Site24x7
 
@@ -131,15 +208,6 @@ listed in [docs/coverage.md](docs/coverage.md); read them with `s247cli api <pat
 The ontology catalog, [docs/ontology/CATALOG.md](docs/ontology/CATALOG.md) and the offline
 [catalog.html](docs/ontology/catalog.html), lists every term, metric and endpoint.
 
-```sh
-s247cli status
-s247cli status --status down,critical -o table
-s247cli monitors list --type URL
-s247cli reports availability 355000002275036 --from 7d
-s247cli dashboards list
-s247cli api /monitors/status/count
-```
-
 ## Output
 
 - On success, stdout gets one JSON document, `{"data":...,"meta":{"count":N,"truncated":false}}`.
@@ -187,6 +255,25 @@ s247cli api /monitors/status/count
 
 ## For AI agents
 
-Start with `s247cli schema`. [SKILL.md](SKILL.md) is a ready-made skill file that
-explains how to use the CLI. [AGENTS.md](AGENTS.md) is for agents working on this
-repository.
+- `s247cli schema` describes every command, flag, endpoint, scope and output shape as JSON.
+  Start there.
+- [SKILL.md](SKILL.md) is a ready-made skill file that explains how to use the CLI.
+- Agent mode is automatic: when an AI agent is detected, output is compact JSON and errors
+  are JSON on stderr. `S247_AGENT=1` or `S247_AGENT=0` forces it either way.
+- `s247cli mcp` runs a local MCP server over stdio. Each read command is a tool; writes are
+  dry runs unless the server starts with `--allow-writes` and the call carries the
+  `plan_hash`. Setup for Claude Code and Claude Desktop: [docs/mcp.md](docs/mcp.md).
+  Quick start: `claude mcp add s247 -- s247cli mcp`.
+- Writes always dry-run first. An agent must pass `--yes --expect <plan_hash>` to apply one
+  (see [Changing Site24x7](#changing-site24x7)).
+- [AGENTS.md](AGENTS.md) is for agents working on this repository.
+
+## More documentation
+
+- [docs/auth.md](docs/auth.md): login, client file, profiles, token stores
+- [docs/mcp.md](docs/mcp.md): the MCP server
+- [docs/coverage.md](docs/coverage.md): which API groups have commands
+- [docs/ontology/CATALOG.md](docs/ontology/CATALOG.md): terms, metrics and endpoints
+- [docs/investigate-plan.md](docs/investigate-plan.md): how `investigate` works
+- [docs/STATUS.md](docs/STATUS.md): current state, decisions and known API quirks
+- [testdata/docs/write_endpoints.md](testdata/docs/write_endpoints.md): write endpoint notes
