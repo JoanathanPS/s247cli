@@ -7,12 +7,16 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/JoanathanPS/s247cli/internal/api"
+	"github.com/JoanathanPS/s247cli/internal/auth"
+	"github.com/JoanathanPS/s247cli/internal/zohotest"
 )
 
 // TestClientMethods fails on any new method: each write is a reviewed change.
@@ -145,6 +149,7 @@ func TestRefreshOnceOn401(t *testing.T) {
 	c := &Client{BaseURL: srv.URL, Token: func(_ context.Context, force bool) (string, error) {
 		if force {
 			forced++
+			return "w2", nil
 		}
 		return "w", nil
 	}}
@@ -153,5 +158,92 @@ func TestRefreshOnceOn401(t *testing.T) {
 	}
 	if len(*reqs) != 2 || forced != 1 {
 		t.Errorf("requests=%d forced=%d", len(*reqs), forced)
+	}
+}
+
+// writeRig is a write client whose tokens come from auth.Manager and a fake
+// accounts server, with a stored token of the given age.
+func writeRig(t *testing.T, age time.Duration, status int, header, body string) (*Client, *zohotest.Server, *int) {
+	t.Helper()
+	z := zohotest.New("cid")
+	t.Cleanup(z.Close)
+	access, refresh := z.Grant("Site24x7.Operations.Create")
+	store := &auth.FileStore{Path: filepath.Join(t.TempDir(), "credentials.json")}
+	now := time.Now()
+	if err := store.Save("default", &auth.Token{AccessToken: access, RefreshToken: refresh, ClientID: "cid",
+		AccountsServer: z.URL, ExpiresAt: now.Add(time.Hour - age), ObtainedAt: now.Add(-age)}); err != nil {
+		t.Fatal(err)
+	}
+	m := &auth.Manager{Store: store, Profile: "default", Guard: &auth.RefreshGuard{}}
+	var mu sync.Mutex
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		mu.Lock()
+		hits++
+		mu.Unlock()
+		if header != "" {
+			w.Header().Set("Retry-After", header)
+		}
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(srv.Close)
+	return &Client{BaseURL: srv.URL, Token: func(ctx context.Context, force bool) (string, error) {
+		tok, err := m.Token(ctx, force)
+		if err != nil {
+			return "", err
+		}
+		return tok.AccessToken, nil
+	}}, z, &hits
+}
+
+func TestWriteRefreshesOncePerProcess(t *testing.T) {
+	c, z, hits := writeRig(t, 5*time.Minute, 401, "", `{"code":401,"message":"invalid oauth token"}`)
+	for i := 0; i < 5; i++ {
+		_, err := c.DeleteMaintenance(context.Background(), "1")
+		var ae *api.Error
+		if !errors.As(err, &ae) || ae.Auth != api.AuthInvalid {
+			t.Fatalf("err=%v", err)
+		}
+	}
+	if z.Calls["token:refresh_token"] != 1 {
+		t.Errorf("%d refreshes, want 1", z.Calls["token:refresh_token"])
+	}
+	if *hits != 6 { // first call retried once, the next four fail at once
+		t.Errorf("%d requests, want 6", *hits)
+	}
+}
+
+func TestWriteFreshTokenIsNotRefreshed(t *testing.T) {
+	c, z, hits := writeRig(t, 5*time.Second, 401, "", `{"error_code":1100,"message":"not authorized"}`)
+	_, err := c.DeleteMaintenance(context.Background(), "1")
+	var ae *api.Error
+	if !errors.As(err, &ae) || ae.Auth != api.AuthDenied {
+		t.Fatalf("err=%v", err)
+	}
+	if z.Calls["token:refresh_token"] != 0 || *hits != 1 {
+		t.Errorf("refreshes=%d requests=%d", z.Calls["token:refresh_token"], *hits)
+	}
+}
+
+func TestWrite429KeepsRetryAfterAndDoesNotRefreshOrRetry(t *testing.T) {
+	c, z, hits := writeRig(t, 5*time.Minute, 429, "30", `{"error_code":429,"message":"Too many requests"}`)
+	_, err := c.CreateMaintenance(context.Background(), map[string]any{})
+	var ae *api.Error
+	if !errors.As(err, &ae) || ae.HTTPStatus != 429 || ae.RetryAfter != "30" {
+		t.Fatalf("err=%v", err)
+	}
+	if z.Calls["token:refresh_token"] != 0 || *hits != 1 {
+		t.Errorf("refreshes=%d requests=%d", z.Calls["token:refresh_token"], *hits)
+	}
+}
+
+func TestWriteRefreshEndpoint429IsRateLimited(t *testing.T) {
+	c, z, _ := writeRig(t, 5*time.Minute, 401, "", `{"code":401,"message":"invalid oauth token"}`)
+	z.SetRateLimit(429, "9")
+	_, err := c.DeleteMaintenance(context.Background(), "1")
+	var oe *auth.OAuthError
+	if !errors.As(err, &oe) || !oe.RateLimited() || oe.RetryAfter != "9" {
+		t.Fatalf("err=%v", err)
 	}
 }

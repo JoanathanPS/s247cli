@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"sync"
 	"time"
 )
 
@@ -23,6 +24,39 @@ type Manager struct {
 	EnvDC    string
 	// AccountsURL overrides the stored accounts server (tests only).
 	AccountsURL string
+	// Guard holds the refresh policy state. Share one between every Manager of
+	// a profile in a process; nil gives this Manager a private one.
+	Guard *RefreshGuard
+}
+
+// FreshTokenAge is how young a token must be for a 401 to be blamed on the
+// resource instead of the token: no forced refresh is made for it.
+const FreshTokenAge = 60 * time.Second
+
+// failureMemory is how long a failed refresh is remembered, so parallel
+// callers and later requests do not each hit the accounts server again.
+const failureMemory = 60 * time.Second
+
+// RefreshGuard is the per-process refresh state. Zoho rate-limits token
+// refreshes (10 access tokens per 10 minutes per refresh token), so:
+//   - a refresh forced by a 401 happens at most once per process;
+//   - parallel callers wait on one refresh and share its result;
+//   - a failed refresh is remembered for a minute instead of retried.
+//
+// Refreshes because the access token is about to expire are not limited.
+type RefreshGuard struct {
+	mu        sync.Mutex
+	forced    bool // a refresh forced by a 401 was attempted
+	err       error
+	errAt     time.Time
+	refreshes int
+}
+
+// Refreshes reports how many token refreshes this guard has seen succeed.
+func (g *RefreshGuard) Refreshes() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.refreshes
 }
 
 // RefreshSkew is how long before expiry a token is refreshed.
@@ -48,7 +82,12 @@ func (m *Manager) Current() (*Token, string, error) {
 }
 
 // Token returns a token that is valid for at least RefreshSkew, refreshing
-// and saving it if needed. force refreshes unconditionally (used after a 401).
+// and saving it if needed.
+//
+// force is set after a 401. It refreshes at most once per process, and not at
+// all when the token is under FreshTokenAge old: then the stored token is
+// returned unchanged, and the caller must not retry with it. Callers that
+// were waiting on another caller's refresh get the new token.
 func (m *Manager) Token(ctx context.Context, force bool) (*Token, error) {
 	t, src, err := m.Current()
 	if err != nil {
@@ -63,7 +102,73 @@ func (m *Manager) Token(ctx context.Context, force bool) (*Token, error) {
 	if !force && !t.ExpiringWithin(RefreshSkew, m.now()) {
 		return t, nil
 	}
-	return m.Refresh(ctx, t)
+	g := m.Guard
+	if g == nil {
+		g = &RefreshGuard{}
+		m.Guard = g
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	// Another caller may have refreshed while this one waited.
+	if t, _, err = m.Current(); err != nil {
+		return nil, err
+	}
+	if g.err != nil && m.now().Sub(g.errAt) < failureMemory {
+		return nil, g.err
+	}
+	if force {
+		if g.forced || m.fresh(t) {
+			return t, nil
+		}
+		g.forced = true
+	} else if !t.ExpiringWithin(RefreshSkew, m.now()) {
+		return t, nil
+	}
+	nt, err := m.Refresh(ctx, t)
+	if err != nil {
+		g.err, g.errAt = err, m.now()
+		return nil, err
+	}
+	g.err = nil
+	g.refreshes++
+	return nt, nil
+}
+
+// RefreshNow renews the stored token because the user asked for it (auth
+// refresh). The 401 policy does not apply, but the refresh still goes through
+// the guard so it cannot run beside another one.
+func (m *Manager) RefreshNow(ctx context.Context) (*Token, error) {
+	g := m.Guard
+	if g == nil {
+		g = &RefreshGuard{}
+		m.Guard = g
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	t, src, err := m.Current()
+	if err != nil {
+		return nil, err
+	}
+	if src == "env" {
+		return nil, ErrNotRefreshable
+	}
+	nt, err := m.Refresh(ctx, t)
+	if err != nil {
+		return nil, err
+	}
+	g.err = nil
+	g.refreshes++
+	return nt, nil
+}
+
+// fresh reports whether t was issued less than FreshTokenAge ago. A token
+// without a stored issue time is dated from its expiry and a one hour life.
+func (m *Manager) fresh(t *Token) bool {
+	at := t.ObtainedAt
+	if at.IsZero() && !t.ExpiresAt.IsZero() {
+		at = t.ExpiresAt.Add(-time.Hour)
+	}
+	return !at.IsZero() && m.now().Sub(at) < FreshTokenAge
 }
 
 // Refresh refreshes t and saves the result.

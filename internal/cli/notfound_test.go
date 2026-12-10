@@ -159,14 +159,14 @@ func TestEmptyRecordIsNotFound(t *testing.T) {
 
 // An ID that belongs to no record of the account can come back as 401 with
 // code 1100. It cannot be told from a missing scope, so it stays an auth error
-// (exit 3), with a hint that names both causes.
+// (exit 3), access_denied, with a hint that names the causes.
 func TestUnauthorizedIDStaysAuthError(t *testing.T) {
 	h := t8Harness(t)
 	h.routes["/tags/1"] = live401NoAuth
 	if code := h.run("tags", "get", "1"); code != output.ExitAuth {
 		t.Fatalf("exit %d, want 3: %s", code, h.stderr.String())
 	}
-	if !strings.Contains(h.stderr.String(), "not one of this account") {
+	if !strings.Contains(h.stderr.String(), `"access_denied"`) || !strings.Contains(h.stderr.String(), "wrong account, wrong data center, or missing scope") {
 		t.Errorf("hint: %s", h.stderr.String())
 	}
 }

@@ -39,9 +39,9 @@ tell the user to make it in the Site24x7 web console.
 | 0 | OK | |
 | 1 | API error | Report the message |
 | 2 | Bad command, flag or argument | Fix it; check `s247cli schema` |
-| 3 | Auth problem, or the plan has no API access | Ask the user to log in |
+| 3 | Auth problem, or the plan has no API access | `auth_rejected`: ask the user to log in. `access_denied`: logging in again will not help; check the ID, account, data center or scope |
 | 4 | Not found | Check the ID with a `list` command |
-| 5 | Rate limited, temporary failure or network timeout (`network_timeout`) | Wait, then retry once |
+| 5 | Rate limited (`rate_limited`), temporary failure or network timeout (`network_timeout`) | Wait (use the retry-after time if given), then retry once |
 
 ## Answering common questions
 

@@ -11,6 +11,7 @@ import (
 	"os"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -87,6 +88,25 @@ type app struct {
 	settings config.Settings
 	render   *output.Renderer
 	agent    string
+
+	guardMu sync.Mutex
+	guards  map[string]*auth.RefreshGuard
+}
+
+// guard returns the refresh guard for a store key, one per key and process, so
+// every request of a run shares one refresh budget.
+func (a *app) guard(key string) *auth.RefreshGuard {
+	a.guardMu.Lock()
+	defer a.guardMu.Unlock()
+	if a.guards == nil {
+		a.guards = map[string]*auth.RefreshGuard{}
+	}
+	g := a.guards[key]
+	if g == nil {
+		g = &auth.RefreshGuard{}
+		a.guards[key] = g
+	}
+	return g
 }
 
 type globalFlags struct {
@@ -223,7 +243,7 @@ func (a *app) providerFor(profile string) auth.Provider {
 		ClientID: a.settings.ClientID, ClientIDFromEnv: a.settings.ClientIDEnv,
 		ClientSecret: a.settings.ClientSecret, SecretFromEnv: a.settings.ClientSecretEnv,
 		ClientFile: a.settings.ClientFile, ConfigDir: a.settings.ConfigDir,
-		EnvToken: envToken, EnvDC: a.settings.DC,
+		EnvToken: envToken, EnvDC: a.settings.DC, Guard: a.guard(profile),
 		OpenBrowser: a.deps.OpenBrowser, Sleep: a.deps.Sleep, AccountsURL: a.deps.AccountsURL,
 		BrowserAvailable: func() (bool, string) { return auth.BrowserAvailable(a.deps.GOOS, a.deps.Env) },
 	}
@@ -244,6 +264,7 @@ func (a *app) writeProvider() auth.Provider {
 	}
 	w := *zp
 	w.Profile = auth.WriteKey(a.settings.Profile)
+	w.Guard = a.guard(w.Profile)
 	w.EnvToken = a.settings.WriteAccessToken
 	return &w
 }

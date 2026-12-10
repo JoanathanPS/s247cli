@@ -33,9 +33,32 @@ type Server struct {
 	access    map[string]string  // valid access tokens -> granted scope
 	devScope  string             // scope asked for by the last device_code request
 	seq       int
+	limit     rateLimit
 	Calls     map[string]int // endpoint -> count
 	Revoked   []string
 	LastForms map[string]url.Values // endpoint -> last form
+}
+
+type rateLimit struct {
+	on         bool
+	status     int
+	retryAfter string
+}
+
+// SetRateLimit makes the token endpoint answer like Zoho's "too many
+// requests" refusal: HTTP status (429 or 400) with the Access Denied body and,
+// when retryAfter is not empty, a Retry-After header. status 0 turns it off.
+func (s *Server) SetRateLimit(status int, retryAfter string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.limit = rateLimit{on: status != 0, status: status, retryAfter: retryAfter}
+}
+
+// Grant issues an access and refresh token for scope without a login, for
+// tests that start from a stored token.
+func (s *Server) Grant(scope string) (access, refresh string) {
+	out := s.issue(scope, true)
+	return out["access_token"].(string), out["refresh_token"].(string)
 }
 
 type pending struct {
@@ -151,6 +174,18 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseForm()
 	f := r.PostForm
 	s.count("token:"+f.Get("grant_type"), f)
+	s.mu.Lock()
+	lim := s.limit
+	s.mu.Unlock()
+	if lim.on {
+		if lim.retryAfter != "" {
+			w.Header().Set("Retry-After", lim.retryAfter)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(lim.status)
+		_, _ = w.Write([]byte(`{"error":"Access Denied","error_description":"You have made too many requests continuously. Please try again after some time.","status":"failure"}`))
+		return
+	}
 	if !s.checkClient(f) {
 		oauthErr(w, "invalid_client")
 		return

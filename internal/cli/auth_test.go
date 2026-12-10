@@ -222,7 +222,13 @@ func TestAuthRefreshAndAutoRefreshOn401(t *testing.T) {
 		t.Errorf("refresh did not rotate access token")
 	}
 	// Server forgets the access token: --verify must refresh once and succeed.
+	// A token under a minute old is not refreshed after a 401, so age it.
 	h.zoho.ExpireAll()
+	old, _ := h.store.Load("default")
+	old.ObtainedAt = old.ObtainedAt.Add(-2 * time.Minute)
+	if err := h.store.Save("default", old); err != nil {
+		t.Fatal(err)
+	}
 	if code := h.run("auth", "status", "--verify"); code != 0 {
 		t.Fatalf("verify after expiry exit %d: %s", code, h.stderr.String())
 	}

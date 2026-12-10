@@ -115,7 +115,7 @@ The redaction is `site24x7.Redact`. Tests assert that compact output never conta
 `s247cli api` refuses GETs that return secrets: `oauth2_providers`, `jwt`, `integration`, `msp/integration` and `device_key` (code `secret_get`).
 
 ### Unknown IDs: live behaviour and mapping (read-only smoke test, 2026-12-10)
-Every command that takes an ID was run live with a small fake ID (`1`) and with an ID that has the account's own prefix but a made-up tail. Error bodies name the code `error_code` (not `code`); the client reads both. Fake IDs with another account's prefix (for example the docs samples) come back as `401`, `error_code` 1100, "You are not authorized to perform this operation." on every endpoint. That cannot be told from a missing scope, so it stays exit 3 `auth_rejected`; its hint now names both causes.
+Every command that takes an ID was run live with a small fake ID (`1`) and with an ID that has the account's own prefix but a made-up tail. Error bodies name the code `error_code` (not `code`); the client reads both. Fake IDs with another account's prefix (for example the docs samples) come back as `401`, `error_code` 1100, "You are not authorized to perform this operation." on every endpoint. That cannot be told from a missing scope, so it stays exit 3. It is now `access_denied` (hint: wrong account, wrong data center or missing scope), and the client refreshes the token at most once per process for it.
 
 | Command | Live answer for an unknown ID | Before | Now |
 |---|---|---|---|

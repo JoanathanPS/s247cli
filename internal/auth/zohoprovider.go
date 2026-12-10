@@ -14,6 +14,9 @@ type ZohoProvider struct {
 	Profile string
 	HTTP    *http.Client
 	Now     func() time.Time
+	// Guard is shared by every request of this process, so a 401 refreshes at
+	// most once. Nil means a private one per call (no sharing).
+	Guard *RefreshGuard
 
 	// Client settings, already merged from env and config.toml.
 	ClientID        string
@@ -93,7 +96,7 @@ func (p *ZohoProvider) secretFor(clientID string) string {
 func (p *ZohoProvider) manager() *Manager {
 	return &Manager{
 		Store: p.Store, Profile: p.Profile, SecretFor: p.secretFor, HTTP: p.HTTP, Now: p.Now,
-		EnvToken: p.EnvToken, EnvDC: p.EnvDC, AccountsURL: p.AccountsURL,
+		EnvToken: p.EnvToken, EnvDC: p.EnvDC, AccountsURL: p.AccountsURL, Guard: p.Guard,
 	}
 }
 
@@ -135,7 +138,7 @@ func (p *ZohoProvider) Refresh(ctx context.Context) (*Token, error) {
 	if p.EnvToken != "" {
 		return nil, ErrNotRefreshable
 	}
-	return p.manager().Token(ctx, true)
+	return p.manager().RefreshNow(ctx)
 }
 
 // Logout revokes the refresh token at Zoho (unless LocalOnly) and deletes the

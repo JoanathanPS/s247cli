@@ -533,6 +533,9 @@ func (a *app) writeClient() (*apiwrite.Client, *auth.Token, error) {
 		Token: func(ctx context.Context, force bool) (string, error) {
 			tok, err := p.Token(ctx, force)
 			if err != nil {
+				if rl := rateLimitedError(err); rl != nil {
+					return "", rl
+				}
 				return "", output.Errorf(output.ExitAuth, "write_login_required", "run: s247cli auth login --write", "write login: %s", err)
 			}
 			return tok.AccessToken, nil
@@ -543,7 +546,7 @@ func (a *app) writeClient() (*apiwrite.Client, *auth.Token, error) {
 // writeAPIError maps a write failure; a 401/403 points at the write login.
 func writeAPIError(err error) error {
 	e := output.AsError(apiError(err))
-	if e.Exit == output.ExitAuth && e.Code == "auth_rejected" {
+	if e.Exit == output.ExitAuth && e.Code == codeAuthRejected {
 		e.Hint = "run: s247cli auth login --write (check the write login has the needed scope)"
 	}
 	return e

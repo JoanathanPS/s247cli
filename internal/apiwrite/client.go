@@ -54,6 +54,8 @@ type Client struct {
 	HTTP      *http.Client
 	Token     api.TokenFunc
 	UserAgent string
+
+	renewer api.Renewer
 }
 
 // CreateMaintenance sends POST /maintenance.
@@ -122,9 +124,11 @@ func Path(ep Endpoint, id string) (string, error) {
 	return strings.Replace(ep.Path, "{id}", id, 1), nil
 }
 
-// send makes one write request. It refreshes the token once after a 401 and
-// never retries otherwise: a write that may have reached the server is not
-// sent twice.
+// send makes one write request. After a 401 it follows the same refresh rules
+// as the read client (api.Renewer: at most one refresh per process, none for a
+// fresh token) and retries once; a 401 means the write was not applied. It never
+// retries otherwise, and never on 429: a write that may have reached the server
+// is not sent twice.
 func (c *Client) send(ctx context.Context, ep Endpoint, id string, body map[string]any) (json.RawMessage, error) {
 	if !allowed(ep) {
 		return nil, fmt.Errorf("write %s is not allowed", ep)
@@ -140,47 +144,69 @@ func (c *Client) send(ctx context.Context, ep Endpoint, id string, body map[stri
 		}
 	}
 	u := strings.TrimRight(c.BaseURL, "/") + p
-	forced := false
+	tok, err := c.Token(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	refreshTried, skipped, rejected := false, false, ""
 	for {
-		tok, err := c.Token(ctx, forced)
+		status, resp, hdr, err := c.do(ctx, ep, u, tok, payload)
 		if err != nil {
 			return nil, err
 		}
-		status, resp, err := c.do(ctx, ep, u, tok, payload)
-		if err != nil {
-			return nil, err
-		}
-		if status == http.StatusUnauthorized && !forced {
-			forced = true
-			continue
+		if status == http.StatusUnauthorized && !refreshTried {
+			refreshTried, rejected = true, tok
+			next, retry, err := c.renewer.Handle401(ctx, c.Token, tok)
+			if err != nil {
+				return nil, err
+			}
+			if retry {
+				tok = next
+				continue
+			}
+			skipped = true
 		}
 		var env struct {
-			Code    int             `json:"code"`
-			Message string          `json:"message"`
-			Data    json.RawMessage `json:"data"`
+			Code      int             `json:"code"`
+			ErrorCode int             `json:"error_code"`
+			Message   string          `json:"message"`
+			Data      json.RawMessage `json:"data"`
 		}
+		ra := api.RetryAfterOf(hdr)
 		if err := json.Unmarshal(resp, &env); err != nil {
-			return nil, &api.Error{HTTPStatus: status, Code: -1, Message: "response is not JSON"}
+			e := &api.Error{HTTPStatus: status, Code: -1, Message: "response is not JSON", RetryAfter: ra}
+			if status == http.StatusUnauthorized {
+				e.Auth = c.renewer.Classify(0, skipped, tok, rejected)
+			}
+			return nil, e
+		}
+		if env.Code == 0 {
+			env.Code = env.ErrorCode
 		}
 		if status >= 300 || env.Code != 0 {
 			msg := env.Message
 			if msg == "" {
 				msg = http.StatusText(status)
 			}
-			return nil, &api.Error{HTTPStatus: status, Code: env.Code, Message: msg}
+			e := &api.Error{HTTPStatus: status, Code: env.Code, Message: msg, RetryAfter: ra}
+			if status == http.StatusUnauthorized {
+				e.Auth = c.renewer.Classify(env.Code, skipped, tok, rejected)
+			}
+			return nil, e
 		}
+		c.renewer.Success(tok)
 		return env.Data, nil
 	}
 }
 
-func (c *Client) do(ctx context.Context, ep Endpoint, u, token string, payload []byte) (int, []byte, error) {
+func (c *Client) do(ctx context.Context, ep Endpoint, u, token string, payload []byte) (int, []byte, http.Header, error) {
 	var rd io.Reader
 	if payload != nil {
 		rd = bytes.NewReader(payload)
 	}
 	req, err := http.NewRequestWithContext(ctx, ep.Method, u, rd)
 	if err != nil {
-		return 0, nil, err
+		return 0, nil, nil, err
 	}
 	req.Header.Set("Authorization", "Zoho-oauthtoken "+token)
 	req.Header.Set("Accept", "application/json; version="+ep.Version)
@@ -196,9 +222,9 @@ func (c *Client) do(ctx context.Context, ep Endpoint, u, token string, payload [
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
-		return 0, nil, fmt.Errorf("calling Site24x7: %w", err)
+		return 0, nil, nil, fmt.Errorf("calling Site24x7: %w", err)
 	}
 	defer resp.Body.Close()
 	b, err := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
-	return resp.StatusCode, b, err
+	return resp.StatusCode, b, resp.Header, err
 }

@@ -92,8 +92,12 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
 - `api.Client`, `api` and every read command are GET only. Writes go only through `internal/apiwrite`. The `api` escape hatch rejects `://` and `..`, and IDs must be numeric, so input never changes the path.
 - Output: `{"data":...,"meta":{count,truncated}}` on stdout; errors as JSON on stderr.
   JSON for agents and pipes, a table on a TTY; `-o json|yaml|table` or `S247_OUTPUT` overrides.
-- Exit codes: 0 ok, 1 API error, 2 usage, 3 auth or plan has no API, 4 not found, 5 rate limit or 5xx,
+- Exit codes: 0 ok, 1 API error, 2 usage, 3 auth (`auth_rejected`, `access_denied`) or plan has no API, 4 not found, 5 rate limit (`rate_limited`) or 5xx,
   6 needs confirmation (write dry run, or its plan changed; nothing sent).
+- 401 and 429 (branch h1-auth401): a 401 refreshes the token at most once per process (shared lock,
+  none for a token under 60 s old), then retries once. 429 and Zoho's too-many-requests answer exit 5
+  `rate_limited` and never refresh. A final 401 is `auth_rejected` (log in again) or `access_denied`
+  (resource problem). Policy and table in `docs/auth.md`. Not yet checked live; tested on the fakes.
 - Lists default to `--limit 100`; `--full` returns raw API records.
 - Login uses a Zoho "Mobile-based" client: loopback redirect `http://127.0.0.1:8765/callback` plus PKCE.
 - The client ID comes from `--client-id`, `S247_CLIENT_ID`, a client file, or config.toml (in that order).

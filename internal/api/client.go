@@ -16,7 +16,9 @@ import (
 )
 
 // TokenFunc returns a valid access token; force=true asks for a refresh
-// (called once after a 401).
+// (called once after a 401). The source may decline to refresh, for example
+// when it already did in this process; it then returns the current token and
+// the client does not retry.
 type TokenFunc func(ctx context.Context, force bool) (string, error)
 
 // Client calls one Site24x7 data center.
@@ -32,6 +34,8 @@ type Client struct {
 	// successful Site24x7 responses are stored; OAuth traffic never passes here.
 	Cache      ResponseCache
 	CacheScope string
+
+	renewer Renewer
 }
 
 // ResponseCache stores the data of successful GET responses.
@@ -51,6 +55,10 @@ type Error struct {
 	HTTPStatus int    `json:"http_status"`
 	Code       int    `json:"code"`
 	Message    string `json:"message"`
+	// RetryAfter is the Retry-After header of a 429, as sent (seconds or a date).
+	RetryAfter string `json:"retry_after,omitempty"`
+	// Auth classifies a 401; AuthUnknown for every other error.
+	Auth AuthKind `json:"-"`
 }
 
 func (e *Error) Error() string {
@@ -97,27 +105,48 @@ func (c *Client) GetVersion(ctx context.Context, path string, query url.Values, 
 	if sleep == nil {
 		sleep = time.Sleep
 	}
-	forced := false
+	tok, err := c.Token(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	refreshTried, skipped, rejected := false, false, ""
 	for attempt := 0; ; attempt++ {
-		tok, err := c.Token(ctx, forced)
+		status, body, hdr, err := c.do(ctx, u, tok, version)
 		if err != nil {
 			return nil, err
 		}
-		status, body, err := c.do(ctx, u, tok, version)
-		if err != nil {
-			return nil, err
-		}
+		ra := RetryAfterOf(hdr)
 		switch {
-		case status == http.StatusUnauthorized && !forced:
-			forced = true
+		case status == http.StatusUnauthorized && !refreshTried:
+			// One refresh decision per request; the token source allows at most
+			// one real refresh per process.
+			refreshTried, rejected = true, tok
+			next, retry, err := c.renewer.Handle401(ctx, c.Token, tok)
+			if err != nil {
+				return nil, err
+			}
+			if retry {
+				tok = next
+				attempt--
+				continue
+			}
+			skipped = true
+		case status == http.StatusTooManyRequests && ra == "" && attempt < retries:
+			// No server hint: the short backoff below. With a Retry-After the
+			// caller decides when to come back.
+			sleep(time.Duration(1<<attempt) * 500 * time.Millisecond)
 			continue
-		case (status == http.StatusTooManyRequests || status >= 500) && attempt < retries && !isInvalidData(status, body):
+		case status >= 500 && attempt < retries && !isInvalidData(status, body):
 			sleep(time.Duration(1<<attempt) * 500 * time.Millisecond)
 			continue
 		}
 		var env envelope
 		if err := json.Unmarshal(body, &env); err != nil {
-			return nil, &Error{HTTPStatus: status, Code: -1, Message: "response is not JSON"}
+			e := &Error{HTTPStatus: status, Code: -1, Message: "response is not JSON", RetryAfter: ra}
+			if status == http.StatusUnauthorized {
+				e.Auth = c.renewer.Classify(0, skipped, tok, rejected)
+			}
+			return nil, e
 		}
 		if env.Code == 0 {
 			env.Code = env.ErrorCode
@@ -127,8 +156,13 @@ func (c *Client) GetVersion(ctx context.Context, path string, query url.Values, 
 			if msg == "" {
 				msg = http.StatusText(status)
 			}
-			return nil, &Error{HTTPStatus: status, Code: env.Code, Message: msg}
+			e := &Error{HTTPStatus: status, Code: env.Code, Message: msg, RetryAfter: ra}
+			if status == http.StatusUnauthorized {
+				e.Auth = c.renewer.Classify(env.Code, skipped, tok, rejected)
+			}
+			return nil, e
 		}
+		c.renewer.Success(tok)
 		if c.Cache != nil && len(env.Data) > 0 {
 			c.Cache.Put(key, env.Data)
 		}
@@ -151,10 +185,10 @@ func isInvalidData(status int, body []byte) bool {
 	return json.Unmarshal(body, &env) == nil && env.ErrorCode == CodeInvalidData
 }
 
-func (c *Client) do(ctx context.Context, u, token, version string) (int, []byte, error) {
+func (c *Client) do(ctx context.Context, u, token, version string) (int, []byte, http.Header, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
-		return 0, nil, err
+		return 0, nil, nil, err
 	}
 	req.Header.Set("Authorization", "Zoho-oauthtoken "+token)
 	req.Header.Set("Accept", "application/json; version="+version)
@@ -167,9 +201,9 @@ func (c *Client) do(ctx context.Context, u, token, version string) (int, []byte,
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
-		return 0, nil, fmt.Errorf("calling Site24x7: %w", err)
+		return 0, nil, nil, fmt.Errorf("calling Site24x7: %w", err)
 	}
 	defer resp.Body.Close()
 	b, err := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
-	return resp.StatusCode, b, err
+	return resp.StatusCode, b, resp.Header, err
 }

@@ -29,6 +29,17 @@ type OAuthError struct {
 	Description  string `json:"error_description,omitempty"`
 	UserLocation string `json:"user_location,omitempty"` // device flow other_dc
 	HTTPStatus   int    `json:"-"`
+	RetryAfter   string `json:"-"` // Retry-After header, as sent (seconds or a date)
+}
+
+// RateLimited reports whether Zoho refused because of too many requests: HTTP
+// 429, or the accounts server's "Access Denied ... too many requests" answer.
+// Device flow's access_denied (the user said no) is not a rate limit.
+func (e *OAuthError) RateLimited() bool {
+	if e.HTTPStatus == http.StatusTooManyRequests {
+		return true
+	}
+	return strings.Contains(strings.ToLower(e.Description), "too many requests")
 }
 
 func (e *OAuthError) Error() string {
@@ -186,7 +197,7 @@ func (z *Zoho) Revoke(ctx context.Context, refreshToken string) error {
 
 func (z *Zoho) tokenRequest(ctx context.Context, path string, form url.Values) (*Token, error) {
 	var tr tokenResponse
-	status, err := z.postForm(ctx, path, form, &tr)
+	status, ra, err := z.postForm(ctx, path, form, &tr)
 	if err != nil {
 		return nil, err
 	}
@@ -195,7 +206,7 @@ func (z *Zoho) tokenRequest(ctx context.Context, path string, form url.Values) (
 		if e.Code == "" {
 			e.Code = "token_request_failed"
 		}
-		e.HTTPStatus = status
+		e.HTTPStatus, e.RetryAfter = status, ra
 		return nil, &e
 	}
 	now := z.now()
@@ -219,26 +230,33 @@ func (z *Zoho) tokenRequest(ctx context.Context, path string, form url.Values) (
 	}, nil
 }
 
-func (z *Zoho) postForm(ctx context.Context, path string, form url.Values, out any) (int, error) {
+// postForm posts form and decodes the JSON answer into out. It returns the HTTP
+// status and the Retry-After header. A 429 whose body is not JSON still
+// returns the status with a nil error, so the caller can name it.
+func (z *Zoho) postForm(ctx context.Context, path string, form url.Values, out any) (int, string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, z.endpoint(path), strings.NewReader(form.Encode()))
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
 	resp, err := z.client().Do(req)
 	if err != nil {
-		return 0, fmt.Errorf("contacting %s: %w", z.AccountsURL, err)
+		return 0, "", fmt.Errorf("contacting %s: %w", z.AccountsURL, err)
 	}
 	defer resp.Body.Close()
+	ra := strings.TrimSpace(resp.Header.Get("Retry-After"))
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return resp.StatusCode, err
+		return resp.StatusCode, ra, err
 	}
 	if err := json.Unmarshal(body, out); err != nil {
-		return resp.StatusCode, fmt.Errorf("unexpected response from %s (HTTP %d): not JSON", z.AccountsURL, resp.StatusCode)
+		if resp.StatusCode == http.StatusTooManyRequests {
+			return resp.StatusCode, ra, nil
+		}
+		return resp.StatusCode, ra, fmt.Errorf("unexpected response from %s (HTTP %d): not JSON", z.AccountsURL, resp.StatusCode)
 	}
-	return resp.StatusCode, nil
+	return resp.StatusCode, ra, nil
 }
 
 // DeviceCode is the response of the device authorization request.
@@ -288,7 +306,7 @@ func (z *Zoho) StartDevice(ctx context.Context, scopes []string) (*DeviceCode, e
 	f.Set("access_type", "offline")
 	f.Set("prompt", "consent")
 	var dc DeviceCode
-	status, err := z.postForm(ctx, "/oauth/v3/device/code", f, &dc)
+	status, ra, err := z.postForm(ctx, "/oauth/v3/device/code", f, &dc)
 	if err != nil {
 		return nil, err
 	}
@@ -297,7 +315,7 @@ func (z *Zoho) StartDevice(ctx context.Context, scopes []string) (*DeviceCode, e
 		if e.Code == "" {
 			e.Code = "device_request_failed"
 		}
-		e.HTTPStatus = status
+		e.HTTPStatus, e.RetryAfter = status, ra
 		return nil, &e
 	}
 	return &dc, nil

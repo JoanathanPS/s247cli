@@ -236,9 +236,9 @@ The ontology catalog, [docs/ontology/CATALOG.md](docs/ontology/CATALOG.md) and t
 | 0 | OK |
 | 1 | API error or unexpected failure |
 | 2 | Usage: bad command, flag or argument |
-| 3 | Auth: not logged in, token expired or rejected, missing scope, or the plan has no API access |
+| 3 | Auth: not logged in, token rejected (`auth_rejected`, log in again), no access to this resource (`access_denied`: wrong account, data center or scope), or the plan has no API access |
 | 4 | Not found |
-| 5 | Rate limited or temporary Site24x7 failure; retry later |
+| 5 | Rate limited (`rate_limited`, with the retry-after time when sent) or temporary Site24x7 failure; retry later |
 
 ## Environment
 

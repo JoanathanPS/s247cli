@@ -30,6 +30,38 @@ never logged in.
 To swap providers: implement `auth.Provider`, then build it in `app.provider()` in `internal/cli/root.go`
 (tests inject one through `Deps.Provider`). Nothing else changes.
 
+## Refresh policy (401 and 429)
+
+Zoho limits token refreshes (10 access tokens per 10 minutes per client, per its docs). A wrong ID
+can answer 401 on every request, so refreshing on each 401 used to get the account rate limited.
+The rules, for the read client (`internal/api`) and the write client (`internal/apiwrite`) alike:
+
+- A 401 forces a refresh at most once per process. `auth.RefreshGuard` (one per profile and one for
+  the write login, shared through `app.guard`) takes a lock, so parallel 401s (`investigate`) wait
+  for one refresh and use its token.
+- A token less than 60 seconds old is never refreshed after a 401. When the refresh is skipped the
+  token source returns the rejected token, and the client fails at once without a second request.
+  Age comes from `obtained_at`, or from `expires_at` minus one hour for older stored tokens.
+- After a successful refresh the request is retried once.
+- A failed refresh is remembered for 60 seconds, so later requests do not call Zoho again.
+- Refreshes because the access token is about to expire are not limited by this; neither is
+  `auth refresh`.
+- HTTP 429 (Site24x7) or Zoho Accounts' "Access Denied ... too many requests" answer exits 5 with
+  code `rate_limited`, and names the `Retry-After` value (seconds or date) when sent. It never
+  refreshes. A Site24x7 429 with `Retry-After` is not retried; without it the short backoff stays.
+  A write is never retried. A 429 from the refresh call is `rate_limited`, not an auth failure.
+
+What a final 401 means (exit 3 for both):
+
+| Code | When | Hint |
+|---|---|---|
+| `auth_rejected` | The retried request after a refresh still gets 401 and the token never worked in this process, with no `error_code` 1100. Also any 401 or 403 the client cannot classify | `run: s247cli auth login` (the write login: `auth login --write`) |
+| `access_denied` | The token worked on another call, or is under a minute old (or already refreshed), or the error is `error_code` 1100 | `no access to this resource: wrong account, wrong data center, or missing scope` |
+
+The Site24x7 message stays in `message`, so a scope hint from the API (for example the MSP scope)
+is kept. Zoho refusing the refresh itself (`invalid_grant` and similar) keeps its `auth_<error>`
+code with the login hint. Site24x7's docs name no rate-limit `error_code`, so only HTTP 429 counts.
+
 ## Client file
 
 `auth login --client-file <path>` reads the OAuth client from a JSON file:

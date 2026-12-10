@@ -332,6 +332,9 @@ func authError(err error) error {
 	if errors.Is(err, auth.ErrNotLoggedIn) {
 		return output.Errorf(output.ExitAuth, "not_logged_in", "run: s247cli auth login", "not logged in")
 	}
+	if rl := rateLimitedError(err); rl != nil {
+		return rl
+	}
 	var oe *auth.OAuthError
 	if errors.As(err, &oe) {
 		return &output.Error{Code: "auth_" + oe.Code, Message: oe.Error(), Hint: "run: s247cli auth login", Exit: output.ExitAuth, Err: err}
@@ -354,9 +357,53 @@ func loginError(err error) error {
 // with HTTP 400 from the poll log report for an ID that is not a monitor.
 const codeInvalidMonitorID = 2009
 
-// codeNotAuthorized is Site24x7 error 1100, "You are not authorized to perform
-// this operation."
-const codeNotAuthorized = 1100
+// Error codes of the 401 and 429 handling. Exit 3 for the first two, 5 for the third.
+const (
+	// codeAuthRejected: the token is invalid even after a refresh (or Zoho refused
+	// the refresh). The user has to log in again.
+	codeAuthRejected = "auth_rejected"
+	// codeAccessDenied: the token works or is fresh; this resource is refused
+	// (wrong account, wrong data center, missing scope).
+	codeAccessDenied = "access_denied"
+	// codeRateLimited: HTTP 429 from Site24x7 or Zoho Accounts. Never refreshes.
+	codeRateLimited = "rate_limited"
+)
+
+const (
+	hintLogin        = "run: s247cli auth login"
+	hintAccessDenied = "no access to this resource: wrong account, wrong data center, or missing scope"
+)
+
+// retryAfterText says when to come back, from a Retry-After header value.
+func retryAfterText(ra string) string {
+	switch {
+	case ra == "":
+		return ""
+	case strings.Trim(ra, "0123456789") == "":
+		return ra + " seconds"
+	}
+	return ra
+}
+
+func rateLimitedOutput(who, ra string, err error) *output.Error {
+	msg := who + ": too many requests (HTTP 429)"
+	hint := "wait, then retry; no token refresh was attempted"
+	if t := retryAfterText(ra); t != "" {
+		msg += "; retry-after " + t
+		hint = "retry after " + t
+	}
+	return &output.Error{Code: codeRateLimited, Message: msg, Hint: hint, Exit: output.ExitRetry, Err: err}
+}
+
+// rateLimitedError returns the rate_limited error when err is Zoho Accounts
+// refusing for too many requests, else nil.
+func rateLimitedError(err error) *output.Error {
+	var oe *auth.OAuthError
+	if errors.As(err, &oe) && oe.RateLimited() {
+		return rateLimitedOutput("Zoho Accounts rate limit", oe.RetryAfter, err)
+	}
+	return nil
+}
 
 // apiError maps Site24x7 API errors to CLI errors and exit codes.
 func apiError(err error) error {
@@ -372,19 +419,22 @@ func apiError(err error) error {
 	case strings.Contains(strings.ToLower(ae.Message), "not supported for this pack"):
 		// Token is fine; the Site24x7 subscription has no API access.
 		e.Code, e.Exit, e.Hint = "plan_no_api", output.ExitAuth, "the Site24x7 plan on this account does not include API access; use an account whose plan supports the API"
-	case ae.HTTPStatus == 401 && ae.Code == codeNotAuthorized:
-		// Also the live answer for an ID of the right shape that belongs to no
-		// record of this account (an ID with another account's prefix), so it
-		// cannot be told apart from a missing scope. It stays an auth error.
-		e.Code, e.Exit, e.Hint = "auth_rejected", output.ExitAuth, "the token lacks the needed scope (run: s247cli auth login), or the ID is not one of this account's records"
+	case ae.HTTPStatus == 429:
+		return rateLimitedOutput("Site24x7", ae.RetryAfter, err)
+	case ae.HTTPStatus == 401 && ae.Auth == api.AuthDenied:
+		// Also the live answer for an ID that belongs to no record of this
+		// account (another account's prefix): error_code 1100 on every endpoint.
+		e.Code, e.Exit, e.Hint = codeAccessDenied, output.ExitAuth, hintAccessDenied
+	case ae.HTTPStatus == 401 && ae.Auth == api.AuthInvalid:
+		e.Code, e.Exit, e.Hint = codeAuthRejected, output.ExitAuth, hintLogin
 	case ae.HTTPStatus == 401 || ae.HTTPStatus == 403:
-		e.Code, e.Exit, e.Hint = "auth_rejected", output.ExitAuth, "run: s247cli auth login (check the token has the needed scope)"
+		e.Code, e.Exit, e.Hint = codeAuthRejected, output.ExitAuth, "run: s247cli auth login (check the token has the needed scope)"
 	case ae.HTTPStatus == 400 && ae.Code == codeInvalidMonitorID:
 		// "Invalid Monitor ID." (logs monitor): the ID has the right form but is no monitor.
 		e.Code, e.Exit, e.Hint = "not_found", output.ExitNotFound, "check the ID: s247cli monitors list"
 	case ae.HTTPStatus == 404:
 		e.Code, e.Exit, e.Hint = "not_found", output.ExitNotFound, "check the ID: s247cli monitors list, s247cli monitors groups list"
-	case ae.HTTPStatus == 429 || ae.HTTPStatus >= 500:
+	case ae.HTTPStatus >= 500:
 		e.Code, e.Exit, e.Hint = "temporary", output.ExitRetry, "retry later"
 	}
 	return e
