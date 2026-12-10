@@ -222,6 +222,13 @@ The ontology catalog, [docs/ontology/CATALOG.md](docs/ontology/CATALOG.md) and t
   `S247_AGENT=0` forces agent or human mode.
 - JSON is indented by 2 spaces when a person runs it in a terminal (`-o json`), and compact
   when piped or run by an agent. `--pretty` forces indentation. Errors on stderr stay one line.
+- `--jq EXPR` applies a jq expression (gojq) to the whole `{"data":...,"meta":...}` document and
+  prints each result on its own line, compact. Example:
+  `s247cli status --jq '.data[] | select(.status=="down") | .name'`. `--jq-raw` prints strings
+  unquoted. It needs JSON output (`-o yaml|table` is a usage error; terminal and `S247_OUTPUT` defaults
+  are forced to JSON) and does not apply to `mcp`, `watch` or `completion`. A bad expression exits 2
+  with `bad_jq` before any request; a runtime error exits 2 with `jq_error`. Runs stop after 10 seconds,
+  100000 values or 32 MiB. `env` and `$ENV` are empty. Errors on stderr are not filtered.
 - Lists return at most 100 items by default. `meta.truncated` tells you when there were more.
   Change the cap with `--limit N`, where `0` means no limit. `meta.total` gives the full count when truncated,
   and tables end with "showing N of M". `logs search` is the exception: it takes 1 to 1000.

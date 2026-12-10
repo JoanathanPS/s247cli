@@ -115,6 +115,8 @@ type globalFlags struct {
 	profile string
 	dc      string
 	pretty  bool
+	jq      string
+	jqRaw   bool
 	cache   bool
 	noCache bool
 }
@@ -144,6 +146,9 @@ interactive terminal. Force a format with -o json|yaml|table. JSON is indented
 on a terminal (unless an agent is detected); --pretty forces indentation.
 Success is one JSON document: {"data":...,"meta":{...}}.
 Errors go to stderr as {"error":{"code","message","hint"}}.
+--jq EXPR filters that document with a jq expression and prints each result
+on its own line, compact. It works with JSON output only (not mcp, watch or
+completion). Errors on stderr are never filtered.
 
 Exit codes: 0 ok, 1 API error, 2 usage, 3 auth, 4 not found, 5 rate limited,
 6 needs confirmation (a write ran as a dry run; nothing was sent).
@@ -152,7 +157,9 @@ Start with:  s247cli auth login
 Agents: run "s247cli schema" for every command, flag and output shape.`,
 		Example: `  s247cli auth login --dc in
   s247cli auth status
-  s247cli auth status -o json`,
+  s247cli auth status -o json
+  s247cli status --jq '.data[] | select(.status=="down") | .name'
+  s247cli monitors list --jq '.data | length'`,
 		Version:       fmt.Sprintf("%s (commit %s, built %s)", version, commit, date),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -170,6 +177,8 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 
 	pf := root.PersistentFlags()
 	pf.StringVarP(&a.flags.output, "output", "o", "", "output format: json, yaml, table, markdown (investigate only) (default: json when piped or run by an agent, else table)")
+	pf.StringVar(&a.flags.jq, "jq", "", "filter the JSON document with a jq expression; prints each result on its own line like jq -c. JSON output only, not with -o yaml/table. Example: --jq '.data[].name'")
+	pf.BoolVar(&a.flags.jqRaw, "jq-raw", false, "with --jq, print string results without JSON quotes")
 	pf.StringVar(&a.flags.profile, "profile", "", "named profile from the config file (env S247_PROFILE)")
 	pf.BoolVar(&a.flags.pretty, "pretty", false, "indent JSON by 2 spaces (default: indented on a terminal, compact when piped or run by an agent)")
 	pf.BoolVar(&a.flags.cache, "cache", false, "reuse recent API responses from a small disk cache (60s by default; env S247_CACHE, config cache = true). Agents need S247_CACHE=1")
@@ -195,6 +204,9 @@ func (a *app) init(cmd *cobra.Command) error {
 		return output.Usage("-o markdown is only supported by investigate; use json, yaml or table")
 	}
 	a.render.Format = format
+	if err := a.initJQ(cmd, format); err != nil {
+		return err
+	}
 	if a.flags.dc != "" {
 		if _, err := dc.ByCode(a.flags.dc); err != nil {
 			return output.Usage("%s", err.Error())
@@ -208,6 +220,35 @@ func (a *app) init(cmd *cobra.Command) error {
 	if a.deps.Store == nil && a.deps.Provider == nil {
 		a.deps.Store = auth.DefaultStore(s.ConfigDir, a.deps.Env)
 	}
+	return nil
+}
+
+// initJQ compiles --jq before any network call. The expression filters the
+// JSON document, so it needs JSON output: an explicit -o other than json is a
+// usage error, and a default (terminal table, S247_OUTPUT) is forced to JSON.
+func (a *app) initJQ(cmd *cobra.Command, format string) error {
+	if !cmd.Flags().Changed("jq") {
+		if a.flags.jqRaw {
+			return output.Usage("--jq-raw needs --jq")
+		}
+		return nil
+	}
+	for c := cmd; c != nil; c = c.Parent() {
+		switch c.Name() {
+		case "mcp", "watch", "completion":
+			return output.Usage("--jq is not supported by %s", c.Name())
+		}
+	}
+	if a.flags.output != "" && format != output.JSON {
+		return output.Usage("--jq works with JSON output only; drop -o %s or use -o json", a.flags.output)
+	}
+	j, err := output.CompileJQ(a.flags.jq)
+	if err != nil {
+		return err
+	}
+	j.Raw = a.flags.jqRaw
+	a.render.JQ = j
+	a.render.Format = output.JSON
 	return nil
 }
 

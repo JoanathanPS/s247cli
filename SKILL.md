@@ -33,6 +33,13 @@ tell the user to make it in the Site24x7 web console.
   (`0` means no limit; `logs search` takes 1 to 1000). Prefer filtering to raising the limit.
 - `--full`, on `monitors`, `dashboards` and `logs search`, returns the API's raw records. Use it only when the compact fields are not enough,
   because it is much larger.
+- `--jq EXPR` filters the whole `{"data":...,"meta":...}` document and prints each result on its own line, compact
+  (`jq -c` style). Use it to keep output small instead of piping to `jq`. Strings stay JSON-quoted unless you add `--jq-raw`.
+  It needs JSON output (`-o yaml` or `-o table` with it is a usage error) and does not apply to `mcp`, `watch` or `completion`.
+  A bad expression exits 2 with `bad_jq` before any request is made; a runtime error exits 2 with `jq_error`.
+  Errors on stderr are never filtered.
+  `s247cli status --jq '.data[] | select(.status=="down") | .name'` lists the names of down monitors;
+  `s247cli monitors list --jq '.data | length'` counts the first page.
 
 | Exit code | Meaning | What to do |
 |---|---|---|

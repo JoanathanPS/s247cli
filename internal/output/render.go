@@ -92,6 +92,9 @@ type Renderer struct {
 	// Pretty indents JSON on stdout by 2 spaces. Errors and notices on
 	// stderr stay one line.
 	Pretty bool
+	// JQ, when set, filters the JSON document: its results replace it on
+	// stdout. Errors and notices on stderr are never filtered.
+	JQ *JQ
 }
 
 // PrettyJSON reports whether stdout JSON should be indented: forced by
@@ -121,6 +124,13 @@ func (r *Renderer) Write(data any, meta *Meta, columns ...string) error {
 		}
 		return nil
 	default:
+		if r.JQ != nil {
+			doc, err := plainDoc(Envelope{Data: data, Meta: meta})
+			if err != nil {
+				return err
+			}
+			return r.JQ.Run(doc, r.Out)
+		}
 		b, err := Marshal(Envelope{Data: data, Meta: meta}, r.Pretty)
 		if err != nil {
 			return err
