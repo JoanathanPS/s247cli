@@ -12,16 +12,22 @@ import (
 
 // exportFormats lists the formats of "explain --export".
 var exportFormats = map[string]func(*ontology.Ontology) ([]byte, error){
-	"ossie":   (*ontology.Ontology).ExportOssie,
-	"openapi": (*ontology.Ontology).ExportOpenAPI,
-	"kb":      (*ontology.Ontology).ExportKB,
+	"ossie":    (*ontology.Ontology).ExportOssie,
+	"openapi":  (*ontology.Ontology).ExportOpenAPI,
+	"kb":       (*ontology.Ontology).ExportKB,
+	"catalog":  (*ontology.Ontology).ExportCatalog,
+	"html":     (*ontology.Ontology).ExportHTML,
+	"coverage": (*ontology.Ontology).ExportCoverage,
 }
+
+// exportNames is the list of formats for help and errors.
+const exportNames = "ossie, openapi, kb, catalog, html or coverage"
 
 // runExport prints one export to stdout, or writes it to out.
 func runExport(cmd *cobra.Command, r *output.Renderer, o *ontology.Ontology, format, out string) error {
 	gen, ok := exportFormats[format]
 	if !ok {
-		return output.Usage("--export must be ossie, openapi or kb, got %q", format)
+		return output.Usage("--export must be %s, got %q", exportNames, format)
 	}
 	b, err := gen(o)
 	if err != nil {

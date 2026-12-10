@@ -29,14 +29,26 @@ argument it explains one coded value: "explain status 2", "explain period 50".
 Output (JSON): {"data":{"kind","id","name","definition","synonyms",
 "not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls",
 "values","mappings":[{"endpoint","api_version","scope","path","command",
-"cli_field"}],"relationships","notes","flags","lineage","certification"}}.
+"cli_field"}],"endpoints":[{"id","kind","endpoint","api_version","scope","group",
+"command","access"}],"relationships","notes","flags","lineage","certification"}}.
+"endpoints" lists every endpoint of a concept, including the ones s247cli has no
+command for: "access" is command, api (read it with "s247cli api <path>"),
+refused (s247cli api will not send it) or none (a write s247cli does not
+implement). "group" is the API reference group (1-86).
 "flags" marks facts that are undocumented, inferred, UI-only, different in the
 docs and the live API, or not in any recorded sample. "certification" is
 "draft" until a person has checked the element.
 
 With no term (or --search TEXT) it lists terms: {"data":[{"id","kind","name",
-"certification"}],"meta":{...}}. --export ossie prints the whole ontology as an
-Apache Ossie YAML document.`,
+"certification"}],"meta":{...}}.
+
+--export prints the whole ontology in another format: ossie (Apache Ossie
+YAML), openapi (OpenAPI 3.0 YAML), kb (markdown knowledge base), catalog
+(markdown catalog with stats, the coverage map of the 86 API reference groups,
+terms by area, metrics, mappings and lineage), html (the same catalog as one
+self-contained HTML page with a search box; no external requests, works
+offline) or coverage (docs/coverage.md). docs/ontology/CATALOG.md,
+docs/ontology/catalog.html and docs/coverage.md are these exports.`,
 		Example: `  s247cli explain availability_pct
   s247cli explain "monitor status"
   s247cli explain status 2
@@ -44,7 +56,10 @@ Apache Ossie YAML document.`,
   s247cli explain --search outage
   s247cli explain --export ossie > site24x7.ossie.yaml
   s247cli explain --export openapi --out site24x7.openapi.yaml
-  s247cli explain --export kb --out site24x7.kb.md`,
+  s247cli explain --export kb --out site24x7.kb.md
+  s247cli explain --export html --out catalog.html
+  s247cli explain --export catalog --out CATALOG.md
+  s247cli explain --export coverage`,
 		Args: cobra.MaximumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			o, err := ontology.Load()
@@ -104,9 +119,9 @@ Apache Ossie YAML document.`,
 		},
 	}
 	cmd.Flags().StringVar(&search, "search", "", "list terms whose id, name, synonyms or definition contain this text")
-	cmd.Flags().StringVar(&export, "export", "", "print the whole ontology in another format: ossie, openapi or kb")
+	cmd.Flags().StringVar(&export, "export", "", "print the whole ontology in another format: "+exportNames)
 	cmd.Flags().StringVar(&out, "out", "", "with --export: write to this file instead of stdout")
-	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie|openapi|kb: Apache Ossie YAML, OpenAPI 3.0 YAML or a markdown knowledge base on stdout, or in --out FILE (then {"data":{"out","format","bytes"}})`)
+	return apiDoc(cmd, "", "", `{"data":{"kind","id","name","definition","synonyms","not_to_confuse","formula","excludes","unit","grain","rounding","pitfalls","values","mappings":[{"endpoint","api_version","scope","path","command","cli_field"}],"endpoints":[{"id","kind","endpoint","api_version","scope","group","command","access"}],"relationships","notes","flags","lineage","certification"}}; "explain <term> <code>": {"data":{"kind":"value","enum","code","name","label","meaning"}}; list: {"data":[{"id","kind","name","certification"}],"meta":{"count","truncated"}}; --export ossie|openapi|kb|catalog|html|coverage: Apache Ossie YAML, OpenAPI 3.0 YAML, a markdown knowledge base, the markdown catalog, the self-contained HTML catalog or docs/coverage.md on stdout, or in --out FILE (then {"data":{"out","format","bytes"}})`)
 }
 
 func notFound(o *ontology.Ontology, term string) error {

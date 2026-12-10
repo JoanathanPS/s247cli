@@ -265,3 +265,51 @@ func TestExplainExportOut(t *testing.T) {
 		t.Errorf("no status on stdout: %s", h.stdout.String())
 	}
 }
+
+func TestExplainExportCatalogs(t *testing.T) {
+	o, err := ontology.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for format, want := range map[string]string{
+		"html":     "<!DOCTYPE html>",
+		"catalog":  "# Site24x7 ontology catalog",
+		"coverage": "# API coverage",
+	} {
+		h := newHarness(t)
+		if code := h.run("explain", "--export", format); code != 0 {
+			t.Fatalf("%s: exit %d %s", format, code, h.stderr.String())
+		}
+		s := h.stdout.String()
+		if !strings.HasPrefix(s, want) {
+			t.Errorf("%s: starts %.80q", format, s)
+		}
+		if format != "coverage" && !strings.Contains(s, o.Stats().Line()) {
+			t.Errorf("%s: no stats line", format)
+		}
+		if len(h.requests()) != 0 {
+			t.Errorf("%s: called the API", format)
+		}
+	}
+	h := newHarness(t)
+	h.run("explain", "--export", "pdf")
+	if !strings.Contains(h.stderr.String(), "html") {
+		t.Errorf("usage error does not list html: %s", h.stderr.String())
+	}
+}
+
+// A concept with no command still shows its endpoints and how to reach them.
+func TestExplainShowsEndpoints(t *testing.T) {
+	h := newHarness(t)
+	if code := h.run("explain", "business_hours"); code != 0 {
+		t.Fatalf("exit %d %s", code, h.stderr.String())
+	}
+	eps, _ := h.json()["data"].(map[string]any)["endpoints"].([]any)
+	access := map[string]bool{}
+	for _, e := range eps {
+		access[e.(map[string]any)["access"].(string)] = true
+	}
+	if !access[ontology.AccessAPI] || !access[ontology.AccessNone] {
+		t.Errorf("business_hours endpoints %v", eps)
+	}
+}
