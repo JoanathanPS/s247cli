@@ -46,6 +46,9 @@ go install github.com/JoanathanPS/s247cli/cmd/s247cli@latest
 
 Or build from a checkout: `go build -o s247cli ./cmd/s247cli`.
 
+**npm and agent plugin.** Planned: npm, not published yet (wrapper in [npm/s247cli](npm/s247cli/README.md)).
+The agent plugin manifest is [plugin.json](plugin.json); it lists the skills and guides and an `s247cli mcp` server.
+
 Check it works with `s247cli version`. `s247cli version --check` asks GitHub whether a newer
 release exists; it never installs anything.
 

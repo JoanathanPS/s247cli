@@ -1,0 +1,31 @@
+{
+  "name": "s247cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "s247cli: read Site24x7 monitoring data from the command line (npm wrapper for the release binary)",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JoanathanPS/s247cli.git",
+    "directory": "npm/s247cli"
+  },
+  "homepage": "https://github.com/JoanathanPS/s247cli#readme",
+  "bin": {
+    "s247cli": "bin/s247cli.js"
+  },
+  "scripts": {
+    "postinstall": "node lib/postinstall.js",
+    "prepublishOnly": "node -e \"console.error('s247cli: not approved for publishing, see npm/s247cli/README.md');process.exit(1)\"",
+    "test": "node --test"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": ["darwin", "linux", "win32"],
+  "cpu": ["x64", "arm64"]
+}

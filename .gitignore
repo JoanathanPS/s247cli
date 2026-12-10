@@ -38,3 +38,6 @@ _state/
 # OAuth client files (hold a client secret) - never commit
 s247cli-client*.json
 client_secret*.json
+
+# npm wrapper: downloaded binary
+/npm/s247cli/vendor/

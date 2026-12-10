@@ -1,0 +1,56 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "s247cli",
+  "version": "0.1.0",
+  "description": "Read Site24x7 monitoring data from the command line: what is down, monitors, outages, availability and reports. Task skills and per-area guides for agents; writes are dry runs until --yes.",
+  "homepage": "https://github.com/JoanathanPS/s247cli#readme",
+  "repository": "https://github.com/JoanathanPS/s247cli",
+  "license": "UNLICENSED",
+  "keywords": ["site24x7", "monitoring", "uptime", "outages", "reports", "cli", "mcp"],
+  "extensions": {
+    "io.github.joanathanps.s247cli": {
+      "skills": [
+        "SKILL.md",
+        "skills/s247-alert-audit/SKILL.md",
+        "skills/s247-automation/SKILL.md",
+        "skills/s247-availability-report/SKILL.md",
+        "skills/s247-investigate/SKILL.md",
+        "skills/s247-maintenance/SKILL.md",
+        "skills/s247-outage-triage/SKILL.md"
+      ],
+      "guides": [
+        "agents/anomalies.md",
+        "agents/apm-rum.md",
+        "agents/audit.md",
+        "agents/auth-config.md",
+        "agents/automation.md",
+        "agents/groups-business-view.md",
+        "agents/maintenance.md",
+        "agents/monitors-status.md",
+        "agents/msp.md",
+        "agents/ontology-explain.md",
+        "agents/outages-alarms.md",
+        "agents/profiles-thresholds.md",
+        "agents/reports-availability-performance.md",
+        "agents/sla.md",
+        "agents/status-pages-dashboards.md",
+        "agents/users-oncall.md"
+      ],
+      "binary": {
+        "name": "s247cli",
+        "install": {
+          "unix": "curl -fsSL https://raw.githubusercontent.com/JoanathanPS/s247cli/main/scripts/install.sh | sh",
+          "windows": "irm https://raw.githubusercontent.com/JoanathanPS/s247cli/main/scripts/install.ps1 | iex",
+          "go": "go install github.com/JoanathanPS/s247cli/cmd/s247cli@latest"
+        },
+        "check": "s247cli version"
+      },
+      "mcpServers": {
+        "s247cli": {
+          "command": "s247cli",
+          "args": ["mcp"]
+        }
+      }
+    }
+  }
+}

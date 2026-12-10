@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `plugin.json` (Agent Plugins 1.0.0) bundling the root skill, the task skills and the area guides, with the `s247cli mcp` server and install commands.
+- An npm wrapper under `npm/s247cli` that downloads the release binary and checks its SHA-256. Planned, not published: it is marked private.
+
 ### Changed
 
 - `investigate` JSON and YAML output is smaller. `sections.dependencies.peers` (every group member) is only given with the new `--full` flag; `peers_by_type` still has the counts. A monitor listed in `dependencies.relevant` is no longer repeated in full in `dependencies.affected` (id, status and edge only) or in `history.related` (no name). **Breaking** for anything that reads `peers` or those names. `-o table` and `-o markdown` are unchanged.
