@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"reflect"
 	"regexp"
 	"strings"
 	"time"
@@ -293,6 +294,7 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 		cmd.Args = cobra.ExactArgs(1)
 	}
 	listFlags(cmd, &limit, &full, l.Noun)
+	registerResponse(cmd, reflect.TypeFor[[]T]())
 	if l.Flags != nil {
 		l.Flags(cmd)
 	}
@@ -394,6 +396,7 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&full, "full", false, "print the API's record unchanged")
+	registerResponse(cmd, reflect.TypeFor[T]())
 	if g.Flags != nil {
 		g.Flags(cmd)
 	}

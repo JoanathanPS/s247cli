@@ -1,0 +1,2545 @@
+{
+ "anomalies group": {
+  "command": "s247cli anomalies group 113770000055242217",
+  "output": {
+   "data": [
+    {
+     "locations": [
+      {
+       "attribute": "Response Time",
+       "baseline": 1068,
+       "comment": "The Response Time has surged to 2,009.36 ms in Phoenix. This has resulted in a 1.9 times increase in Response Time from the baseline average 95th percentile value. The baseline value 1,068.68 ms is also calculated for the same period between 2:00 PM to 3:00 PM over the past four weeks from Phoenix.",
+       "location": "Phoenix",
+       "unit": "ms",
+       "value": 2009
+      }
+     ],
+     "monitor": "sample anomaly",
+     "monitor_id": "113770000055242275",
+     "severity": "likely",
+     "time": "2018-12-19T01:53:19Z",
+     "type": "URL"
+    }
+   ],
+   "meta": {
+    "count": 1,
+    "truncated": false
+   }
+  }
+ },
+ "anomalies list": {
+  "command": "s247cli anomalies list",
+  "output": {
+   "data": {
+    "groups": [
+     {
+      "count": 1,
+      "id": "113770000092710062",
+      "name": "anomaly_group",
+      "severity": "info"
+     },
+     {
+      "count": 1,
+      "id": "113770000016978007",
+      "name": "All Url monitors",
+      "severity": "info"
+     }
+    ],
+    "monitors": [
+     {
+      "count": 1,
+      "id": "113770000055242275",
+      "name": "sample anomaly",
+      "severity": "likely"
+     },
+     {
+      "count": 1,
+      "id": "113770000086987003",
+      "name": "siteAuto",
+      "severity": "likely"
+     }
+    ]
+   }
+  }
+ },
+ "anomalies monitor": {
+  "command": "s247cli anomalies monitor 113770000055242275",
+  "output": {
+   "data": [
+    {
+     "locations": [
+      {
+       "attribute": "Response Time",
+       "baseline": 7,
+       "comment": "The Response Time has surged to 10.5 ms in Brussels. This has resulted in a 1.4 times increase in Response Time from the baseline average 95th percentile value. The baseline value 7.75 ms is also calculated for the same period between 7:00 PM to 8:00 PM over the past four weeks from Brussels.",
+       "location": "Brussels",
+       "unit": "ms",
+       "value": 10
+      }
+     ],
+     "monitor": "sample anomaly",
+     "monitor_id": "113770000055242275",
+     "severity": "info",
+     "time": "2018-12-19T06:37:14Z",
+     "type": "DNS"
+    },
+    {
+     "locations": [
+      {
+       "attribute": "Response Time",
+       "baseline": 202,
+       "comment": "The Response Time has surged to 1,273 ms in Rio de Janeiro. This has resulted in a 6.3 times increase in Response Time from the baseline average 95th percentile value. The baseline value 202.03 ms is also calculated for the same period between 3:00 PM to 4:00 PM over the past four weeks from Rio de Janeiro.",
+       "location": "Rio de Janeiro",
+       "unit": "ms",
+       "value": 1273
+      }
+     ],
+     "monitor": "sample anomaly",
+     "monitor_id": "113770000055242275",
+     "severity": "likely",
+     "time": "2018-12-19T02:44:41Z",
+     "type": "DNS"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "api": {
+  "command": "s247cli api monitors/status/count",
+  "output": {
+   "data": {
+    "configuration_error": {
+     "count": 0,
+     "status": 10,
+     "status_name": "Configuration Error"
+    },
+    "critical": {
+     "count": 0,
+     "status": 3,
+     "status_name": "Critical"
+    },
+    "discovery": {
+     "count": 0,
+     "status": 9,
+     "status_name": "Discovery"
+    },
+    "down": {
+     "count": 1,
+     "status": 0,
+     "status_name": "Down"
+    },
+    "maintenance": {
+     "count": 0,
+     "status": 7,
+     "status_name": "Maintenance"
+    },
+    "suspended": {
+     "count": 0,
+     "status": 5,
+     "status_name": "Suspended"
+    },
+    "total": {
+     "count": 3,
+     "error_count": 0,
+     "status_name": "Total"
+    },
+    "trouble": {
+     "count": 1,
+     "status": 2,
+     "status_name": "Trouble"
+    },
+    "up": {
+     "count": 1,
+     "status": 1,
+     "status_name": "Up"
+    }
+   }
+  }
+ },
+ "apm app": {
+  "command": "s247cli apm app 101071000000034001",
+  "output": {
+   "data": {
+    "apdex": 0.883,
+    "availability": "available",
+    "errors": 0,
+    "host_count": 2,
+    "id": "101071000000034001",
+    "instance_count": 2,
+    "instance_ids": [
+     "101071000000034035",
+     "101071000000034025"
+    ],
+    "name": "Site24x7",
+    "requests": 68678,
+    "response_ms": 4543.7,
+    "throughput": 1144.63
+   }
+  }
+ },
+ "apm apps": {
+  "command": "s247cli apm apps",
+  "output": {
+   "data": [
+    {
+     "apdex": 0.875,
+     "availability": "available",
+     "errors": 0,
+     "host_count": 1,
+     "id": "101071000000034001",
+     "instance_count": 1,
+     "name": "Site24x7",
+     "requests": 66533,
+     "response_ms": 5112.5,
+     "throughput": 1108.88
+    },
+    {
+     "apdex": 0.875,
+     "availability": "unavailable",
+     "errors": 12,
+     "host_count": 1,
+     "id": "101071000000034002",
+     "instance_count": 1,
+     "name": "Checkout",
+     "requests": 66533,
+     "response_ms": 5112.5,
+     "throughput": 1108.88
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "apm instances": {
+  "command": "s247cli apm instances",
+  "output": {
+   "data": [
+    {
+     "agent_version": "1.8",
+     "app": "plus.site24x7",
+     "app_id": "101071000000059001",
+     "availability": "available",
+     "cpu_time": 5.5,
+     "errors": 0,
+     "id": "101071000000059011",
+     "name": "192.168.xxx.xxx:8080",
+     "requests": 106915,
+     "response_ms": 30.7,
+     "type": "java"
+    },
+    {
+     "agent_version": "1.8",
+     "app": "Checkout",
+     "app_id": "101071000000034002",
+     "availability": "available",
+     "cpu_time": 5.5,
+     "errors": 0,
+     "id": "101071000000059012",
+     "name": "192.0.2.11:8080",
+     "requests": 106915,
+     "response_ms": 30.7,
+     "type": "dotnet"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "apply": {
+  "command": "s247cli apply plan.json",
+  "output": {
+   "data": {
+    "apply": "re-run with --yes --expect 20a29ea8b843c6973fc374c0",
+    "changes": [
+     {
+      "action": "create",
+      "after": {
+       "description": "created by s247cli 2026-12-10T08:55Z",
+       "display_name": "DB patch",
+       "end_date": "2026-12-20",
+       "end_time": "23:00",
+       "maintenance_type": 3,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_date": "2026-12-20",
+       "start_time": "22:00"
+      },
+      "command": "maintenance create",
+      "diff": [
+       {
+        "after": "created by s247cli 2026-12-10T08:55Z",
+        "before": null,
+        "key": "description"
+       },
+       {
+        "after": "DB patch",
+        "before": null,
+        "key": "display_name"
+       }
+      ],
+      "endpoint": "POST /maintenance",
+      "hash": "bffc5ab62d7d4f10f71f3b37",
+      "name": "DB patch",
+      "payload": {
+       "description": "created by s247cli 2026-12-10T08:55Z",
+       "display_name": "DB patch",
+       "end_date": "2026-12-20",
+       "end_time": "23:00",
+       "maintenance_type": 3,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_date": "2026-12-20",
+       "start_time": "22:00"
+      },
+      "ref": "chg-1",
+      "scope": "Site24x7.Operations.Create"
+     }
+    ],
+    "dry_run": true,
+    "plan_hash": "20a29ea8b843c6973fc374c0"
+   }
+  }
+ },
+ "audit list": {
+  "command": "s247cli audit list",
+  "output": {
+   "data": [
+    {
+     "action": "Created",
+     "changed_keys": [
+      "check_frequency",
+      "http_method"
+     ],
+     "resource": "monitor1",
+     "resource_id": "19013000000006003",
+     "resource_type": "Monitors, Url",
+     "time": "2017-01-13T18:13:39+0530"
+    },
+    {
+     "action": "Login",
+     "resource": "Admin",
+     "resource_id": "19013000000007000",
+     "resource_type": "Users",
+     "time": "2017-01-13T18:10:32+0530"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "auth login": {
+  "command": "s247cli auth login",
+  "output": {
+   "data": {
+    "accounts_server": "https://accounts.zoho.com",
+    "api_base": "https://www.site24x7.com/api",
+    "dc": "us",
+    "expired": false,
+    "expires_at": "2026-12-10T10:00:00Z",
+    "expires_in_sec": 3599,
+    "flow": "device",
+    "has_refresh_token": true,
+    "logged_in": true,
+    "profile": "default",
+    "scopes": [
+     "Site24x7.Account.Read",
+     "Site24x7.Admin.Read"
+    ],
+    "token_store": "file"
+   }
+  }
+ },
+ "auth logout": {
+  "command": "s247cli auth logout",
+  "output": {
+   "data": {
+    "logged_out": true,
+    "revoked": true,
+    "was_logged_in": true
+   }
+  }
+ },
+ "auth refresh": {
+  "command": "s247cli auth refresh",
+  "output": {
+   "data": {
+    "accounts_server": "https://accounts.zoho.com",
+    "api_base": "https://www.site24x7.com/api",
+    "dc": "us",
+    "expired": false,
+    "expires_at": "2026-12-10T10:00:00Z",
+    "expires_in_sec": 3599,
+    "flow": "device",
+    "has_refresh_token": true,
+    "logged_in": true,
+    "profile": "default",
+    "scopes": [
+     "Site24x7.Account.Read",
+     "Site24x7.Admin.Read"
+    ],
+    "token_store": "file"
+   }
+  }
+ },
+ "auth status": {
+  "command": "s247cli auth status",
+  "output": {
+   "data": {
+    "accounts_server": "https://accounts.zoho.com",
+    "api_base": "https://www.site24x7.com/api",
+    "dc": "us",
+    "expired": false,
+    "expires_at": "2026-12-10T10:00:00Z",
+    "expires_in_sec": 3599,
+    "flow": "device",
+    "has_refresh_token": true,
+    "logged_in": true,
+    "profile": "default",
+    "scopes": [
+     "Site24x7.Account.Read",
+     "Site24x7.Admin.Read"
+    ],
+    "token_store": "file",
+    "write": {
+     "expires_at": "2026-12-10T10:00:00Z",
+     "logged_in": true,
+     "scopes": [
+      "Site24x7.Operations.Create",
+      "Site24x7.Operations.Update"
+     ],
+     "token_store": "file"
+    }
+   }
+  }
+ },
+ "automations create": {
+  "command": "s247cli automations create --name 'Page on-call' --url https://hooks.example.com/x",
+  "output": {
+   "data": {
+    "apply": "s247cli automations create ... --yes --expect c880fe50643b9c5275613577",
+    "changes": [
+     {
+      "action": "create",
+      "after": {
+       "action_method": "P",
+       "action_name": "Page on-call",
+       "action_timeout": 15,
+       "action_type": 1,
+       "action_url": "https://hooks.example.com/x",
+       "send_in_json_format": true,
+       "send_incident_parameters": true
+      },
+      "command": "automations create",
+      "diff": [
+       {
+        "after": "P",
+        "before": null,
+        "key": "action_method"
+       },
+       {
+        "after": "Page on-call",
+        "before": null,
+        "key": "action_name"
+       }
+      ],
+      "endpoint": "POST /it_automation",
+      "hash": "095ff29fb45b865d911ec484",
+      "name": "Page on-call",
+      "payload": {
+       "action_method": "P",
+       "action_name": "Page on-call",
+       "action_timeout": 15,
+       "action_type": 1,
+       "action_url": "https://hooks.example.com/x",
+       "send_in_json_format": true,
+       "send_incident_parameters": true
+      },
+      "ref": "chg-1",
+      "scope": "Site24x7.Operations.Create"
+     }
+    ],
+    "dry_run": true,
+    "plan_hash": "c880fe50643b9c5275613577"
+   }
+  }
+ },
+ "automations get": {
+  "command": "s247cli automations get 25000001020037",
+  "output": {
+   "data": {
+    "id": "25000001020037",
+    "name": "api script",
+    "timeout_sec": 30
+   }
+  }
+ },
+ "automations list": {
+  "command": "s247cli automations list",
+  "output": {
+   "data": [
+    {
+     "id": "25000000139280",
+     "name": "Updated Actions",
+     "timeout_sec": 15,
+     "type": "invoke_url"
+    },
+    {
+     "id": "25000000941003",
+     "name": "Action - Server Script",
+     "timeout_sec": 30,
+     "type": "server_script"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "automations logs": {
+  "command": "s247cli automations logs --date 2026-12-01",
+  "output": {
+   "data": [
+    {
+     "action": "webhook.site",
+     "action_id": "2999531111001750068",
+     "monitor": "monitor_name",
+     "reason": "Execute on Trouble",
+     "status": "success",
+     "time": "2020-09-21T23:25:52+0530",
+     "type": "invoke_url"
+    },
+    {
+     "action": "webhook.site",
+     "action_id": "2999511110001750068",
+     "monitor": "monitor_name",
+     "reason": "Execute on Up",
+     "response": "Request URI does not exist.",
+     "status": "failed",
+     "time": "2020-09-21T23:18:52+0530",
+     "type": "invoke_url"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "automations update": {
+  "command": "s247cli automations update 25000000139280 --timeout 30",
+  "output": {
+   "data": {
+    "apply": "s247cli automations update ... --yes --expect 6777be5c788c0dcd4c63aef1",
+    "changes": [
+     {
+      "action": "update",
+      "after": {
+       "action_method": "P",
+       "action_name": "Updated Actions",
+       "action_timeout": 30,
+       "action_type": 1,
+       "action_url": "http://192.168.223.94:8090/manager/status",
+       "send_in_json_format": true,
+       "send_incident_parameters": true
+      },
+      "before": {
+       "action_method": "P",
+       "action_name": "Updated Actions",
+       "action_timeout": 15,
+       "action_type": 1,
+       "action_url": "http://192.168.223.94:8090/manager/status",
+       "send_in_json_format": true,
+       "send_incident_parameters": true
+      },
+      "command": "automations update",
+      "diff": [
+       {
+        "after": 30,
+        "before": 15,
+        "key": "action_timeout"
+       }
+      ],
+      "endpoint": "PUT /it_automation/{id}",
+      "hash": "c83663679b8810668e8a8b4c",
+      "name": "Updated Actions",
+      "payload": {
+       "action_method": "P",
+       "action_name": "Updated Actions",
+       "action_timeout": 30,
+       "action_type": 1,
+       "action_url": "http://192.168.223.94:8090/manager/status",
+       "send_in_json_format": true,
+       "send_incident_parameters": true
+      },
+      "ref": "chg-1",
+      "scope": "Site24x7.Operations.Update",
+      "target": "25000000139280"
+     }
+    ],
+    "dry_run": true,
+    "plan_hash": "6777be5c788c0dcd4c63aef1"
+   }
+  }
+ },
+ "dashboards get": {
+  "command": "s247cli dashboards get 113770000041403073",
+  "output": {
+   "data": {
+    "id": "113770000041403073",
+    "layout": 1,
+    "monitor_group_ids": [
+     "113770000026704011"
+    ],
+    "name": "NOC Plasma Dashboard",
+    "selection": "monitor_groups"
+   }
+  }
+ },
+ "dashboards list": {
+  "command": "s247cli dashboards list",
+  "output": {
+   "data": [
+    {
+     "id": "113770000041403073",
+     "layout": 1,
+     "monitor_group_ids": [
+      "113770000026704011"
+     ],
+     "name": "NOC Plasma Dashboard",
+     "selection": "monitor_groups"
+    },
+    {
+     "id": "113770000041403080",
+     "layout": 2,
+     "monitor_ids": [
+      "113770000041271035",
+      "113770000041271036"
+     ],
+     "name": "Checkout Monitors",
+     "selection": "monitors"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "doctor": {
+  "command": "s247cli doctor",
+  "output": {
+   "data": {
+    "checks": [
+     {
+      "detail": "dev (commit none, built unknown)",
+      "name": "version",
+      "status": "ok"
+     },
+     {
+      "detail": "config <config dir>/config.toml; profile \"default\"",
+      "name": "config",
+      "status": "ok"
+     }
+    ],
+    "dc": "us",
+    "ok": true,
+    "profile": "default"
+   }
+  }
+ },
+ "explain": {
+  "command": "s247cli explain availability",
+  "output": {
+   "data": {
+    "also": [
+     "poll_availability"
+    ],
+    "certification": {
+     "status": "draft"
+    },
+    "concept": "availability_report",
+    "endpoints": [
+     {
+      "access": "command",
+      "api_version": "2.0",
+      "command": "reports availability",
+      "endpoint": "GET /reports/availability_summary/{id}",
+      "group": 11,
+      "id": "map.availability",
+      "kind": "read",
+      "scope": "Site24x7.Reports.Read"
+     }
+    ],
+    "id": "map.availability",
+    "kind": "mapping",
+    "lineage": [
+     {
+      "checked": "2026-12-08",
+      "id": "api.reports.availability",
+      "kind": "api_doc",
+      "ref": "https://www.site24x7.com/help/api/",
+      "section": "Basic Availability by monitor"
+     },
+     {
+      "checked": "2026-12-08",
+      "id": "api.reports.availability_summary",
+      "kind": "api_doc",
+      "ref": "https://www.site24x7.com/help/api/",
+      "section": "Availability Summary by monitor"
+     }
+    ],
+    "mappings": [
+     {
+      "api_version": "2.0",
+      "cli_field": "monitor_id",
+      "command": "reports availability",
+      "endpoint": "GET /reports/availability_summary/{id}",
+      "kind": "read",
+      "path": "data.info.resource_id",
+      "scope": "Site24x7.Reports.Read",
+      "type": "String"
+     },
+     {
+      "api_version": "2.0",
+      "cli_field": "monitor",
+      "command": "reports availability",
+      "endpoint": "GET /reports/availability_summary/{id}",
+      "kind": "read",
+      "path": "data.info.resource_name",
+      "scope": "Site24x7.Reports.Read",
+      "type": "String"
+     }
+    ],
+    "notes": [
+     "outage_details was null live, although the docs sample has it.",
+     "GET /availability/monitor/{id} has the same shape but is not used: for a window that ends before now it can report a still-open outage as up time (see availability_pct pitfalls)."
+    ]
+   }
+  }
+ },
+ "investigate": {
+  "command": "s247cli investigate 123412341234123411",
+  "output": {
+   "data": {
+    "conclusion": {
+     "confidence": "possible",
+     "evidence": [
+      "no Site24x7 changes before it",
+      "outage reason: Unable to connect to http://zylker-0551:9090/manager/status."
+     ],
+     "inferred": true,
+     "text": "site refusing or dropping connections: no Site24x7 changes before it"
+    },
+    "gaps": [
+     {
+      "console_path": "the monitor's Dependency Tree tab",
+      "instead": "graph built from dependency_resource_ids (both directions) and monitor group membership",
+      "reason": "no public API for the dependency tree view (cloud, Kubernetes, server)",
+      "section": "deps",
+      "what": "dependency_tree"
+     },
+     {
+      "console_path": "APM > Applications > Flow Map",
+      "instead": "not inferred in v1; check the APM application linked to this monitor",
+      "reason": "no public API for APM service maps (flow map)",
+      "section": "deps",
+      "what": "service_map"
+     }
+    ],
+    "recommendations": [],
+    "sections": {
+     "activity": {
+      "changes_before": 0,
+      "external": [],
+      "from": "2016-04-18T00:00:00+0530",
+      "internal": [],
+      "other_changes": 1,
+      "status": "ok",
+      "to": "2016-04-19T01:00:00+0530",
+      "verdict": "Activity: no change to this monitor or its profiles in Site24x7 before the incident; the cause is more likely outside Site24x7 (external events are not in the API)."
+     },
+     "alerting": {
+      "gaps": [
+       {
+        "evidence": "notification_delay in notification_delay_configuration",
+        "finding": "alerts wait for 3 more failed polls before they are sent",
+        "fix_hint": "lower the delay if outages shorter than that matter",
+        "rule": "notification_delay",
+        "severity": "low"
+       },
+       {
+        "evidence": "suppress_automation is true",
+        "finding": "IT automations are suppressed while a dependent monitor is down",
+        "rule": "automation_suppressed",
+        "severity": "low"
+       }
+      ],
+      "integrations": [],
+      "muted": false,
+      "notification_profile": {
+       "id": "123412341234123413",
+       "name": "Notification Profile"
+      },
+      "possible_missed_alerts": [],
+      "status": "ok",
+      "threshold_profile": {
+       "id": "123412341234123414",
+       "name": "URL Threshold and Availability Profile"
+      },
+      "user_groups": [
+       {
+        "id": "123412341234123415",
+        "members": 2,
+        "name": "Manager"
+       }
+      ]
+     },
+     "automation": {
+      "failing": [],
+      "mapped": [],
+      "recommendations": [],
+      "status": "ok",
+      "unmapped": [
+       {
+        "id": "25000000139280",
+        "last_executed": "August 29, 2017 1:44 PM IST",
+        "name": "Updated Actions",
+        "type": "invoke_url"
+       },
+       {
+        "id": "25000000941003",
+        "name": "Action - Server Script",
+        "type": "server_script"
+       }
+      ],
+      "unmapped_total": 2
+     },
+     "dependencies": {
+      "affected": [],
+      "downstream": [],
+      "peers": [],
+      "peers_by_type": {},
+      "relevant": [
+       {
+        "edge": "same_host",
+        "id": "726000000002101",
+        "name": "DNS",
+        "status": "not_polled",
+        "type": "DNS",
+        "why": "checks the same host site24x7.com: shows whether the host or only this check fails"
+       },
+       {
+        "edge": "same_host",
+        "id": "726000000002460",
+        "name": "FTP",
+        "status": "not_polled",
+        "type": "PORT_FTP",
+        "why": "checks the same host site24x7.com: shows whether the host or only this check fails"
+       }
+      ],
+      "status": "ok",
+      "status_legend": {
+       "not_polled": "no current status: the monitor has not been polled yet, or the status API left it out"
+      },
+      "upstream": []
+     },
+     "history": {
+      "outages": [
+       {
+        "duration": "15 Hrs 19 Mins",
+        "end": "2016-04-19T15:19:36+0530",
+        "reason": "Unable to connect to http://zylker-0551:9090/manager/status.",
+        "start": "2016-04-19T00:00:00+0530",
+        "type": "down"
+       }
+      ],
+      "patterns": {
+       "by_hour": {
+        "00": 1
+       },
+       "by_weekday": {
+        "Tue": 1
+       },
+       "downtime": "15 Hrs 19 Mins",
+       "flaps": 0,
+       "longest": "15 Hrs 19 Mins",
+       "maintenance": 0,
+       "mttr": "15 Hrs 19 Mins",
+       "outages": 1,
+       "timezone_note": "weekday and hour are in the time zone of the outage report",
+       "top_reasons": [
+        "connection"
+       ]
+      },
+      "probable_causes": [
+       {
+        "cause": "site refusing or dropping connections",
+        "confidence": "possible",
+        "evidence": [
+         "no Site24x7 changes before it",
+         "outage reason: Unable to connect to http://zylker-0551:9090/manager/status."
+        ],
+        "inferred": true
+       }
+      ],
+      "related": [],
+      "related_checked": 2,
+      "related_total": 2,
+      "status": "ok"
+     },
+     "maintenance": {
+      "covering": [],
+      "missed_alerts": [],
+      "outages_in_maintenance": 0,
+      "recommendations": [],
+      "schedule_expanded": false,
+      "status": "ok",
+      "total": 3
+     }
+    },
+    "stats": {
+     "calls": 24,
+     "errors": 0
+    },
+    "summary": [
+     "Probable cause (inferred, possible): site refusing or dropping connections: no Site24x7 changes before it.",
+     "DNS (DNS) is -."
+    ],
+    "target": {
+     "id": "123412341234123411",
+     "name": "DNS",
+     "type": "DNS"
+    },
+    "terms": [
+     "outage",
+     "open_outage"
+    ],
+    "window": {
+     "days": 30,
+     "from": "2026-11-10T14:25:15+0530",
+     "incident_at": "2016-04-19T00:00:00+0530",
+     "incident_from": "latest_outage",
+     "to": "2026-12-10T14:25:15+0530"
+    }
+   }
+  }
+ },
+ "logs monitor": {
+  "command": "s247cli logs monitor 726000000002466",
+  "output": {
+   "data": [
+    {
+     "down": 2,
+     "locations": 2,
+     "reasons": [
+      "Connection timed out",
+      "DNS failure"
+     ],
+     "status": "down",
+     "time": "2026-12-08T10:10:00+0530"
+    },
+    {
+     "down": 1,
+     "down_at": [
+      "Fremont-CA - US"
+     ],
+     "locations": 2,
+     "reasons": [
+      "Connection timed out"
+     ],
+     "response_ms": 200,
+     "status": "partial",
+     "time": "2026-12-08T10:05:00+0530"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "logs search": {
+  "command": "s247cli logs search --query 'logtype=\"Infrastructure Events\"' --from 2026-12-01T10:00:00 --to 2026-12-01T11:00:00 --limit 50 --asc",
+  "output": {
+   "data": {
+    "entries": [
+     {
+      "message": "m",
+      "severity": "Down",
+      "time": "2026-12-08T11:08:16Z"
+     }
+    ],
+    "total": 3
+   },
+   "meta": {
+    "count": 1,
+    "total": 3,
+    "truncated": true
+   }
+  }
+ },
+ "maintenance create": {
+  "command": "s247cli maintenance create --name 'DB patch' --monitor 123412341234123411 --type once --start-date 2026-12-20 --start-time 22:00 --end-date 2026-12-20 --end-time 23:00",
+  "output": {
+   "data": {
+    "apply": "s247cli maintenance create ... --yes --expect 20a29ea8b843c6973fc374c0",
+    "changes": [
+     {
+      "action": "create",
+      "after": {
+       "description": "created by s247cli 2026-12-10T08:55Z",
+       "display_name": "DB patch",
+       "end_date": "2026-12-20",
+       "end_time": "23:00",
+       "maintenance_type": 3,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_date": "2026-12-20",
+       "start_time": "22:00"
+      },
+      "command": "maintenance create",
+      "diff": [
+       {
+        "after": "created by s247cli 2026-12-10T08:55Z",
+        "before": null,
+        "key": "description"
+       },
+       {
+        "after": "DB patch",
+        "before": null,
+        "key": "display_name"
+       }
+      ],
+      "endpoint": "POST /maintenance",
+      "hash": "bffc5ab62d7d4f10f71f3b37",
+      "name": "DB patch",
+      "payload": {
+       "description": "created by s247cli 2026-12-10T08:55Z",
+       "display_name": "DB patch",
+       "end_date": "2026-12-20",
+       "end_time": "23:00",
+       "maintenance_type": 3,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_date": "2026-12-20",
+       "start_time": "22:00"
+      },
+      "ref": "chg-1",
+      "scope": "Site24x7.Operations.Create"
+     }
+    ],
+    "dry_run": true,
+    "plan_hash": "20a29ea8b843c6973fc374c0"
+   }
+  }
+ },
+ "maintenance delete": {
+  "command": "s247cli maintenance delete 113770000041409009 --confirm-name 'Weekly by days'",
+  "output": {
+   "data": {
+    "apply": "s247cli maintenance delete ... --yes --expect f14765d692c69312ad66b006",
+    "changes": [
+     {
+      "action": "delete",
+      "before": {
+       "description": "BI-WEEKLY",
+       "display_name": "Weekly by days",
+       "duration": 30,
+       "execute_every": 2,
+       "maintenance_end_type": 0,
+       "maintenance_id": "113770000041409009",
+       "maintenance_start_on": "2022-08-03",
+       "maintenance_start_time": "2022-08-03T15:22:10+0530",
+       "maintenance_status": "V",
+       "maintenance_type": 8,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_time": "14:26",
+       "timezone": "IST",
+       "week_days": [
+        3,
+        5
+       ],
+       "zuid": "65478659"
+      },
+      "command": "maintenance delete",
+      "diff": [
+       {
+        "after": null,
+        "before": "Weekly by days",
+        "key": "maintenance"
+       }
+      ],
+      "endpoint": "DELETE /maintenance/{id}",
+      "hash": "470a5182aa18eb90806cf7a6",
+      "name": "Weekly by days",
+      "ref": "chg-1",
+      "scope": "Site24x7.Operations.Delete",
+      "target": "113770000041409009"
+     }
+    ],
+    "dry_run": true,
+    "plan_hash": "f14765d692c69312ad66b006"
+   }
+  }
+ },
+ "maintenance get": {
+  "command": "s247cli maintenance get 113770000041409009",
+  "output": {
+   "data": {
+    "id": "113770000041409009",
+    "monitor_ids": [
+     "113770000039133011"
+    ],
+    "name": "Weekly by days",
+    "perform_monitoring": true,
+    "schedule": "Wed,Fri 2022-08-03 14:26 for 30 Mins 0 Secs",
+    "starts_on": "2022-08-03",
+    "status": "scheduled",
+    "timezone": "IST",
+    "type": "weekly_by_day"
+   }
+  }
+ },
+ "maintenance list": {
+  "command": "s247cli maintenance list",
+  "output": {
+   "data": [
+    {
+     "id": "113770000041409009",
+     "monitor_ids": [
+      "113770000039133011"
+     ],
+     "name": "Weekly by days",
+     "perform_monitoring": true,
+     "schedule": "Wed,Fri 2022-08-03 14:26 for 30 Mins 0 Secs",
+     "starts_on": "2022-08-03",
+     "status": "scheduled",
+     "timezone": "IST",
+     "type": "weekly_by_day"
+    },
+    {
+     "id": "113770000041409010",
+     "monitor_ids": [
+      "113770000039133011"
+     ],
+     "name": "Monthly By day",
+     "perform_monitoring": true,
+     "schedule": "2022-08-03 12:30 for 30 Mins 0 Secs",
+     "starts_on": "2022-08-03",
+     "status": "scheduled",
+     "timezone": "IST",
+     "type": "monthly_by_day"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "maintenance update": {
+  "command": "s247cli maintenance update 113770000041409009 --duration 45",
+  "output": {
+   "data": {
+    "apply": "s247cli maintenance update ... --yes --expect 8b0401a43140032c8abb253e",
+    "changes": [
+     {
+      "action": "update",
+      "after": {
+       "description": "BI-WEEKLY",
+       "display_name": "Weekly by days",
+       "duration": 45,
+       "execute_every": 2,
+       "maintenance_end_type": 0,
+       "maintenance_start_on": "2022-08-03",
+       "maintenance_type": 8,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_time": "14:26",
+       "timezone": "IST",
+       "week_days": [
+        3,
+        5
+       ]
+      },
+      "before": {
+       "description": "BI-WEEKLY",
+       "display_name": "Weekly by days",
+       "duration": 30,
+       "execute_every": 2,
+       "maintenance_end_type": 0,
+       "maintenance_start_on": "2022-08-03",
+       "maintenance_type": 8,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_time": "14:26",
+       "timezone": "IST",
+       "week_days": [
+        3,
+        5
+       ]
+      },
+      "command": "maintenance update",
+      "diff": [
+       {
+        "after": 45,
+        "before": 30,
+        "key": "duration"
+       }
+      ],
+      "endpoint": "PUT /maintenance/{id}",
+      "hash": "fd780a439e5848cb947f4a1a",
+      "name": "Weekly by days",
+      "payload": {
+       "description": "BI-WEEKLY",
+       "display_name": "Weekly by days",
+       "duration": 45,
+       "execute_every": 2,
+       "maintenance_end_type": 0,
+       "maintenance_start_on": "2022-08-03",
+       "maintenance_type": 8,
+       "monitors": [
+        "123412341234123411"
+       ],
+       "perform_monitoring": true,
+       "selection_type": 2,
+       "start_time": "14:26",
+       "timezone": "IST",
+       "week_days": [
+        3,
+        5
+       ]
+      },
+      "ref": "chg-1",
+      "scope": "Site24x7.Operations.Update",
+      "target": "113770000041409009"
+     }
+    ],
+    "dry_run": true,
+    "plan_hash": "8b0401a43140032c8abb253e"
+   }
+  }
+ },
+ "mcp": {
+  "command": "s247cli mcp",
+  "output": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"status\",\"description\":\"...\",\"inputSchema\":{\"type\":\"object\"}}]}}"
+ },
+ "monitor-profiles location get": {
+  "command": "s247cli monitor-profiles location get 726000000002465",
+  "output": {
+   "data": {
+    "id": "726000000002465",
+    "name": "Europe_Profile",
+    "primary_location": "15",
+    "restrict_alt_loc": false,
+    "secondary_check_frequency": "1800000",
+    "secondary_locations": [
+     "3",
+     "21"
+    ]
+   }
+  }
+ },
+ "monitor-profiles location list": {
+  "command": "s247cli monitor-profiles location list",
+  "output": {
+   "data": [
+    {
+     "id": "726000000002465",
+     "name": "Europe_Profile",
+     "primary_location": "15",
+     "restrict_alt_loc": false,
+     "secondary_check_frequency": "1800000",
+     "secondary_locations": [
+      "3",
+      "21"
+     ]
+    },
+    {
+     "id": "726000000002466",
+     "name": "Asia_Profile",
+     "primary_location": "Shanghai - CHN",
+     "restrict_alt_loc": true,
+     "secondary_check_frequency": "900000",
+     "secondary_locations": [
+      "Fremont-CA - US",
+      "3"
+     ]
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "monitor-profiles notification get": {
+  "command": "s247cli monitor-profiles notification get 113770000041409003",
+  "output": {
+   "data": {
+    "alert_mediums": [
+     "email",
+     "voice_call"
+    ],
+    "id": "113770000041409003",
+    "name": "Notification Profile",
+    "notify_after_actions": true,
+    "rca_needed": true,
+    "suppress_automation": true,
+    "template_id": "1137700012039021005"
+   }
+  }
+ },
+ "monitor-profiles notification list": {
+  "command": "s247cli monitor-profiles notification list",
+  "output": {
+   "data": [
+    {
+     "alert_mediums": [
+      "email",
+      "voice_call"
+     ],
+     "id": "113770000041409003",
+     "name": "Notification Profile",
+     "notify_after_actions": true,
+     "rca_needed": true,
+     "suppress_automation": true,
+     "template_id": "1137700012039021005"
+    },
+    {
+     "alert_mediums": [
+      "email",
+      "sms"
+     ],
+     "id": "113770000041409004",
+     "name": "Email Only Profile",
+     "notify_after_actions": false,
+     "rca_needed": false,
+     "suppress_automation": false
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "monitor-profiles threshold get": {
+  "command": "s247cli monitor-profiles threshold get 113770000041195208",
+  "output": {
+   "data": {
+    "attribute_count": 3,
+    "id": "113770000041195208",
+    "name": "URL Threshold and Availability Profile",
+    "profile_type": "static",
+    "thresholds": [
+     {
+      "attribute": "response_time_threshold",
+      "operator": ">",
+      "polls": 5,
+      "scope": "primary",
+      "severity": "trouble",
+      "strategy": "poll_count",
+      "value": 1000
+     },
+     {
+      "attribute": "response_time_threshold",
+      "operator": ">",
+      "polls": 5,
+      "scope": "primary",
+      "severity": "critical",
+      "strategy": "time_range",
+      "value": 2000
+     }
+    ],
+    "type": "URL"
+   }
+  }
+ },
+ "monitor-profiles threshold list": {
+  "command": "s247cli monitor-profiles threshold list",
+  "output": {
+   "data": [
+    {
+     "attribute_count": 3,
+     "id": "4000000176014",
+     "name": "URL Threshold and Availability Profile",
+     "profile_type": "static",
+     "type": "URL"
+    },
+    {
+     "attribute_count": 2,
+     "id": "4000000176015",
+     "name": "Server AI Profile",
+     "profile_type": "zia_based",
+     "type": "SERVER"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "monitors get": {
+  "command": "s247cli monitors get 123412341234123411",
+  "output": {
+   "data": {
+    "check_frequency_min": 5,
+    "id": "123412341234123411",
+    "name": "DNS",
+    "state": "active",
+    "target": "site24x7.com",
+    "type": "DNS"
+   }
+  }
+ },
+ "monitors groups get": {
+  "command": "s247cli monitors groups get 113770000041271035",
+  "output": {
+   "data": {
+    "description": "Group all IDC monitors.",
+    "id": "113770000041271035",
+    "monitor_count": 2,
+    "monitor_ids": [
+     "726000000002460",
+     "726000000002464"
+    ],
+    "name": "Group1"
+   }
+  }
+ },
+ "monitors groups list": {
+  "command": "s247cli monitors groups list",
+  "output": {
+   "data": [
+    {
+     "description": "Group all IDC monitors.",
+     "id": "113770000041271035",
+     "monitor_count": 2,
+     "name": "Group1"
+    }
+   ],
+   "meta": {
+    "count": 1,
+    "truncated": false
+   }
+  }
+ },
+ "monitors groups view": {
+  "command": "s247cli monitors groups view 165519000011756001",
+  "output": {
+   "data": {
+    "description": "Monitor Group",
+    "id": "165519000011756001",
+    "monitors": [
+     {
+      "id": "1655190000001285",
+      "name": "soap",
+      "status": "up",
+      "type": "SOAP"
+     },
+     {
+      "id": "165519000002035011",
+      "name": "Website-site24x7.com",
+      "status": "up",
+      "type": "URL"
+     }
+    ],
+    "name": "Group 1",
+    "status": "down",
+    "subgroups": [
+     {
+      "description": "Level 1",
+      "id": "165519000034507008",
+      "monitors": [
+       {
+        "id": "165519000004424013",
+        "name": "Homepage-site24x7.com",
+        "status": "up",
+        "type": "HOMEPAGE"
+       },
+       {
+        "id": "165519000005210003",
+        "name": "Homepage-site24x7.com",
+        "status": "up",
+        "type": "HOMEPAGE"
+       }
+      ],
+      "name": "subgroup 1",
+      "status": "up",
+      "subgroups": [
+       {
+        "description": "Level 2",
+        "id": "165519000034507010",
+        "monitors": [
+         {
+          "id": "165519000003077003",
+          "name": "Homepage-site24x7.com",
+          "status": "trouble",
+          "type": "HOMEPAGE"
+         },
+         {
+          "id": "165519000009173077",
+          "name": "Homepage-site24x7.com",
+          "status": "up",
+          "type": "HOMEPAGE"
+         }
+        ],
+        "name": "subgroup 2",
+        "status": "trouble",
+        "subgroups": [
+         {
+          "description": "Level 3",
+          "id": "165519000034507012",
+          "monitors": [
+           {
+            "id": "165519000004424013",
+            "name": "Homepage-site24x7.com",
+            "status": "up",
+            "type": "HOMEPAGE"
+           },
+           {
+            "id": "165519000005210003",
+            "name": "Homepage-site24x7.com",
+            "status": "up",
+            "type": "HOMEPAGE"
+           }
+          ],
+          "name": "subgroup 3",
+          "status": "up"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Level 1",
+      "id": "165519000034507014",
+      "monitors": [
+       {
+        "id": "165519000000737078",
+        "name": "POP monitoring",
+        "status": "up",
+        "type": "PORT-POP"
+       },
+       {
+        "id": "165519000000737131",
+        "name": "ping monitoring()",
+        "status": "up",
+        "type": "PING"
+       }
+      ],
+      "name": "subgroup 11",
+      "status": "up",
+      "subgroups": [
+       {
+        "description": "Level 2",
+        "id": "165519000034507016",
+        "monitors": [
+         {
+          "id": "165519000004045296",
+          "name": "Website-site24x7.com",
+          "status": "trouble",
+          "type": "URL"
+         },
+         {
+          "id": "165519000004384001",
+          "name": "Website-site24x7.com",
+          "status": "up",
+          "type": "URL"
+         }
+        ],
+        "name": "subgroup 22",
+        "status": "trouble"
+       },
+       {
+        "description": "Level 2",
+        "id": "165519000034507018",
+        "monitors": [
+         {
+          "id": "165519000004384001",
+          "name": "Website-site24x7.com",
+          "status": "up",
+          "type": "URL"
+         },
+         {
+          "id": "165519000005210029",
+          "name": "Website-site24x7.com",
+          "status": "up",
+          "type": "URL"
+         }
+        ],
+        "name": "subgroup 33",
+        "status": "up"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "monitors list": {
+  "command": "s247cli monitors list",
+  "output": {
+   "data": [
+    {
+     "check_frequency_min": 5,
+     "id": "726000000002101",
+     "name": "DNS",
+     "state": "active",
+     "target": "site24x7.com",
+     "type": "DNS"
+    },
+    {
+     "check_frequency_min": 5,
+     "id": "726000000002460",
+     "name": "FTP",
+     "state": "active",
+     "target": "site24x7.com",
+     "type": "PORT_FTP"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "msp counts": {
+  "command": "s247cli msp counts",
+  "output": {
+   "data": [
+    {
+     "configuration_error": 0,
+     "critical": 0,
+     "customer": "Zylker",
+     "discovery": 0,
+     "down": 0,
+     "maintenance": 0,
+     "suspended": 0,
+     "total": 4,
+     "trouble": 0,
+     "up": 4,
+     "zaaid": "54289191"
+    },
+    {
+     "configuration_error": 0,
+     "critical": 0,
+     "customer": "Acme",
+     "discovery": 0,
+     "down": 2,
+     "maintenance": 0,
+     "suspended": 0,
+     "total": 3,
+     "trouble": 0,
+     "up": 1,
+     "zaaid": "54289192"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "msp customers": {
+  "command": "s247cli msp customers",
+  "output": {
+   "data": [
+    {
+     "name": "Customer 1",
+     "zaaid": "657637305"
+    },
+    {
+     "name": "Customer 2",
+     "zaaid": "657637306"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "msp monitors": {
+  "command": "s247cli msp monitors",
+  "output": {
+   "data": [
+    {
+     "customer": "Zylker",
+     "last_polled": "2017-10-20T11:14:00+0530",
+     "monitor": "Website-zylker.com",
+     "monitor_id": "5850000000007010",
+     "reason": "The String \"random\" is not present in the response",
+     "status": "down",
+     "type": "URL"
+    },
+    {
+     "customer": "Acme",
+     "last_polled": "2017-10-20T11:14:00+0530",
+     "monitor": "Mail-acme.example",
+     "monitor_id": "5850000000007011",
+     "reason": "Slow response",
+     "status": "trouble",
+     "type": "SMTP"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "msp status": {
+  "command": "s247cli msp status",
+  "output": {
+   "data": [
+    {
+     "customer": "Zylker",
+     "last_polled": "2017-10-20T11:14:00+0530",
+     "monitor": "Website-zylker.com",
+     "monitor_id": "5850000000007010",
+     "reason": "The String \"random\" is not present in the response",
+     "status": "down",
+     "type": "URL",
+     "zaaid": "54289191"
+    },
+    {
+     "customer": "Acme",
+     "last_polled": "2017-10-20T11:14:00+0530",
+     "monitor": "Mail-acme.example",
+     "monitor_id": "5850000000007011",
+     "reason": "Slow response",
+     "status": "trouble",
+     "type": "SMTP",
+     "zaaid": "54289192"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "oncall get": {
+  "command": "s247cli oncall get 113770000041197744",
+  "output": {
+   "data": {
+    "excluded_days": {
+     "days_of_the_week": [
+      0,
+      3
+     ],
+     "frequency": 1
+    },
+    "id": "113770000041197744",
+    "name": "On Call DevOps",
+    "rotation": {
+     "on": 6,
+     "rotate": 2,
+     "time": "10:00",
+     "week_count": 1
+    },
+    "shift_count": 2,
+    "shifts": [
+     {
+      "duration_h": 9,
+      "name": "General Shift",
+      "start": "09:00",
+      "user_group_ids": [
+       "113770000041195212",
+       "113770000041195222"
+      ]
+     },
+     {
+      "duration_h": 9,
+      "name": "Night shift",
+      "start": "20:00",
+      "user_group_ids": [
+       "113770000041195212"
+      ]
+     }
+    ],
+    "timezone": "Asia/Calcutta",
+    "user_group_ids": [
+     "113770000041195212",
+     "113770000041195222"
+    ]
+   }
+  }
+ },
+ "oncall list": {
+  "command": "s247cli oncall list",
+  "output": {
+   "data": [
+    {
+     "id": "113770000041197744",
+     "name": "On Call DevOps",
+     "shift_count": 2,
+     "timezone": "Asia/Calcutta",
+     "user_group_ids": [
+      "113770000041195212",
+      "113770000041195222"
+     ]
+    },
+    {
+     "id": "113770000041197745",
+     "name": "Weekend Cover",
+     "shift_count": 1,
+     "timezone": "UTC",
+     "user_group_ids": [
+      "113770000041195212",
+      "113770000041195222"
+     ]
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "profiles list": {
+  "command": "s247cli profiles list",
+  "output": {
+   "data": [
+    {
+     "current": true,
+     "dc": "us",
+     "flow": "device",
+     "logged_in": true,
+     "name": "default"
+    }
+   ],
+   "meta": {
+    "count": 1,
+    "truncated": false
+   }
+  }
+ },
+ "reports alarms": {
+  "command": "s247cli reports alarms",
+  "output": {
+   "data": {
+    "outages": [
+     {
+      "comment": "Connection timed out when connecting to VM Machine from Remote Host",
+      "duration": "1 days 22 Hrs 41 Mins",
+      "end": "2015-07-21T18:54:14-1100",
+      "id": "1437376372832",
+      "monitor": "AkhilVM!@#$",
+      "monitor_id": "113770000009636043",
+      "reason": "Unable to connect to VM Machine.",
+      "start": "2015-07-19T20:12:52-1100",
+      "type": "down"
+     },
+     {
+      "comment": "Connection timed out when connecting to http://zylker-0551:9090/manager/status from Remote Host",
+      "duration": "5 days 18 Hrs 42 Mins",
+      "end": "2015-07-21T18:54:14-1100",
+      "id": "1437045147021",
+      "monitor": "apr14",
+      "monitor_id": "113770000008080001",
+      "reason": "Unable to connect to http://zylker-0551:9090/manager/status.",
+      "start": "2015-07-16T00:12:27-1100",
+      "type": "down"
+     }
+    ],
+    "report": {
+     "from": "2015-07-15T00:00:00-1100",
+     "period": "Last 7 days",
+     "to": "2015-07-22T00:00:00-1100"
+    }
+   },
+   "meta": {
+    "count": 3,
+    "truncated": false
+   }
+  }
+ },
+ "reports availability": {
+  "command": "s247cli reports availability 113770000025720011 --from 7d",
+  "output": {
+   "data": {
+    "report": {
+     "from": "2019-02-01T00:00:00+0530",
+     "monitor": "Monitor",
+     "monitor_id": "113770000025720011",
+     "period": "This Month",
+     "to": "2019-02-04T00:00:00+0530",
+     "type": "URL"
+    },
+    "summary": {
+     "availability_pct": 0,
+     "down_count": 1,
+     "downtime": "3 days 0 Hrs 0 Mins",
+     "downtime_pct": 100,
+     "maintenance_mode": "separate",
+     "maintenance_pct": 0,
+     "monitored": "3 days 0 Hrs 0 Mins",
+     "mtbf": "0 Mins 0 Secs",
+     "mttr": "3 days 0 Hrs 0 Mins",
+     "unmanaged_pct": 0
+    }
+   }
+  }
+ },
+ "reports outages": {
+  "command": "s247cli reports outages 113770000021689043",
+  "output": {
+   "data": {
+    "outages": [
+     {
+      "comment": "Connection timed out when connecting to http://zylker-0551:9090/manager/status from Remote Host",
+      "duration": "15 Hrs 20 Mins",
+      "end": "2016-04-19T15:19:36+0530",
+      "id": "1460988728491",
+      "monitor": "FEB18-3",
+      "monitor_id": "113770000021689043",
+      "reason": "Unable to connect to http://zylker-0551:9090/manager/status.",
+      "start": "2016-04-19T00:00:00+0530",
+      "type": "down"
+     }
+    ],
+    "report": {
+     "from": "2016-04-19T00:00:00+0530",
+     "monitor": "FEB18-3",
+     "monitor_id": "113770000021689043",
+     "period": "Today",
+     "to": "2016-04-20T00:00:00+0530"
+    },
+    "summary": {
+     "alarm_count": 1,
+     "availability_pct": 0,
+     "down_count": 1,
+     "downtime": "15 Hrs 20 Mins",
+     "downtime_pct": 100,
+     "maintenance_pct": 0,
+     "monitored": "15 Hrs 20 Mins",
+     "mtbf": "0 Mins 0 Secs",
+     "mttr": "15 Hrs 20 Mins",
+     "unmanaged_pct": 0
+    }
+   },
+   "meta": {
+    "count": 1,
+    "truncated": false
+   }
+  }
+ },
+ "reports performance": {
+  "command": "s247cli reports performance 113770000021171001",
+  "output": {
+   "data": {
+    "aggregation": "Average",
+    "metrics": [
+     {
+      "avg": 1868,
+      "key": "RESPONSETIME",
+      "location": "113770000000073133",
+      "max": 1895,
+      "metric": "global.responsetime",
+      "min": 1780,
+      "p95": 1895,
+      "unit": "ms"
+     }
+    ],
+    "report": {
+     "from": "2016-01-01T00:00:00-0800",
+     "monitor": "FEB-12",
+     "monitor_id": "113770000021171001",
+     "period": "This Year",
+     "to": "2017-01-01T00:00:00-0800",
+     "type": "URL"
+    }
+   }
+  }
+ },
+ "reports sla availability": {
+  "command": "s247cli reports sla availability",
+  "output": {
+   "data": [
+    {
+     "achieved_pct": 100,
+     "downtime": "0 Mins 0 Secs",
+     "expected_pct": 99,
+     "monitor": "HomePage-zohocorp.com",
+     "monitor_id": "113770000000027001",
+     "result": "Success",
+     "sla": "availability_withouthr",
+     "sla_id": "113770000005151296",
+     "type": "HOMEPAGE"
+    },
+    {
+     "achieved_pct": 100,
+     "downtime": "0 Mins 0 Secs",
+     "expected_pct": 99,
+     "group_ids": [
+      "113770000008151302",
+      "113770000009151302"
+     ],
+     "monitor": "HomePage-zohocorp.com",
+     "monitor_id": "113770000000027001",
+     "result": "Success",
+     "sla": "avali_withhour",
+     "sla_id": "113770000005151302",
+     "type": "HOMEPAGE"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "reports sla composite": {
+  "command": "s247cli reports sla composite",
+  "output": {
+   "data": [
+    {
+     "achieved_pct": 50,
+     "downtime": "0 Mins 0 Secs",
+     "expected_pct": 90,
+     "monitor": "HomePage-zohocorp.com",
+     "monitor_id": "113770000000027001",
+     "result": "Poor",
+     "sla": "composite",
+     "sla_id": "113770000005151314",
+     "type": "HOMEPAGE"
+    },
+    {
+     "achieved_pct": 99.35,
+     "downtime": "0 Mins 0 Secs",
+     "expected_pct": 90,
+     "group_ids": [
+      "113770000008151302",
+      "113770000009151302"
+     ],
+     "monitor": "SMTP-MX",
+     "monitor_id": "113770000000028001",
+     "result": "Success",
+     "sla": "composite",
+     "sla_id": "113770000005151314",
+     "type": "PORT-SMTP"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "reports sla response": {
+  "command": "s247cli reports sla response",
+  "output": {
+   "data": [
+    {
+     "monitor": "HomePage-zohocorp.com",
+     "monitor_id": "113770000000027001",
+     "result": "Failed",
+     "sla": "response",
+     "sla_id": "113770000005151306",
+     "targets": [
+      {
+       "achieved_pct": 22.22,
+       "name": "Success"
+      },
+      {
+       "achieved_pct": 77.78,
+       "name": "Failed"
+      }
+     ],
+     "type": "HOMEPAGE"
+    },
+    {
+     "group_ids": [
+      "113770000008151302",
+      "113770000009151302"
+     ],
+     "monitor": "HomePage-zohocorp.com",
+     "monitor_id": "113770000000027001",
+     "result": "Failed",
+     "sla": "response_withhour",
+     "sla_id": "113770000005151310",
+     "targets": [
+      {
+       "achieved_pct": 22.22,
+       "name": "Success"
+      },
+      {
+       "achieved_pct": 77.78,
+       "name": "Failed"
+      }
+     ],
+     "type": "HOMEPAGE"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "reports sla summary": {
+  "command": "s247cli reports sla summary 165519000011756001",
+  "output": {
+   "data": {
+    "info": {
+     "end_time": "2018-09-19T12:01:16+0530",
+     "generated_time": "2018-09-19T12:01:16+0530",
+     "period": 3,
+     "period_name": "Today",
+     "report": "Executive Summary SLA",
+     "resource_id": "1454000002079003",
+     "resource_name": "Site24x7 Group",
+     "resource_type": "Group",
+     "start_time": "2018-09-19T00:00:00+0530"
+    },
+    "sla_details": [
+     {
+      "availability_expected_pct": 99,
+      "availability_pct": 100,
+      "availability_result": "Success",
+      "availability_sla": "SLA Site24x7",
+      "availability_sla_achieved_pct": 100,
+      "id": "1454000003797157",
+      "name": "OldMonitor sequence",
+      "response_sla": "Site24x7 Response Time SLA",
+      "response_targets": [
+       {
+        "achieved_pct": 98.2,
+        "name": "Success"
+       },
+       {
+        "achieved_pct": 1.8,
+        "name": "Trouble"
+       }
+      ],
+      "response_time_ms": 523
+     },
+     {
+      "availability_expected_pct": 99,
+      "availability_pct": 100,
+      "availability_result": "Success",
+      "availability_sla": "SLA Site24x7",
+      "availability_sla_achieved_pct": 100,
+      "id": "1454000003797094",
+      "name": "RBM Site24x7",
+      "response_sla": "Site24x7 Response Time SLA",
+      "response_targets": [
+       {
+        "achieved_pct": 96.34,
+        "name": "Success"
+       },
+       {
+        "achieved_pct": 0,
+        "name": "Trouble"
+       }
+      ],
+      "response_time_ms": 526
+     }
+    ],
+    "summary": {
+     "availability_pct": 69.23,
+     "best_response_time_ms": 2000,
+     "response_time_pct": 97.27
+    }
+   }
+  }
+ },
+ "rum app": {
+  "command": "s247cli rum app 1000000005003",
+  "output": {
+   "data": {
+    "apdex_threshold_ms": 450,
+    "errors": 94,
+    "frustrated": 0,
+    "id": "1000000005003",
+    "max_response_ms": 5240,
+    "min_response_ms": 100,
+    "name": "rum-sim",
+    "page_views": 1062336,
+    "response_ms": 20296,
+    "satisfied": 30,
+    "tolerated": 17,
+    "type": "web",
+    "users": 47
+   }
+  }
+ },
+ "rum apps": {
+  "command": "s247cli rum apps",
+  "output": {
+   "data": [
+    {
+     "apdex_threshold_ms": 2000,
+     "errors": 268,
+     "frustrated": 0,
+     "id": "1000000013001",
+     "name": "rumApplication",
+     "response_ms": 58972,
+     "satisfied": 72,
+     "sessions": 1,
+     "tolerated": 62,
+     "type": "web",
+     "users": 134
+    },
+    {
+     "apdex_threshold_ms": 1000,
+     "errors": 268,
+     "frustrated": 0,
+     "id": "1000000013002",
+     "name": "mobileApplication",
+     "response_ms": 58972,
+     "satisfied": 72,
+     "sessions": 30,
+     "tolerated": 62,
+     "type": "android",
+     "users": 20
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "schema": {
+  "command": "s247cli schema --compact --search availability",
+  "output": {
+   "data": {
+    "commands": [
+     {
+      "command": "logs monitor",
+      "scope": "Site24x7.Reports.Read",
+      "summary": "Poll-by-poll log of one monitor, newest first"
+     },
+     {
+      "command": "reports alarms",
+      "scope": "Site24x7.Reports.Read",
+      "summary": "Alarms across all monitors, or for one monitor"
+     }
+    ],
+    "hint": "run \"s247cli schema <command>\" for flags, response schema and an example; \"s247cli schema\" for workflows and rules",
+    "name": "s247cli",
+    "schema_version": 2,
+    "version": "dev"
+   }
+  }
+ },
+ "status": {
+  "command": "s247cli status --all",
+  "output": {
+   "data": {
+    "counts": {
+     "configuration_error": 0,
+     "critical": 0,
+     "discovery": 0,
+     "down": 1,
+     "maintenance": 0,
+     "suspended": 0,
+     "total": 3,
+     "trouble": 1,
+     "up": 1
+    },
+    "monitors": [
+     {
+      "duration": "12 days 4 Hrs 55 Mins",
+      "id": "355000001863001",
+      "last_polled": "2015-07-21T16:37:41+0530",
+      "name": "Zylker Server",
+      "reason": "Agent service monitor1 could not establish communication with the Server.",
+      "status": "down",
+      "tags": [
+       "down_tag"
+      ],
+      "type": "SERVER"
+     },
+     {
+      "duration": "3 Hrs 35 Mins",
+      "id": "355000001863103",
+      "last_polled": "2015-07-21T15:30:35+0530",
+      "metric": "Response Time",
+      "name": "ZylkerSite",
+      "reason": "Response time from California - IN exceeded 2000 ms.",
+      "status": "trouble",
+      "type": "URL",
+      "value": "308 ms"
+     }
+    ]
+   },
+   "meta": {
+    "count": 3,
+    "truncated": false
+   }
+  }
+ },
+ "status-pages announcements": {
+  "command": "s247cli status-pages announcements 113770000041403071",
+  "output": {
+   "data": [
+    {
+     "description": "Description Text",
+     "expiry_time": "5",
+     "id": "1509439440000",
+     "show_on_top": true,
+     "time": "2017-07-28T09:00:00+0530",
+     "title": "Heading Text"
+    },
+    {
+     "description": "Description of the Announcement",
+     "id": "1509439440001",
+     "show_on_top": false,
+     "time": "2017-07-28T10:36:00+0530",
+     "title": "Heading of the Announcement"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "status-pages get": {
+  "command": "s247cli status-pages get 113770000041403071",
+  "output": {
+   "data": {
+    "custom_domain": "http://www.mydomain.com/ns/myservice",
+    "description": "Displays the current status of the service.",
+    "id": "113770000041403071",
+    "name": "Service Status Dashboard",
+    "report_period": -1,
+    "selection": "all_monitors"
+   }
+  }
+ },
+ "status-pages list": {
+  "command": "s247cli status-pages list",
+  "output": {
+   "data": [
+    {
+     "custom_domain": "http://www.mydomain.com/ns/myservice",
+     "description": "Displays the current status of the service.",
+     "id": "113770000041403071",
+     "name": "Service Status Dashboard",
+     "report_period": -1,
+     "selection": "all_monitors"
+    },
+    {
+     "id": "113770000041403072",
+     "monitor_group_ids": [
+      "113770000041271035",
+      "113770000026704011"
+     ],
+     "name": "Public API Status",
+     "report_period": 3,
+     "selection": "monitor_groups"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "tags get": {
+  "command": "s247cli tags get 113770000041271035",
+  "output": {
+   "data": {
+    "id": "113770000041271035",
+    "name": "Database",
+    "type": "user",
+    "value": "MySQL"
+   }
+  }
+ },
+ "tags list": {
+  "command": "s247cli tags list",
+  "output": {
+   "data": [
+    {
+     "id": "113770000041271035",
+     "name": "Database_Tags",
+     "type": "user",
+     "value": "MySQL"
+    },
+    {
+     "id": "113770000041271036",
+     "name": "aws:env",
+     "type": "aws",
+     "value": "production"
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "tags monitors": {
+  "command": "s247cli tags monitors 113770000041271035",
+  "output": {
+   "data": {
+    "id": "113770000041271035",
+    "monitor_ids": [
+     "113770000041271075",
+     "113770000041271078"
+    ],
+    "name": "Database",
+    "value": "MySQL"
+   }
+  }
+ },
+ "users get": {
+  "command": "s247cli users get 113770000041267039",
+  "output": {
+   "data": {
+    "id": "113770000041267039",
+    "invited": false,
+    "is_contact": false,
+    "name": "user name",
+    "notify_by": [
+     "email",
+     "sms"
+    ],
+    "role": "super_admin",
+    "user_groups": [
+     "113770000014101149"
+    ]
+   }
+  }
+ },
+ "users groups get": {
+  "command": "s247cli users groups get 113770000041195204",
+  "output": {
+   "data": {
+    "attribute_group_id": "113770000041197709",
+    "id": "113770000041195204",
+    "name": "Manager",
+    "product": "site24x7",
+    "user_count": 2,
+    "user_ids": [
+     "726000000002007",
+     "726000000002015"
+    ]
+   }
+  }
+ },
+ "users groups list": {
+  "command": "s247cli users groups list",
+  "output": {
+   "data": [
+    {
+     "attribute_group_id": "113770000041197709",
+     "id": "726000000002465",
+     "name": "Manager",
+     "product": "site24x7",
+     "user_count": 2,
+     "user_ids": [
+      "726000000002007",
+      "726000000002015"
+     ]
+    },
+    {
+     "attribute_group_id": "113770000041197710",
+     "id": "726000000002466",
+     "name": "Operators",
+     "product": "statusiq",
+     "user_count": 1,
+     "user_ids": [
+      "726000000002007"
+     ]
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "users list": {
+  "command": "s247cli users list",
+  "output": {
+   "data": [
+    {
+     "id": "113770000041267039",
+     "invited": false,
+     "is_contact": false,
+     "name": "user name",
+     "notify_by": [
+      "email",
+      "sms"
+     ],
+     "role": "super_admin",
+     "user_groups": [
+      "113770000014101149"
+     ]
+    },
+    {
+     "id": "113770000041267040",
+     "invited": true,
+     "is_contact": true,
+     "name": "second user",
+     "notify_by": [
+      "email"
+     ],
+     "role": "operator",
+     "user_groups": [
+      "113770000014101150"
+     ]
+    }
+   ],
+   "meta": {
+    "count": 2,
+    "truncated": false
+   }
+  }
+ },
+ "version": {
+  "command": "s247cli version",
+  "output": {
+   "data": {
+    "commit": "none",
+    "date": "unknown",
+    "version": "dev"
+   }
+  }
+ },
+ "watch": {
+  "command": "s247cli watch",
+  "output": "NAME        TYPE  STATUS  VALUE\nexample.com URL   up      212 ms"
+ }
+}

@@ -211,7 +211,7 @@ Endpoint notes, and what has not been verified live yet: [testdata/docs/write_en
 | `logs monitor <id>` | One row per poll time: how many locations were down, and why (last 30 days only). `--by-location` for per-location rows |
 | `logs search --query ...` | AppLogs search. **Experimental**: the endpoint is not in the API reference |
 | `api <path>` | Any Site24x7 GET endpoint, as an escape hatch |
-| `schema [command]` | Every command, flag, endpoint, scope and output shape, as JSON |
+| `schema [command]` | Every command, flag, endpoint, scope, output JSON Schema and example, as JSON. `--compact` lists names, summaries and scopes only; `--search <text>` filters |
 | `auth login\|status\|refresh\|logout`, `version` | Login and housekeeping |
 
 Reports take `--period` (`1h 6h 12h 24h 7d 30d 3mo today yesterday this-week last-week
@@ -293,8 +293,9 @@ account, email or hostname.
 
 ## For AI agents
 
-- `s247cli schema` describes every command, flag, endpoint, scope and output shape as JSON.
-  Start there.
+- `s247cli schema --compact` lists every command in about 8 KB. `s247cli schema <command>`
+  describes one: flags, endpoint, scope, a JSON Schema (draft 2020-12) of its output, whether
+  the endpoint is in the API reference, and a worked example. Start there.
 - [SKILL.md](SKILL.md) is a ready-made skill file that explains how to use the CLI.
 - [skills/](skills/README.md) has task playbooks and [agents/](agents/README.md) has one guide per API area.
 - Agent mode is automatic: when an AI agent is detected, output is compact JSON and errors

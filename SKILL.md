@@ -13,9 +13,13 @@ tell the user to make it in the Site24x7 web console.
 
 0. If `s247cli` is not on PATH, install it with
    `go install github.com/JoanathanPS/s247cli/cmd/s247cli@latest` (Go 1.27.4 or later).
-1. Run `s247cli schema` once. It lists every command with its arguments, flags,
-   endpoint, OAuth scope and output shape. To see one part only, add its name:
-   `s247cli schema reports`.
+1. Run `s247cli schema --compact` once (about 8 KB): every command with a one-line
+   summary and its OAuth scope. Then run `s247cli schema <command>` for the one you need:
+   arguments, flags, endpoint, a JSON Schema of its output (`response`), whether the
+   endpoint is in the API reference (`documented`) and a worked `example`.
+   `s247cli schema --search availability` finds commands by name, summary or concept.
+   The full `s247cli schema` (about 190 KB) also has `workflows`, `best_practices` and
+   `anti_patterns`; read those once.
 2. Check the login with `s247cli auth status`. Exit code 3 means you are not logged in.
    - Ask the user to run `s247cli auth login` (it opens a browser), or to set
      `S247_ACCESS_TOKEN` and `S247_DC`.

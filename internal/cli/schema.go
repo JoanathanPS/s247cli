@@ -50,16 +50,23 @@ func note(cmd *cobra.Command, text string) *cobra.Command {
 }
 
 type schemaDoc struct {
-	Name        string            `json:"name" yaml:"name"`
-	Version     string            `json:"version" yaml:"version"`
-	ReadOnly    bool              `json:"read_only" yaml:"read_only"`
-	Writes      string            `json:"writes" yaml:"writes"`
-	Output      schemaContract    `json:"output" yaml:"output"`
-	ExitCodes   map[string]string `json:"exit_codes" yaml:"exit_codes"`
-	Env         map[string]string `json:"env" yaml:"env"`
-	GlobalFlags []schemaFlag      `json:"global_flags" yaml:"global_flags"`
-	Commands    []schemaCmd       `json:"commands" yaml:"commands"`
-	Ontology    *schemaOntology   `json:"ontology,omitempty" yaml:"ontology,omitempty"`
+	Name          string `json:"name" yaml:"name"`
+	Version       string `json:"version" yaml:"version"`
+	SchemaVersion int    `json:"schema_version" yaml:"schema_version"`
+	// ResponseDialect is the JSON Schema draft of every command's "response".
+	ResponseDialect string            `json:"response_dialect" yaml:"response_dialect"`
+	ReadOnly        bool              `json:"read_only" yaml:"read_only"`
+	Writes          string            `json:"writes" yaml:"writes"`
+	Output          schemaContract    `json:"output" yaml:"output"`
+	ExitCodes       map[string]string `json:"exit_codes" yaml:"exit_codes"`
+	Env             map[string]string `json:"env" yaml:"env"`
+	GlobalFlags     []schemaFlag      `json:"global_flags" yaml:"global_flags"`
+	Commands        []schemaCmd       `json:"commands" yaml:"commands"`
+	Ontology        *schemaOntology   `json:"ontology,omitempty" yaml:"ontology,omitempty"`
+	// Workflows, BestPractices and AntiPatterns are short guidance for agents.
+	Workflows     []schemaWorkflow `json:"workflows" yaml:"workflows"`
+	BestPractices []string         `json:"best_practices" yaml:"best_practices"`
+	AntiPatterns  []string         `json:"anti_patterns" yaml:"anti_patterns"`
 }
 
 // schemaOntology points agents at the built-in ontology (s247cli explain).
@@ -118,6 +125,13 @@ type schemaCmd struct {
 	Examples []string     `json:"examples,omitempty" yaml:"examples,omitempty"`
 	// Terms are the ontology ids for what this command returns: pass them to "s247cli explain".
 	Terms []string `json:"terms,omitempty" yaml:"terms,omitempty"`
+	// Response is a JSON Schema (draft 2020-12) for the data of a successful run in
+	// the default compact output, derived from the Go output type.
+	Response map[string]any `json:"response,omitempty" yaml:"response,omitempty"`
+	// Documented is true when the endpoint's response is in the Site24x7 API reference.
+	Documented bool `json:"documented" yaml:"documented"`
+	// Example is one worked run built from the API reference samples.
+	Example *schemaExample `json:"example,omitempty" yaml:"example,omitempty"`
 }
 
 // exitCodes mirrors the constants in internal/output (a test keeps them in step).
@@ -151,7 +165,8 @@ var envDocs = map[string]string{ //nolint:gosec // G101: names, not credentials
 }
 
 func newSchemaCmd(a *app) *cobra.Command {
-	var out string
+	var out, search string
+	var compact bool
 	cmd := &cobra.Command{
 		Use:   "schema [command...]",
 		Short: "Describe every command as JSON: flags, API endpoint, scope, output shape",
@@ -161,9 +176,20 @@ of its JSON output, plus exit codes and environment variables.
 
 Give a command path (e.g. "schema reports availability") to describe only the
 commands under it. Always JSON unless -o yaml is given. Needs no login.
+
+Each command has "response" (a JSON Schema, draft 2020-12, of its compact output
+data), "documented" (the endpoint response is in the Site24x7 API reference) and
+one worked "example". The top level has "workflows", "best_practices" and
+"anti_patterns".
+
+--compact prints only each command's name, summary and scope (a small first
+look). --search <text> keeps the commands whose name, summary or concept
+matches every word, ignoring case.
 ` + "\n" + outNote,
 		Example: `  s247cli schema
   s247cli schema monitors
+  s247cli schema --compact
+  s247cli schema --search "availability"
   s247cli schema --out schema.json
   s247cli schema | jq '.data.commands[].command'`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -177,22 +203,32 @@ commands under it. Always JSON unless -o yaml is given. Needs no login.
 				start = c
 			}
 			doc := buildSchema(root, start)
+			if search != "" {
+				o, _ := ontology.Load()
+				doc.Commands = filterSearch(o, doc.Commands, search)
+			}
+			var payload any = doc
+			if compact {
+				payload = compactOf(doc)
+			}
 			r := a.renderer(cmd)
 			if r.Format == output.Table {
 				r.Format = output.JSON
 			}
 			if !cmd.Flags().Changed("out") {
-				return r.Write(doc, nil)
+				return r.Write(payload, nil)
 			}
 			br, buf := bufferedRenderer(r)
-			if err := br.Write(doc, nil); err != nil {
+			if err := br.Write(payload, nil); err != nil {
 				return err
 			}
 			return emitDocument(cmd, r, buf.Bytes(), "schema", out)
 		},
 	}
 	cmd.Flags().StringVar(&out, "out", "", outFlagHelp)
-	return apiDoc(cmd, "", "", `{"data":{"name","version","read_only","writes","output","exit_codes","env","global_flags","commands":[{"command","usage","summary","aliases","flags","api":{"endpoints","scope","version"},"output","note","write":{"scope","login","default","confirm","expect","max_changes","log","dry_run_exit"},"examples","terms"}]}}`)
+	cmd.Flags().BoolVar(&compact, "compact", false, "only each command's name, summary and scope (no schemas or examples)")
+	cmd.Flags().StringVar(&search, "search", "", "only commands whose name, summary or concept matches every word (any case)")
+	return apiDoc(cmd, "", "", `{"data":{"name","version","schema_version","response_dialect","read_only","writes","output","exit_codes","env","global_flags","commands":[{"command","usage","summary","aliases","flags","api":{"endpoints","scope","version"},"output","note","write":{"scope","login","default","confirm","expect","max_changes","log","dry_run_exit"},"examples","terms","response","documented","example":{"command","output"}}],"workflows","best_practices","anti_patterns"}}; --compact: {"data":{"name","version","schema_version","hint","commands":[{"command","summary","scope","write"}]}}`)
 }
 
 func buildSchema(root, start *cobra.Command) schemaDoc {
@@ -200,7 +236,13 @@ func buildSchema(root, start *cobra.Command) schemaDoc {
 		Name:     root.Name(),
 		Version:  version,
 		ReadOnly: false,
-		Writes:   "reads by default; write commands (those with \"write\") dry-run first and exit 6, change Site24x7 only with --yes and the separate write login (auth login --write); api and every read command are GET-only",
+
+		SchemaVersion:   schemaVersion,
+		ResponseDialect: responseDialect,
+		Workflows:       schemaWorkflows,
+		BestPractices:   schemaBestPractices,
+		AntiPatterns:    schemaAntiPatterns,
+		Writes:          "reads by default; write commands (those with \"write\") dry-run first and exit 6, change Site24x7 only with --yes and the separate write login (auth login --write); api and every read command are GET-only",
 		Output: schemaContract{
 			Success: `stdout: {"data":...,"meta":{"count","truncated"}} (meta only for lists)`,
 			Error:   `stderr: {"error":{"code","message","hint"}}`,
@@ -219,11 +261,20 @@ func buildSchema(root, start *cobra.Command) schemaDoc {
 			Hint:          `run "s247cli explain <term>" for what a field or number means`,
 		}
 	}
+	o, _ := ontology.Load()
 	for _, c := range allCommands(start) {
 		if !c.Runnable() || c.Hidden || c.Name() == "help" || isCompletion(c) {
 			continue
 		}
-		doc.Commands = append(doc.Commands, describe(root, c))
+		sc := describe(root, c)
+		if ex, ok := commandExamples()[sc.Command]; ok {
+			sc.Example = &ex
+		}
+		sc.Response, _ = responseSchema(c, sc.Command, sc.Example)
+		if sc.API != nil {
+			sc.Documented = documented(o, sc.Command, sc.API.Endpoints)
+		}
+		doc.Commands = append(doc.Commands, sc)
 	}
 	sort.Slice(doc.Commands, func(i, j int) bool { return doc.Commands[i].Command < doc.Commands[j].Command })
 	return doc
