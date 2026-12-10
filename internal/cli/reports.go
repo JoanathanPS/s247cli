@@ -106,10 +106,13 @@ func newReportsAvailabilityCmd(a *app) *cobra.Command {
 Output (JSON):
   {"data":{"report":{"monitor_id","monitor","type","period","from","to"},
    "summary":{"availability_pct","downtime_pct","maintenance_pct",
-   "unmanaged_pct","down_count","alarm_count","downtime","mttr","mtbf",
+   "unmanaged_pct","down_count","alarm_count","downtime","mttr","mttr_note","mtbf","mtbf_note",
    "monitored","note","maintenance_mode"},
    "locations":[{"location","availability_pct","down_count","downtime",
    "last_down"}]}}
+"mttr" is null (with "mttr_note") when there is no outage in the window, and
+"mtbf" is null (with "mtbf_note") when there are fewer than 2: they are
+means over outages and mean nothing below that, though the API returns a value.
 Percentages have 3 decimals. availability, downtime and maintenance are
 shares of "monitored" (up + down + maintenance time), not of the whole
 window: Site24x7 leaves out time the monitor was not monitored, such as
@@ -155,7 +158,7 @@ an outage was still open (recorded: 100 instead of 0.086 percent).
 				reportHeader(r, rep.Report)
 				s := rep.Summary
 				fmt.Fprintf(r.Out, "availability %.3f%%  downtime %s  down %d  mttr %s  mtbf %s  monitored %s  maintenance %s\n",
-					s.AvailabilityPct, dash(s.Downtime), s.DownCount, dash(s.MTTR), dash(s.MTBF), dash(s.Monitored), s.MaintenanceMode)
+					s.AvailabilityPct, dash(s.Downtime), s.DownCount, mean(s.MTTR, s.MTTRNote), mean(s.MTBF, s.MTBFNote), dash(s.Monitored), s.MaintenanceMode)
 				if s.Note != "" {
 					fmt.Fprintf(r.Out, "note: %s\n", s.Note)
 				}
@@ -171,7 +174,7 @@ an outage was still open (recorded: 100 instead of 0.086 percent).
 	pf.add(cmd, "24h")
 	cmd.Flags().BoolVar(&locations, "locations", false, "add per-location availability")
 	cmd.Flags().BoolVar(&maintenanceUp, "maintenance-as-up", false, "count maintenance time as up time (worked out from the durations)")
-	return apiDoc(cmd, scopeReports, "2.0", `{"data":{"report":{"monitor_id","monitor","type","period","from","to"},"summary":{"availability_pct","downtime_pct","maintenance_pct","unmanaged_pct","down_count","alarm_count","downtime","mttr","mtbf","monitored","note","maintenance_mode"},"locations":[{"location","availability_pct","down_count","downtime","last_down"}]}}; "locations" only with --locations; "maintenance_mode" is "separate" or "up" (--maintenance-as-up); percentages (3 decimals) are shares of "monitored"; "note" only when "monitored" is shorter than the window`, "GET /reports/availability_summary/{id}")
+	return apiDoc(cmd, scopeReports, "2.0", `{"data":{"report":{"monitor_id","monitor","type","period","from","to"},"summary":{"availability_pct","downtime_pct","maintenance_pct","unmanaged_pct","down_count","alarm_count","downtime","mttr","mttr_note","mtbf","mtbf_note","monitored","note","maintenance_mode"},"locations":[{"location","availability_pct","down_count","downtime","last_down"}]}}; "mttr" is null with 0 outages and "mtbf" with fewer than 2, with "mttr_note"/"mtbf_note" saying so; "locations" only with --locations; "maintenance_mode" is "separate" or "up" (--maintenance-as-up); percentages (3 decimals) are shares of "monitored"; "note" only when "monitored" is shorter than the window`, "GET /reports/availability_summary/{id}")
 }
 
 // granularities maps --granularity to the documented unit_of_time constants.
@@ -366,6 +369,17 @@ func reportHeader(r *output.Renderer, i site24x7.ReportInfo) {
 		name = "all monitors"
 	}
 	fmt.Fprintf(r.Out, "%s  %s  (%s to %s)\n", name, i.Period, i.From, i.To)
+}
+
+// mean prints a mean that may be undefined: "n/a (needs 2+ outages)".
+func mean(v *string, note string) string {
+	if v != nil {
+		return *v
+	}
+	if note == "" {
+		return "-"
+	}
+	return "n/a (" + note + ")"
 }
 
 func dash(s string) string {

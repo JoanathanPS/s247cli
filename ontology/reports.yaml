@@ -536,9 +536,10 @@ metrics:
       expression: "downtime_duration / down_count"
     unit: duration
     grain: monitor x report window (x location)
-    empty: "0 Mins 0 Secs when down_count is 0."
+    empty: "Undefined when down_count is 0. The API returns \"0 Mins 0 Secs\"; the CLI gives null with mttr_note."
     pitfalls:
       - "Only down time counts; trouble and critical periods are not repairs here."
+      - "Undefined with no outage: the CLI reports mttr as null (needs 1+ outage)."
     cli:
       - {command: reports availability, field: summary.mttr}
     api_fields:
@@ -553,7 +554,7 @@ metrics:
   - id: mtbf
     name: MTBF (mean time between failures)
     concept: availability_report
-    definition: Average up time per down event in the window.
+    definition: Average up time per down event in the window; needs at least 2 down events.
     formula:
       numerator: [availability_duration]
       denominator: [down_count]
@@ -561,11 +562,13 @@ metrics:
     unit: duration
     grain: monitor x report window (x location)
     empty: >-
+      Undefined when down_count is under 2; the CLI gives null with mtbf_note.
       Not consistent when down_count is 0: for the same monitor and window,
       /availability/monitor returned the up time (3h8m) while /reports/alarm/{id}
       returned "0 Mins 0 Secs" (recorded).
     pitfalls:
       - "With no failures MTBF is undefined; treat 0 or the full up time as \"no failures\", not as a measurement."
+      - "MTBF is undefined below 2 outages (needs 2+): the API still returns a value for 1 (for example 23 Secs), which is not a mean. The CLI reports mtbf as null."
     cli:
       - {command: reports availability, field: summary.mtbf}
     api_fields:

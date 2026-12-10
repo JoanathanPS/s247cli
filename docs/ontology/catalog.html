@@ -55,7 +55,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <header>
 <h1>Site24x7 ontology catalog</h1>
 <p>Generated from the s247cli ontology v0.1.0 with <code>s247cli explain --export html</code>. Every element is <span class="b draft">draft</span>: no person has checked it yet.</p>
-<p class="line"><strong>209 concepts, 449 mappings (234 read, 215 write), 15 metrics, 14 pitfalls, 104 inferred facts, 421 gaps.</strong></p>
+<p class="line"><strong>209 concepts, 449 mappings (234 read, 215 write), 15 metrics, 16 pitfalls, 104 inferred facts, 421 gaps.</strong></p>
 <dl class="stats">
 <div><dt>Concepts</dt><dd>209 (41 console-only, no API)</dd></div>
 <div><dt>Mappings</dt><dd>449: 234 read, 215 write</dd></div>
@@ -64,7 +64,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <div><dt>Reads refused by s247cli api</dt><dd>29</dd></div>
 <div><dt>Writes not implemented</dt><dd>209</dd></div>
 <div><dt>Metrics</dt><dd>15</dd></div>
-<div><dt>Pitfalls</dt><dd>14</dd></div>
+<div><dt>Pitfalls</dt><dd>16</dd></div>
 <div><dt>Code tables</dt><dd>25</dd></div>
 <div><dt>Relationships</dt><dd>34</dd></div>
 <div><dt>Inferred facts</dt><dd>104</dd></div>
@@ -1862,20 +1862,20 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <ul class="pit"><li>total is the sum of every bucket, suspended included (recorded: 94 = 66 up + 1 down + 3 configuration_error + 24 suspended). Do not read total as &#34;monitors being checked&#34;.</li></ul>
 <p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-api.status_count">api.status_count</a>, <a href="#s-fx.rec.status_count">fx.rec.status_count</a></p>
 </article>
-<article id="m-mtbf" class="item f" data-s="mtbf mtbf (mean time between failures) average up time per down event in the window. availability_duration / down_count duration availability_report with no failures mtbf is undefined; treat 0 or the full up time as &#34;no failures&#34;, not as a measurement. reports availability summary.mtbf">
+<article id="m-mtbf" class="item f" data-s="mtbf mtbf (mean time between failures) average up time per down event in the window; needs at least 2 down events. availability_duration / down_count duration availability_report with no failures mtbf is undefined; treat 0 or the full up time as &#34;no failures&#34;, not as a measurement. mtbf is undefined below 2 outages (needs 2+): the api still returns a value for 1 (for example 23 secs), which is not a mean. the cli reports mtbf as null. reports availability summary.mtbf">
 <h3>MTBF (mean time between failures) <code>mtbf</code></h3>
-<p>Average up time per down event in the window.</p>
-<dl class="kv"><dt>Formula</dt><dd><code>availability_duration / down_count</code></dd><dt>Unit</dt><dd>duration</dd><dt>Grain</dt><dd>monitor x report window (x location)</dd><dt>No data</dt><dd>Not consistent when down_count is 0: for the same monitor and window, /availability/monitor returned the up time (3h8m) while /reports/alarm/{id} returned &#34;0 Mins 0 Secs&#34; (recorded).</dd><dt>In s247cli</dt><dd><code>reports availability</code> <code>summary.mtbf</code></dd><dt>Concept</dt><dd><a href="#c-availability_report">Availability report</a></dd></dl>
+<p>Average up time per down event in the window; needs at least 2 down events.</p>
+<dl class="kv"><dt>Formula</dt><dd><code>availability_duration / down_count</code></dd><dt>Unit</dt><dd>duration</dd><dt>Grain</dt><dd>monitor x report window (x location)</dd><dt>No data</dt><dd>Undefined when down_count is under 2; the CLI gives null with mtbf_note. Not consistent when down_count is 0: for the same monitor and window, /availability/monitor returned the up time (3h8m) while /reports/alarm/{id} returned &#34;0 Mins 0 Secs&#34; (recorded).</dd><dt>In s247cli</dt><dd><code>reports availability</code> <code>summary.mtbf</code></dd><dt>Concept</dt><dd><a href="#c-availability_report">Availability report</a></dd></dl>
 <h4>Pitfalls</h4>
-<ul class="pit"><li>With no failures MTBF is undefined; treat 0 or the full up time as &#34;no failures&#34;, not as a measurement.</li></ul>
+<ul class="pit"><li>With no failures MTBF is undefined; treat 0 or the full up time as &#34;no failures&#34;, not as a measurement.</li><li>MTBF is undefined below 2 outages (needs 2+): the API still returns a value for 1 (for example 23 Secs), which is not a mean. The CLI reports mtbf as null.</li></ul>
 <p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-fx.rec.report_alarms">fx.rec.report_alarms</a>, <a href="#s-fx.rec.report_availability">fx.rec.report_availability</a>, <a href="#s-fx.docs.report_availability_summary">fx.docs.report_availability_summary</a></p>
 </article>
-<article id="m-mttr" class="item f" data-s="mttr mttr (mean time to repair) average length of a down event in the window. downtime_duration / down_count duration availability_report only down time counts; trouble and critical periods are not repairs here. reports availability summary.mttr">
+<article id="m-mttr" class="item f" data-s="mttr mttr (mean time to repair) average length of a down event in the window. downtime_duration / down_count duration availability_report only down time counts; trouble and critical periods are not repairs here. undefined with no outage: the cli reports mttr as null (needs 1+ outage). reports availability summary.mttr">
 <h3>MTTR (mean time to repair) <code>mttr</code></h3>
 <p>Average length of a down event in the window.</p>
-<dl class="kv"><dt>Formula</dt><dd><code>downtime_duration / down_count</code></dd><dt>Unit</dt><dd>duration</dd><dt>Grain</dt><dd>monitor x report window (x location)</dd><dt>No data</dt><dd>0 Mins 0 Secs when down_count is 0.</dd><dt>In s247cli</dt><dd><code>reports availability</code> <code>summary.mttr</code></dd><dt>Concept</dt><dd><a href="#c-availability_report">Availability report</a></dd></dl>
+<dl class="kv"><dt>Formula</dt><dd><code>downtime_duration / down_count</code></dd><dt>Unit</dt><dd>duration</dd><dt>Grain</dt><dd>monitor x report window (x location)</dd><dt>No data</dt><dd>Undefined when down_count is 0. The API returns &#34;0 Mins 0 Secs&#34;; the CLI gives null with mttr_note.</dd><dt>In s247cli</dt><dd><code>reports availability</code> <code>summary.mttr</code></dd><dt>Concept</dt><dd><a href="#c-availability_report">Availability report</a></dd></dl>
 <h4>Pitfalls</h4>
-<ul class="pit"><li>Only down time counts; trouble and critical periods are not repairs here.</li></ul>
+<ul class="pit"><li>Only down time counts; trouble and critical periods are not repairs here.</li><li>Undefined with no outage: the CLI reports mttr as null (needs 1+ outage).</li></ul>
 <p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-fx.rec.report_alarms">fx.rec.report_alarms</a>, <a href="#s-fx.docs.report_availability_summary">fx.docs.report_availability_summary</a></p>
 </article>
 <article id="m-perf_average" class="item f" data-s="perf_average performance average mean of a performance metric over the window at the chosen granularity. table_data.&lt;location&gt;.&lt;metric&gt;.average the metric&#39;s unit (base_unit, e.g. ms) performance_metric location &#34;0&#34; (&#34;all&#34;) aggregates every location; per-location values can differ widely. reports performance metrics.avg">

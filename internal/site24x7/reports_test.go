@@ -171,3 +171,22 @@ func TestParseAvailabilityMaintenanceAsUp(t *testing.T) {
 		t.Errorf("monitored time changed: %q vs %q", up.Summary.Monitored, sep.Summary.Monitored)
 	}
 }
+
+func TestAvailabilityMeansNeedOutages(t *testing.T) {
+	for _, c := range []struct {
+		down           int
+		mttrOK, mtbfOK bool
+	}{{0, false, false}, {1, true, false}, {2, true, true}, {3, true, true}} {
+		a := availabilityFrom(record{"down_count": float64(c.down), "mttr": "5 Mins 0 Secs", "mtbf": "23 Secs"}, false)
+		if (a.MTTR != nil) != c.mttrOK || (a.MTTR == nil) != (a.MTTRNote == MTTRNeedsOutage) {
+			t.Errorf("down %d: mttr %v note %q", c.down, a.MTTR, a.MTTRNote)
+		}
+		if (a.MTBF != nil) != c.mtbfOK || (a.MTBF == nil) != (a.MTBFNote == MTBFNeedsOutages) {
+			t.Errorf("down %d: mtbf %v note %q", c.down, a.MTBF, a.MTBFNote)
+		}
+		b, _ := json.Marshal(a)
+		if !c.mtbfOK && !strings.Contains(string(b), `"mtbf":null`) {
+			t.Errorf("down %d: json %s", c.down, b)
+		}
+	}
+}

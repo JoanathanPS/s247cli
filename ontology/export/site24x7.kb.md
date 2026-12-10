@@ -2645,17 +2645,17 @@ Certification: draft.
 
 ### MTBF (mean time between failures) (`mtbf`)
 
-Average up time per down event in the window.
+Average up time per down event in the window; needs at least 2 down events.
 
 Formula: `availability_duration / down_count`. Unit: duration. Grain: monitor x report window (x location).
 
-When there is no data: Not consistent when down_count is 0: for the same monitor and window, /availability/monitor returned the up time (3h8m) while /reports/alarm/{id} returned "0 Mins 0 Secs" (recorded).
+When there is no data: Undefined when down_count is under 2; the CLI gives null with mtbf_note. Not consistent when down_count is 0: for the same monitor and window, /availability/monitor returned the up time (3h8m) while /reports/alarm/{id} returned "0 Mins 0 Secs" (recorded).
 
 Concept: Availability report.
 
 In s247cli: `reports availability` field `summary.mtbf`.
 
-It has 1 pitfall(s); see the Pitfalls section, entry `mtbf`.
+It has 2 pitfall(s); see the Pitfalls section, entry `mtbf`.
 
 Note: Checked on fixtures: 11d3h51m / 5 = 2d5h34m (recorded alarms); 128d7h57m / 19 = 6d18h6m (docs sample).
 
@@ -2667,13 +2667,13 @@ Average length of a down event in the window.
 
 Formula: `downtime_duration / down_count`. Unit: duration. Grain: monitor x report window (x location).
 
-When there is no data: 0 Mins 0 Secs when down_count is 0.
+When there is no data: Undefined when down_count is 0. The API returns "0 Mins 0 Secs"; the CLI gives null with mttr_note.
 
 Concept: Availability report.
 
 In s247cli: `reports availability` field `summary.mttr`.
 
-It has 1 pitfall(s); see the Pitfalls section, entry `mttr`.
+It has 2 pitfall(s); see the Pitfalls section, entry `mttr`.
 
 Note: Checked on fixtures: 9h8m / 5 = 1h50m (recorded alarms); 7d15h36m / 19 = 9h40m (docs sample).
 
@@ -2780,10 +2780,12 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 ### MTBF (mean time between failures) (`mtbf`)
 
 - With no failures MTBF is undefined; treat 0 or the full up time as "no failures", not as a measurement.
+- MTBF is undefined below 2 outages (needs 2+): the API still returns a value for 1 (for example 23 Secs), which is not a mean. The CLI reports mtbf as null.
 
 ### MTTR (mean time to repair) (`mttr`)
 
 - Only down time counts; trouble and critical periods are not repairs here.
+- Undefined with no outage: the CLI reports mttr as null (needs 1+ outage).
 
 ### Performance average (`perf_average`)
 

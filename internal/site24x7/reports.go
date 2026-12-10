@@ -42,8 +42,13 @@ type Availability struct {
 	DownCount       int     `json:"down_count" yaml:"down_count"`
 	AlarmCount      *int    `json:"alarm_count,omitempty" yaml:"alarm_count,omitempty"`
 	Downtime        string  `json:"downtime" yaml:"downtime"`
-	MTTR            string  `json:"mttr" yaml:"mttr"`
-	MTBF            string  `json:"mtbf" yaml:"mtbf"`
+	// MTTR is null with no outage in the window, MTBF with fewer than two:
+	// the API still returns a number then (for example "23 Secs"), but it
+	// is not a mean of anything. MTTRNote and MTBFNote say why.
+	MTTR     *string `json:"mttr" yaml:"mttr"`
+	MTTRNote string  `json:"mttr_note,omitempty" yaml:"mttr_note,omitempty"`
+	MTBF     *string `json:"mtbf" yaml:"mtbf"`
+	MTBFNote string  `json:"mtbf_note,omitempty" yaml:"mtbf_note,omitempty"`
 	// Monitored is the time Site24x7 counted: up + down + maintenance.
 	// availability_pct, downtime_pct and maintenance_pct are shares of it,
 	// not of the whole window; unmanaged (suspended) time is left out.
@@ -71,9 +76,8 @@ func availabilityFrom(r record, asUp bool) Availability {
 		UnmanagedPct:    toFloat(r["unmanaged_percentage"]),
 		DownCount:       toInt(r["down_count"]),
 		Downtime:        strings.TrimSpace(str(r["downtime_duration"])),
-		MTTR:            strings.TrimSpace(str(r["mttr"])),
-		MTBF:            strings.TrimSpace(str(r["mtbf"])),
 	}
+	a.setMeans(strings.TrimSpace(str(r["mttr"])), strings.TrimSpace(str(r["mtbf"])))
 	a.UnmanagedPct = round3(a.UnmanagedPct)
 	if total, shares, ok := durationShares(r, asUp); ok {
 		a.AvailabilityPct, a.DowntimePct, a.MaintenancePct = shares[0], shares[1], shares[2]
@@ -89,6 +93,26 @@ func availabilityFrom(r record, asUp bool) Availability {
 		a.AlarmCount = &n
 	}
 	return a
+}
+
+// Notes for the means that are undefined for the outage count.
+const (
+	MTTRNeedsOutage  = "needs 1+ outage"
+	MTBFNeedsOutages = "needs 2+ outages"
+)
+
+// setMeans fills MTTR (needs 1+ down events) and MTBF (needs 2+).
+func (a *Availability) setMeans(mttr, mtbf string) {
+	if a.DownCount >= 1 && mttr != "" {
+		a.MTTR = &mttr
+	} else if a.DownCount < 1 {
+		a.MTTRNote = MTTRNeedsOutage
+	}
+	if a.DownCount >= 2 && mtbf != "" {
+		a.MTBF = &mtbf
+	} else if a.DownCount < 2 {
+		a.MTBFNote = MTBFNeedsOutages
+	}
 }
 
 // LocationAvailability is availability from one location.

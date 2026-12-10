@@ -2,7 +2,7 @@
 
 Generated from the s247cli ontology v0.1.0 with `s247cli explain --export catalog`. Do not edit it by hand. The same catalog, with a search box, is [catalog.html](catalog.html) (download it and open it in a browser; it works offline).
 
-**209 concepts, 449 mappings (234 read, 215 write), 15 metrics, 14 pitfalls, 104 inferred facts, 421 gaps.**
+**209 concepts, 449 mappings (234 read, 215 write), 15 metrics, 16 pitfalls, 104 inferred facts, 421 gaps.**
 
 Every element is `draft`: no person has checked it yet. Gaps are console features with no API plus endpoints s247cli has no command for.
 
@@ -15,7 +15,7 @@ Every element is `draft`: no person has checked it yet. Gaps are console feature
 | Reads refused by s247cli api | 29 |
 | Writes not implemented | 209 |
 | Metrics | 15 |
-| Pitfalls | 14 |
+| Pitfalls | 16 |
 | Code tables | 25 |
 | Relationships | 34 |
 | Inferred facts | 104 |
@@ -664,17 +664,18 @@ Pitfalls:
 
 ### MTBF (mean time between failures) (`mtbf`)
 
-Average up time per down event in the window.
+Average up time per down event in the window; needs at least 2 down events.
 
 - Formula: `availability_duration / down_count`
 - Unit: duration. Grain: monitor x report window (x location).
-- No data: Not consistent when down_count is 0: for the same monitor and window, /availability/monitor returned the up time (3h8m) while /reports/alarm/{id} returned "0 Mins 0 Secs" (recorded).
+- No data: Undefined when down_count is under 2; the CLI gives null with mtbf_note. Not consistent when down_count is 0: for the same monitor and window, /availability/monitor returned the up time (3h8m) while /reports/alarm/{id} returned "0 Mins 0 Secs" (recorded).
 - In s247cli: `reports availability` `summary.mtbf`
 - Concept: Availability report. Lineage: fx.rec.report_alarms, fx.rec.report_availability, fx.docs.report_availability_summary. Certification: draft.
 
 Pitfalls:
 
 - With no failures MTBF is undefined; treat 0 or the full up time as "no failures", not as a measurement.
+- MTBF is undefined below 2 outages (needs 2+): the API still returns a value for 1 (for example 23 Secs), which is not a mean. The CLI reports mtbf as null.
 
 ### MTTR (mean time to repair) (`mttr`)
 
@@ -682,13 +683,14 @@ Average length of a down event in the window.
 
 - Formula: `downtime_duration / down_count`
 - Unit: duration. Grain: monitor x report window (x location).
-- No data: 0 Mins 0 Secs when down_count is 0.
+- No data: Undefined when down_count is 0. The API returns "0 Mins 0 Secs"; the CLI gives null with mttr_note.
 - In s247cli: `reports availability` `summary.mttr`
 - Concept: Availability report. Lineage: fx.rec.report_alarms, fx.docs.report_availability_summary. Certification: draft.
 
 Pitfalls:
 
 - Only down time counts; trouble and critical periods are not repairs here.
+- Undefined with no outage: the CLI reports mttr as null (needs 1+ outage).
 
 ### Performance average (`perf_average`)
 
