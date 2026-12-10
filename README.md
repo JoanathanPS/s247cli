@@ -152,8 +152,13 @@ any request. Map automations in the Site24x7 console.
 
 How a write runs:
 
-1. Without `--yes` it only reads: it prints the plan (before, after, diff, payload,
-   `plan_hash`) and exits 6 (`needs_confirmation`). Nothing is sent.
+1. Without `--yes` it only reads: it prints the plan and exits 6 (`needs_confirmation`).
+   Nothing is sent. A create shows only the new object (`after`); an update shows only
+   the changed keys (`diff`, nested maps as dotted paths with before and after); a delete
+   shows the object (`before`). `--full` adds before, after, payload and the whole diff.
+   `plan_hash` always covers the full payload, even where it is not printed, and nothing
+   generated (no timestamp), so a dry run followed by `--yes --expect <plan_hash>` matches
+   at any later time unless an input or the live state changed.
 2. `--yes --expect <plan_hash>` applies exactly that plan. If live state changed since the
    dry run, it exits 6 again and sends nothing. Agents must pass `--expect`.
 3. It needs the write login: `s247cli auth login --write`. That token is stored apart from
@@ -169,6 +174,13 @@ s247cli maintenance create --name "DB patch" --monitor 123 --type once \
 # review the plan, then:
 s247cli maintenance create ... --yes --expect <plan_hash>
 ```
+
+`--tz` on `maintenance create|update` takes an IANA name (`Asia/Kolkata`) or an abbreviation
+(`IST`, `UTC`, `PST`, `EST`, `CET`, `JST`, ...) that is mapped to one IANA name. Abbreviations
+are ambiguous (IST is also Irish and Israel time), so use the IANA name to be exact. An unknown
+value exits 2 (`bad_timezone`) before any request, with close matches in the hint. The API
+reference gives no list of accepted zones, so the check uses the IANA database and is not
+verified against the API. See `s247cli explain timezone`.
 
 Endpoint notes, and what has not been verified live yet: [testdata/docs/write_endpoints.md](testdata/docs/write_endpoints.md).
 

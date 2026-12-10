@@ -2,13 +2,13 @@
 
 Generated from the s247cli ontology v0.1.0 with `s247cli explain --export catalog`. Do not edit it by hand. The same catalog, with a search box, is [catalog.html](catalog.html) (download it and open it in a browser; it works offline).
 
-**209 concepts, 449 mappings (234 read, 215 write), 15 metrics, 16 pitfalls, 104 inferred facts, 421 gaps.**
+**210 concepts, 449 mappings (234 read, 215 write), 15 metrics, 16 pitfalls, 104 inferred facts, 421 gaps.**
 
 Every element is `draft`: no person has checked it yet. Gaps are console features with no API plus endpoints s247cli has no command for.
 
 | Stat | Value |
 |---|---|
-| Concepts | 209 (41 console-only, no API) |
+| Concepts | 210 (41 console-only, no API) |
 | Mappings | 449: 234 read, 215 write |
 | Reached by an s247cli command | 69 |
 | Reads with no command (s247cli api) | 142 |
@@ -22,7 +22,7 @@ Every element is `draft`: no person has checked it yet. Gaps are console feature
 | Gaps | 421 (41 console-only features, 380 endpoints with no command) |
 | API reference groups | 86: 29 command, 48 api only, 2 refused, 7 skipped |
 | Lineage sources | 302 |
-| Certification | 732 of 732 elements draft |
+| Certification | 733 of 733 elements draft |
 
 ## Contents
 
@@ -306,6 +306,7 @@ Scheduled maintenance windows and the commands that change them.
 | Term | Definition | Flags |
 |---|---|---|
 | **Scheduled maintenance** (`scheduled_maintenance`) | A window, once or recurring, in which Site24x7 treats the selected monitors, monitor groups or tags as under maintenance: alerts are suppressed and the time counts as maintenance, not downtime. With perform_monitoring false no data is collected during the window. Also: maintenance, maintenance window, schedule maintenance, maintenance_id. |  |
+| **Time zone** (`timezone`) | The time zone a maintenance window's start and end times are read in (the timezone key). Without --tz the account's time zone applies. Also: time zone, tz, timezone. |  |
 
 Code tables: `maintenance_status_code` (3 values), `maintenance_type_code` (7 values). Run `s247cli explain <table> <code>` for one value.
 
@@ -1677,4 +1678,4 @@ Every element cites these sources. The crawl files live outside the repository.
 - `ui_only`: only seen in the web console, no API.
 - `undocumented`: not in the official Site24x7 docs.
 
-Certification: `draft` until a person checks an element against its sources; then `reviewed`, and `certified` once it is relied on. 732 of 732 elements are draft.
+Certification: `draft` until a person checks an element against its sources; then `reviewed`, and `certified` once it is relied on. 733 of 733 elements are draft.

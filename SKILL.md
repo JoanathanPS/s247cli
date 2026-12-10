@@ -115,9 +115,10 @@ Mapping an automation to a monitor is not enabled (exit 2, `not_enabled`): tell 
 in the Site24x7 console.
 
 1. Run the command without `--yes`. It sends nothing, prints the plan and exits 6
-   (`needs_confirmation`). Show the user the `diff` (not the raw payload) and any `notes`.
+   (`needs_confirmation`). Show the user the `after` (create) or `diff` (update, delete: `before`) and any `notes`; the raw payload is not printed.
 2. Never pass `--yes` without the user's explicit approval of that plan in this
    conversation. Then re-run with `--yes --expect <plan_hash>`.
+   `--tz` takes an IANA name or an abbreviation (IST maps to Asia/Kolkata, but IST is ambiguous: say which one you used). Exit 2 `bad_timezone` lists close names.
 3. Exit 6 with `plan_changed`: live state changed since the plan. Show the new plan and ask again.
 4. Exit 3 with `write_login_required` or `missing_write_scope`: ask the user to run
    `s247cli auth login --write`. Do not use the read login for writes.

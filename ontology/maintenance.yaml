@@ -20,6 +20,20 @@ concepts:
     lineage: [api.maintenance.write, api.maintenance_list, doc.writes]
     certification: {status: draft}
 
+  - id: timezone
+    name: Time zone
+    definition: >-
+      The time zone a maintenance window's start and end times are read in
+      (the timezone key). Without --tz the account's time zone applies.
+    synonyms: [time zone, tz, timezone]
+    notes:
+      - "s247cli checks --tz before any request: an abbreviation (IST, UTC, GMT, PST, PDT, EST, EDT, CST, CDT, MST, MDT, CET, CEST, EET, BST, JST, KST, SGT, HKT, AEST, AEDT and a few more) is mapped to one IANA name (IST to Asia/Kolkata, PST and PDT to America/Los_Angeles, EST and EDT to America/New_York); anything else must be an IANA name, matched ignoring case."
+      - "Abbreviations are ambiguous: IST is also Irish and Israel time, CST also China and Cuba time, BST also Bangladesh time. s247cli picks the most common reading; pass an IANA name to be exact."
+      - "The API reference gives no list of accepted time zones. The list s247cli checks against is the IANA database, which is not verified against the API. Examples in the reference use Asia/Calcutta, Asia/Kolkata, Etc/GMT+12, US/Samoa and Pacific/Tahiti."
+      - "An unknown value exits 2 with code bad_timezone and a hint listing close names."
+    lineage: [doc.writes]
+    certification: {status: draft}
+
 enums:
   - id: maintenance_type_code
     name: Schedule maintenance constants
@@ -52,7 +66,7 @@ mappings:
     kind: write
     write:
       effect: Schedules a new maintenance window for the selected monitors, groups or tags.
-      dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+      dry_run: Prints the new object (after) and plan_hash and exits 6; sends nothing.
       confirm: "--yes"
       reversible: "yes"
       undo: DELETE /maintenance/{maintenance_id} (s247cli maintenance delete)
@@ -72,7 +86,7 @@ mappings:
     kind: write
     write:
       effect: Replaces a maintenance window's configuration with the read record plus the changed fields.
-      dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+      dry_run: Prints the changed keys (diff) and plan_hash and exits 6; sends nothing.
       confirm: "--yes"
       reversible: "yes"
       undo: maintenance update with the values from the plan's before

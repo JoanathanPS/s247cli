@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - `investigate` JSON and YAML output is smaller. `sections.dependencies.peers` (every group member) is only given with the new `--full` flag; `peers_by_type` still has the counts. A monitor listed in `dependencies.relevant` is no longer repeated in full in `dependencies.affected` (id, status and edge only) or in `history.related` (no name). **Breaking** for anything that reads `peers` or those names. `-o table` and `-o markdown` are unchanged.
+- Write dry runs are smaller. A create prints only `after` (no `diff`, no `payload`); an update prints only `diff` with the changed paths (nested maps as dotted paths) and no `before`, `after` or `payload`; a delete prints `before`. `--full` prints everything. `plan_hash` still covers the full payload.
+- `maintenance create|update --tz` is checked before any request: an IANA name, or an abbreviation mapped to one (IST to Asia/Kolkata, PST to America/Los_Angeles, ...). Unknown values exit 2 with `bad_timezone` and close matches. The accepted list is IANA's; the API reference has none, so it is not verified against the API.
+
 - `reports sla summary` now returns `{info, summary, sla_details}`, following the API reference. It replaces the earlier top-level `monitors` list. **Breaking** for anything that parses the old output.
 - `explain --export openapi` leaves out write endpoints unless `--include-writes` is given.
 - `automations map` is disabled until it is live-tested on a test monitor.

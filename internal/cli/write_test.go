@@ -107,7 +107,15 @@ func TestWriteCommandsDryRunByDefault(t *testing.T) {
 		}
 		d := h.json()["data"].(map[string]any)
 		ch := d["changes"].([]any)[0].(map[string]any)
-		if d["dry_run"] != true || ch["command"] != name || len(ch["diff"].([]any)) == 0 || ch["hash"] == "" {
+		diff, _ := ch["diff"].([]any)
+		if ch["action"] == "create" {
+			if ch["after"] == nil || ch["diff"] != nil || ch["payload"] != nil {
+				t.Errorf("%s: a create shows only after: %v", name, ch)
+			}
+		} else if len(diff) == 0 {
+			t.Errorf("%s: no diff", name)
+		}
+		if d["dry_run"] != true || ch["command"] != name || ch["hash"] == "" {
 			t.Errorf("%s: plan %v", name, d)
 		}
 	}
@@ -649,5 +657,110 @@ func TestPlanFileSurvivesTime(t *testing.T) {
 	}
 	if len(f.Writes()) != 1 {
 		t.Errorf("writes %d", len(f.Writes()))
+	}
+}
+
+func firstChange(h *harness) map[string]any {
+	return h.json()["data"].(map[string]any)["changes"].([]any)[0].(map[string]any)
+}
+
+func TestCreateOutputHasOnlyAfter(t *testing.T) {
+	h, _ := writeHarness(t)
+	h.run(createOnce...)
+	ch := firstChange(h)
+	for _, k := range []string{"diff", "payload", "before"} {
+		if _, ok := ch[k]; ok {
+			t.Errorf("create output has %q", k)
+		}
+	}
+	if ch["after"].(map[string]any)["display_name"] != "DB patch" || ch["hash"] == "" || ch["target"] != nil && ch["target"] != "" {
+		t.Errorf("create %v", ch)
+	}
+	ph := planHashOf(t, h)
+	// --full prints the payload too; the hash is the same either way.
+	h.run(append(createOnce, "--full")...)
+	if _, ok := firstChange(h)["payload"]; !ok || planHashOf(t, h) != ph {
+		t.Errorf("--full: %s", h.stdout.String())
+	}
+}
+
+func TestUpdateOutputHasOnlyChangedKeys(t *testing.T) {
+	h, f := writeHarness(t)
+	h.run("maintenance", "update", wMaint, "--duration", "45", "--name", "Renamed")
+	ch := firstChange(h)
+	for _, k := range []string{"before", "after", "payload"} {
+		if _, ok := ch[k]; ok {
+			t.Errorf("update output has %q", k)
+		}
+	}
+	diff := ch["diff"].([]any)
+	if len(diff) != 2 || diff[0].(map[string]any)["key"] != "display_name" || diff[1].(map[string]any)["key"] != "duration" ||
+		diff[1].(map[string]any)["before"] != 30.0 || diff[1].(map[string]any)["after"] != 45.0 {
+		t.Errorf("diff %v", diff)
+	}
+	if ch["target"] != wMaint || ch["name"] != "Weekly by days" {
+		t.Errorf("identity %v", ch)
+	}
+	ph := planHashOf(t, h)
+	h.run("maintenance", "update", wMaint, "--duration", "45", "--name", "Renamed", "--full")
+	full := firstChange(h)
+	if full["before"] == nil || full["after"] == nil || full["payload"] == nil || planHashOf(t, h) != ph {
+		t.Errorf("--full: %v", full)
+	}
+	// The applied output has the same shape and the hash still matches.
+	if code := h.run("maintenance", "update", wMaint, "--duration", "45", "--name", "Renamed", "--yes", "--expect", ph); code != 0 {
+		t.Fatalf("apply exit %d: %s", code, h.stderr.String())
+	}
+	if c := firstChange(h); c["applied"] != true || c["payload"] != nil {
+		t.Errorf("applied %v", c)
+	}
+	if len(f.Writes()) != 1 {
+		t.Errorf("writes %d", len(f.Writes()))
+	}
+}
+
+func TestDiffLeavesWalksNestedMaps(t *testing.T) {
+	before := map[string]any{"a": map[string]any{"x": 1, "y": map[string]any{"z": "old"}}, "same": "s", "list": []any{"1", "2"}}
+	after := map[string]any{"a": map[string]any{"x": 1, "y": map[string]any{"z": "new"}}, "same": "s", "list": []any{"2", "1", "3"}, "added": true}
+	got := diffLeaves(before, after)
+	var keys []string
+	for _, d := range got {
+		keys = append(keys, d.Key)
+	}
+	if strings.Join(keys, ",") != "added,a.y.z,list" && strings.Join(keys, ",") != "a.y.z,added,list" {
+		t.Errorf("keys %v", keys)
+	}
+	for _, d := range got {
+		if d.Key == "a.y.z" && (d.Before != "old" || d.After != "new") {
+			t.Errorf("leaf %+v", d)
+		}
+	}
+}
+
+func TestTimezoneIsCheckedBeforeAnyRequest(t *testing.T) {
+	h, f := writeHarness(t)
+	n := len(f.Requests())
+	args := append([]string{}, createOnce...)
+	if code := h.run(append(args, "--tz", "Asia/Kolkatta")...); code != output.ExitUsage || errCode(t, h) != "bad_timezone" {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	if !strings.Contains(h.stderr.String(), "Asia/Kolkata") || !strings.Contains(h.stderr.String(), "explain timezone") {
+		t.Errorf("no suggestions: %s", h.stderr.String())
+	}
+	if code := h.run("maintenance", "update", wMaint, "--tz", "Mars/Base"); code != output.ExitUsage || errCode(t, h) != "bad_timezone" {
+		t.Errorf("update: exit %d", code)
+	}
+	if len(f.Requests()) != n {
+		t.Errorf("a request was sent before the time zone check")
+	}
+	if code := h.run(append(args, "--tz", "IST")...); code != output.ExitConfirm {
+		t.Fatalf("IST: exit %d: %s", code, h.stderr.String())
+	}
+	if tz := firstChange(h)["after"].(map[string]any)["timezone"]; tz != "Asia/Kolkata" {
+		t.Errorf("IST became %v", tz)
+	}
+	h.run(append(args, "--tz", "pst")...)
+	if tz := firstChange(h)["after"].(map[string]any)["timezone"]; tz != "America/Los_Angeles" {
+		t.Errorf("pst became %v", tz)
 	}
 }

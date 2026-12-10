@@ -1608,6 +1608,22 @@ Also called: time based threshold, time-based threshold profile.
 
 Certification: draft.
 
+### Time zone (`timezone`)
+
+The time zone a maintenance window's start and end times are read in (the timezone key). Without --tz the account's time zone applies.
+
+Also called: time zone, tz, timezone.
+
+Note: s247cli checks --tz before any request: an abbreviation (IST, UTC, GMT, PST, PDT, EST, EDT, CST, CDT, MST, MDT, CET, CEST, EET, BST, JST, KST, SGT, HKT, AEST, AEDT and a few more) is mapped to one IANA name (IST to Asia/Kolkata, PST and PDT to America/Los_Angeles, EST and EDT to America/New_York); anything else must be an IANA name, matched ignoring case.
+
+Note: Abbreviations are ambiguous: IST is also Irish and Israel time, CST also China and Cuba time, BST also Bangladesh time. s247cli picks the most common reading; pass an IANA name to be exact.
+
+Note: The API reference gives no list of accepted time zones. The list s247cli checks against is the IANA database, which is not verified against the API. Examples in the reference use Asia/Calcutta, Asia/Kolkata, Etc/GMT+12, US/Samoa and Pacific/Tahiti.
+
+Note: An unknown value exits 2 with code bad_timezone and a hint listing close names.
+
+Certification: draft.
+
 ### Top N availability report (`top_n_availability_report`)
 
 The N monitors with the best availability for a period, for all monitors, a type or a group.

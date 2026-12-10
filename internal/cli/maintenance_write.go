@@ -12,6 +12,7 @@ import (
 
 	"github.com/JoanathanPS/s247cli/internal/apiwrite"
 	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/tzname"
 )
 
 const scopeOperationsRead = "Site24x7.Operations.Read"
@@ -103,7 +104,7 @@ func (m *maintenanceFlags) add(cmd *cobra.Command) {
 	f.StringVar(&m.endTime, "end-time", "", "end time hh:mm (once, daily)")
 	f.StringSliceVar(&m.days, "days", nil, "weekdays for weekly: sun,mon,tue,wed,thu,fri,sat")
 	f.IntVar(&m.duration, "duration", 0, "minutes, 1 to 1400 (weekly)")
-	f.StringVar(&m.tz, "tz", "", "time zone, e.g. IST (default: the account's)")
+	f.StringVar(&m.tz, "tz", "", "time zone: an IANA name such as Asia/Kolkata, or an abbreviation (IST, PST, CET, ...); default: the account's. Abbreviations are ambiguous (IST is also Irish and Israel time); see \"s247cli explain timezone\"")
 	f.StringSliceVar(&m.monitors, "monitor", nil, "monitor ID (repeatable)")
 	f.StringSliceVar(&m.groups, "group", nil, "monitor group ID (repeatable)")
 	f.StringSliceVar(&m.tags, "tag", nil, "tag ID (repeatable)")
@@ -133,7 +134,13 @@ func (m *maintenanceFlags) fields(cmd *cobra.Command) (map[string]any, error) {
 	set("start-time", "start_time", m.startTime)
 	set("end-time", "end_time", m.endTime)
 	set("duration", "duration", m.duration)
-	set("tz", "timezone", m.tz)
+	if f.Changed("tz") {
+		tz, err := normalizeTimezone(m.tz)
+		if err != nil {
+			return nil, err
+		}
+		out["timezone"] = tz
+	}
 	set("perform-monitoring", "perform_monitoring", m.performMonitoring)
 	if f.Changed("days") {
 		var codes []int
@@ -241,6 +248,36 @@ func validateMaintenance(b map[string]any) error {
 	return nil
 }
 
+// normalizeTimezone maps an abbreviation to its IANA name or checks that the
+// name is known; it runs before any request. The accepted list is IANA's, not
+// the API's (the API reference gives no list).
+func normalizeTimezone(s string) (string, error) {
+	if name, _, ok := tzname.Normalize(s); ok {
+		return name, nil
+	}
+	hint := "use an IANA name such as Asia/Kolkata or America/New_York; see \"s247cli explain timezone\""
+	if sug := tzname.Suggest(s, 5); len(sug) > 0 {
+		hint = "did you mean: " + strings.Join(sug, ", ") + "? Also see \"s247cli explain timezone\""
+	}
+	return "", output.Errorf(output.ExitUsage, "bad_timezone", hint, "--tz %q is not a known time zone; nothing was sent", s)
+}
+
+// checkSpecTimezone applies normalizeTimezone to a spec that may come from a
+// hand-edited plan file.
+func checkSpecTimezone(fields map[string]any) error {
+	v, ok := fields["timezone"]
+	if !ok {
+		return nil
+	}
+	s, _ := v.(string)
+	tz, err := normalizeTimezone(s)
+	if err != nil {
+		return err
+	}
+	fields["timezone"] = tz
+	return nil
+}
+
 func newMaintenanceCreateCmd(a *app) *cobra.Command {
 	var m maintenanceFlags
 	var o writeOpts
@@ -277,6 +314,9 @@ Types: once (--start-date --start-time --end-date --end-time), daily
 }
 
 func planMaintenanceCreate(ctx context.Context, a *app, s writeSpec) (*change, error) {
+	if err := checkSpecTimezone(s.Fields); err != nil {
+		return nil, err
+	}
 	payload := genericMap(s.Fields)
 	if err := validateMaintenance(payload); err != nil {
 		return nil, err
@@ -328,6 +368,9 @@ API needs, with only the given flags changed. Dry run by default (exit 6);
 
 func planMaintenanceUpdate(ctx context.Context, a *app, s writeSpec) (*change, error) {
 	if err := checkID("maintenance_id", s.ID); err != nil {
+		return nil, err
+	}
+	if err := checkSpecTimezone(s.Fields); err != nil {
 		return nil, err
 	}
 	before, err := getRecord(ctx, a, "/maintenance/"+s.ID, "2.0")

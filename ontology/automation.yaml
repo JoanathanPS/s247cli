@@ -102,7 +102,7 @@ mappings:
     kind: write
     write:
       effect: Creates an Invoke URL automation; it runs only once mapped to a monitor.
-      dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+      dry_run: Prints the new object (after) and plan_hash and exits 6; sends nothing.
       confirm: "--yes"
       reversible: partly
       undo: delete it in the Site24x7 console (s247cli has no automation delete)
@@ -122,7 +122,7 @@ mappings:
     kind: write
     write:
       effect: Replaces an Invoke URL automation's configuration with the read record plus the changed fields.
-      dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+      dry_run: Prints the changed keys (diff) and plan_hash and exits 6; sends nothing.
       confirm: "--yes"
       reversible: "yes"
       undo: automations update with the values from the plan's before

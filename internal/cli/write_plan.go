@@ -68,7 +68,7 @@ type change struct {
 	Name     string         `json:"name,omitempty"`
 	Before   map[string]any `json:"before,omitempty"`
 	After    map[string]any `json:"after,omitempty"`
-	Diff     []diffEntry    `json:"diff"`
+	Diff     []diffEntry    `json:"diff,omitempty"`
 	Payload  map[string]any `json:"payload,omitempty"`
 	Notes    []string       `json:"notes,omitempty"`
 	Hash     string         `json:"hash"`
@@ -102,6 +102,9 @@ type writeOpts struct {
 	expect     string
 	planOut    string
 	maxChanges int
+	// full prints every change in full: before, after, payload and the
+	// whole diff (default: create shows only after; update shows only diff).
+	full bool
 	// fromPlan holds the hashes stored in a plan file, keyed by ref.
 	fromPlan map[string]string
 	// refs, when set, names each spec (apply keeps the plan file's refs).
@@ -114,12 +117,13 @@ func addWriteFlags(cmd *cobra.Command, o *writeOpts) {
 	f.BoolVar(&o.yes, "yes", false, "apply the change (default: dry run, print the plan and exit 6)")
 	f.StringVar(&o.expect, "expect", "", "plan_hash from the dry run; refuse if live state changed since (required for agents with --yes)")
 	f.StringVar(&o.planOut, "plan-out", "", "also write the plan to this file, for \"s247cli apply\"")
+	f.BoolVar(&o.full, "full", false, "print before, after, payload and the whole diff (default: create shows only after, update only the changed keys)")
 }
 
 // writeDoc records a write command for "schema": the write scope, the write
 // endpoint and the GETs it reads with the read login.
 func writeDoc(cmd *cobra.Command, ep apiwrite.Endpoint, readScope string, reads ...string) *cobra.Command {
-	out := `{"data":{"dry_run","plan_hash","changes":[{"ref","command","action","endpoint","scope","target","name","before","after","diff":[{"key","before","after"}],"payload","notes","hash","applied","verified","result_id"}],"apply"}}; dry run exits 6 with {"error":{"code":"needs_confirmation"}}`
+	out := `{"data":{"dry_run","plan_hash","changes":[{"ref","command","action","endpoint","scope","target","name","after" (create),"diff":[{"key","before","after"}] (update: changed paths only; delete),"before" (delete),"notes","hash","applied","verified","result_id"}],"apply"}}; --full adds before, after, payload and the whole diff; dry run exits 6 with {"error":{"code":"needs_confirmation"}}`
 	apiDoc(cmd, ep.Scope, ep.Version, out, append([]string{docEndpoint(ep)}, reads...)...)
 	cmd.Annotations[annWrite] = ep.Scope
 	return note(cmd, "WRITE: dry run by default (exit 6, nothing sent); --yes applies with the write login (s247cli auth login --write). Reads use the read login ("+readScope+"). At most "+strconv.Itoa(maxChangesLimit)+" changes per run; every applied change is logged to <config dir>/writes.log and read back.")
@@ -187,7 +191,7 @@ func runWrite(cmd *cobra.Command, a *app, specs []writeSpec, o writeOpts) error 
 		}
 	}
 	r := a.renderer(cmd)
-	show := func(dry bool) error { return r.Write(planOut(changes, ph, dry, cmd), nil) }
+	show := func(dry bool) error { return r.Write(planOut(changes, ph, dry, cmd, o.full), nil) }
 
 	var stale []string
 	for _, ch := range changes {
@@ -271,11 +275,31 @@ type planView struct {
 	Apply    string    `json:"apply,omitempty"`
 }
 
-func planOut(changes []*change, ph string, dry bool, cmd *cobra.Command) planView {
+// planOut builds what is printed. plan_hash is computed from the unredacted
+// payload before this runs, so leaving the payload out here does not change it.
+//
+//   - create: only "after" (the new object); no diff, no payload.
+//   - update: only "diff", with one entry per changed path (nested maps are
+//     walked, so only changed leaves appear); no before, after or payload.
+//   - delete: "before" (to recreate the object) and the diff entry.
+//
+// full prints everything.
+func planOut(changes []*change, ph string, dry bool, cmd *cobra.Command, full bool) planView {
 	v := planView{DryRun: dry, PlanHash: ph}
 	for _, ch := range changes {
 		c := *ch
 		c.Before, c.After, c.Payload = redact(c.Before), redact(c.After), redact(c.Payload)
+		if !full {
+			switch c.Action {
+			case "create":
+				c.Diff, c.Payload = nil, nil
+			case "update":
+				c.Diff = diffLeaves(c.Before, c.After)
+				c.Before, c.After, c.Payload = nil, nil, nil
+			case "delete":
+				c.Payload = nil
+			}
+		}
 		for i := range c.Diff {
 			if secretKey(c.Diff[i].Key) {
 				c.Diff[i].Before, c.Diff[i].After = "REDACTED", "REDACTED"
@@ -384,6 +408,43 @@ func diffMaps(before, after map[string]any) []diffEntry {
 	if out == nil {
 		out = []diffEntry{}
 	}
+	return out
+}
+
+// diffLeaves is diffMaps for display: it walks nested maps and returns one
+// entry per changed leaf, keyed by its dotted path (a.b.c). Lists and other
+// values are compared whole. Unchanged keys are left out.
+func diffLeaves(before, after map[string]any) []diffEntry {
+	out := []diffEntry{}
+	var walk func(prefix string, b, a map[string]any)
+	walk = func(prefix string, b, a map[string]any) {
+		keys := map[string]bool{}
+		for k := range b {
+			keys[k] = true
+		}
+		for k := range a {
+			keys[k] = true
+		}
+		sorted := make([]string, 0, len(keys))
+		for k := range keys {
+			sorted = append(sorted, k)
+		}
+		sort.Strings(sorted)
+		for _, k := range sorted {
+			bv, av := b[k], a[k]
+			if sameValue(bv, av) {
+				continue
+			}
+			bm, bok := generic(bv).(map[string]any)
+			am, aok := generic(av).(map[string]any)
+			if bok && aok {
+				walk(prefix+k+".", bm, am)
+				continue
+			}
+			out = append(out, diffEntry{Key: prefix + k, Before: bv, After: av})
+		}
+	}
+	walk("", before, after)
 	return out
 }
 

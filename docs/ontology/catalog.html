@@ -55,9 +55,9 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <header>
 <h1>Site24x7 ontology catalog</h1>
 <p>Generated from the s247cli ontology v0.1.0 with <code>s247cli explain --export html</code>. Every element is <span class="b draft">draft</span>: no person has checked it yet.</p>
-<p class="line"><strong>209 concepts, 449 mappings (234 read, 215 write), 15 metrics, 16 pitfalls, 104 inferred facts, 421 gaps.</strong></p>
+<p class="line"><strong>210 concepts, 449 mappings (234 read, 215 write), 15 metrics, 16 pitfalls, 104 inferred facts, 421 gaps.</strong></p>
 <dl class="stats">
-<div><dt>Concepts</dt><dd>209 (41 console-only, no API)</dd></div>
+<div><dt>Concepts</dt><dd>210 (41 console-only, no API)</dd></div>
 <div><dt>Mappings</dt><dd>449: 234 read, 215 write</dd></div>
 <div><dt>Reached by an s247cli command</dt><dd>69</dd></div>
 <div><dt>Reads with no command (s247cli api)</dt><dd>142</dd></div>
@@ -71,7 +71,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <div><dt>Gaps</dt><dd>421 (41 console-only features, 380 endpoints with no command)</dd></div>
 <div><dt>API reference groups</dt><dd>86: 29 command, 48 api only, 2 refused, 7 skipped</dd></div>
 <div><dt>Lineage sources</dt><dd>302</dd></div>
-<div><dt>Certification</dt><dd>732 of 732 elements draft</dd></div>
+<div><dt>Certification</dt><dd>733 of 733 elements draft</dd></div>
 </dl>
 </header>
 <nav aria-label="Sections"><ul><li><a href="#coverage">Coverage</a></li><li><a href="#terms">Terms by area</a></li><li><a href="#metrics">Metrics</a></li><li><a href="#mappings">Mappings</a></li><li><a href="#relationships">Relationships</a></li><li><a href="#lineage">Lineage</a></li><li><a href="#flags">Flags and certification</a></li></ul></nav>
@@ -805,6 +805,16 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <p class="meta">Note: selection_type: 1 monitor groups, 2 monitors, 3 tags. 0 (all monitors) is not supported by the API for maintenance and s247cli refuses it.</p>
 <p class="meta">Note: Update Maintenance takes the full body: s247cli reads the window first and changes only the given fields.</p>
 <p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-api.maintenance.write">api.maintenance.write</a>, <a href="#s-api.maintenance_list">api.maintenance_list</a>, <a href="#s-doc.writes">doc.writes</a></p>
+</article>
+<article id="c-timezone" class="item f" data-s="timezone time zone the time zone a maintenance window&#39;s start and end times are read in (the timezone key). without --tz the account&#39;s time zone applies. maintenance time zone tz timezone">
+<h4>Time zone <code>timezone</code></h4>
+<p>The time zone a maintenance window&#39;s start and end times are read in (the timezone key). Without --tz the account&#39;s time zone applies.</p>
+<p class="meta">Also called: time zone, tz, timezone</p>
+<p class="meta">Note: s247cli checks --tz before any request: an abbreviation (IST, UTC, GMT, PST, PDT, EST, EDT, CST, CDT, MST, MDT, CET, CEST, EET, BST, JST, KST, SGT, HKT, AEST, AEDT and a few more) is mapped to one IANA name (IST to Asia/Kolkata, PST and PDT to America/Los_Angeles, EST and EDT to America/New_York); anything else must be an IANA name, matched ignoring case.</p>
+<p class="meta">Note: Abbreviations are ambiguous: IST is also Irish and Israel time, CST also China and Cuba time, BST also Bangladesh time. s247cli picks the most common reading; pass an IANA name to be exact.</p>
+<p class="meta">Note: The API reference gives no list of accepted time zones. The list s247cli checks against is the IANA database, which is not verified against the API. Examples in the reference use Asia/Calcutta, Asia/Kolkata, Etc/GMT+12, US/Samoa and Pacific/Tahiti.</p>
+<p class="meta">Note: An unknown value exits 2 with code bad_timezone and a hint listing close names.</p>
+<p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-doc.writes">doc.writes</a></p>
 </article>
 <article id="e-maintenance_status_code" class="item f" data-s="maintenance_status_code schedule maintenance status constants scheduled_maintenance maintenance_status i in_progress c completed v scheduled">
 <h4>Schedule maintenance status constants <code>maintenance_status_code</code> <span class="kind">code table</span></h4>
@@ -2893,7 +2903,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <section id="flags" class="sec">
 <h2>Flags and certification</h2>
 <dl class="kv"><dt><code>docs_vs_live</code></dt><dd>the docs and the live API disagree</dd><dt><code>inferred</code></dt><dd>derived from data or code, not stated by Site24x7</dd><dt><code>not_recorded</code></dt><dd>no recorded real response shows it</dd><dt><code>ui_only</code></dt><dd>only seen in the web console, no API</dd><dt><code>undocumented</code></dt><dd>not in the official Site24x7 docs</dd></dl>
-<p>Certification is <span class="b draft">draft</span> until a person checks an element against its sources, then <code>reviewed</code>, and <code>certified</code> once it is relied on. 732 of 732 elements are draft.</p>
+<p>Certification is <span class="b draft">draft</span> until a person checks an element against its sources, then <code>reviewed</code>, and <code>certified</code> once it is relied on. 733 of 733 elements are draft.</p>
 </section>
 </main>
 <script>

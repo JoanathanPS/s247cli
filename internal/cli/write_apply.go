@@ -57,9 +57,10 @@ with --only. A delete in the plan still needs its confirm_name.`,
 	f.BoolVar(&o.yes, "yes", false, "apply the plan (default: dry run, print it and exit 6)")
 	f.StringVar(&o.expect, "expect", "", "plan_hash of the selected changes from the dry run; refuse if it differs")
 	f.StringSliceVar(&only, "only", nil, "apply only these change refs, e.g. chg-1,chg-3")
+	f.BoolVar(&o.full, "full", false, "print before, after, payload and the whole diff")
 	f.IntVar(&o.maxChanges, "max-changes", maxChangesLimit, "refuse plans with more changes than this (at most 5)")
 	cmd = apiDoc(cmd, "per change: Site24x7.Operations.Create|Update|Delete or Site24x7.Admin.Update", "2.0|2.1",
-		`{"data":{"dry_run","plan_hash","changes":[{"ref","command","action","endpoint","diff","payload","hash","applied","verified","result_id"}],"apply"}}; dry run exits 6`,
+		`{"data":{"dry_run","plan_hash","changes":[{"ref","command","action","endpoint","after" (create),"diff" (update, delete),"hash","applied","verified","result_id"}],"apply"}}; dry run exits 6`,
 		"POST /maintenance", "PUT /maintenance/{maintenance_id}", "DELETE /maintenance/{maintenance_id}",
 		"POST /it_automation", "PUT /it_automation/{action_id}", "PUT /monitors/{monitor_id}")
 	cmd.Annotations[annWrite] = "per change"

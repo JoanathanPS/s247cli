@@ -2944,7 +2944,7 @@ datasets:
             scope: Site24x7.Operations.Create
             write:
                 confirm: --yes
-                dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+                dry_run: Prints the new object (after) and plan_hash and exits 6; sends nothing.
                 effect: Creates an Invoke URL automation; it runs only once mapped to a monitor.
                 reversible: partly
                 undo: delete it in the Site24x7 console (s247cli has no automation delete)
@@ -2975,7 +2975,7 @@ datasets:
             scope: Site24x7.Operations.Update
             write:
                 confirm: --yes
-                dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+                dry_run: Prints the changed keys (diff) and plan_hash and exits 6; sends nothing.
                 effect: Replaces an Invoke URL automation's configuration with the read record plus the changed fields.
                 reversible: "yes"
                 undo: automations update with the values from the plan's before
@@ -6265,7 +6265,7 @@ datasets:
             scope: Site24x7.Operations.Create
             write:
                 confirm: --yes
-                dry_run: Prints the payload and plan_hash and exits 6; sends nothing.
+                dry_run: Prints the new object (after) and plan_hash and exits 6; sends nothing.
                 effect: Schedules a new maintenance window for the selected monitors, groups or tags.
                 reversible: "yes"
                 undo: DELETE /maintenance/{maintenance_id} (s247cli maintenance delete)
@@ -6296,7 +6296,7 @@ datasets:
             scope: Site24x7.Operations.Update
             write:
                 confirm: --yes
-                dry_run: Prints before, after, diff, payload and plan_hash and exits 6; sends nothing.
+                dry_run: Prints the changed keys (diff) and plan_hash and exits 6; sends nothing.
                 effect: Replaces a maintenance window's configuration with the read record plus the changed fields.
                 reversible: "yes"
                 undo: maintenance update with the values from the plan's before
@@ -19072,6 +19072,19 @@ nonportable_extensions:
                 - maintenance window
                 - schedule maintenance
                 - maintenance_id
+            - certification:
+                status: draft
+              definition: The time zone a maintenance window's start and end times are read in (the timezone key). Without --tz the account's time zone applies.
+              flags: []
+              id: timezone
+              lineage:
+                - doc.writes
+              name: Time zone
+              not_to_confuse: []
+              synonyms:
+                - time zone
+                - tz
+                - timezone
             - certification:
                 status: draft
               definition: One configured check that Site24x7 runs on a schedule against a target (a website, DNS server, host, certificate, BGP prefix, ...) from one or more locations. Status, reports, outages and poll logs are all per monitor.
