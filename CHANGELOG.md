@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `investigate` JSON and YAML output is smaller. `sections.dependencies.peers` (every group member) is only given with the new `--full` flag; `peers_by_type` still has the counts. A monitor listed in `dependencies.relevant` is no longer repeated in full in `dependencies.affected` (id, status and edge only) or in `history.related` (no name). **Breaking** for anything that reads `peers` or those names. `-o table` and `-o markdown` are unchanged.
 - `reports sla summary` now returns `{info, summary, sla_details}`, following the API reference. It replaces the earlier top-level `monitors` list. **Breaking** for anything that parses the old output.
 - `explain --export openapi` leaves out write endpoints unless `--include-writes` is given.
 - `automations map` is disabled until it is live-tested on a test monitor.

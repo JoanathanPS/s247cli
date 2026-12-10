@@ -118,8 +118,9 @@ type Dependencies struct {
 	// domain (DNS, SSL certificate, domain expiry, other checks of the host),
 	// each with why it matters.
 	Relevant []Related `json:"relevant" yaml:"relevant"`
-	// Peers: every monitor in the target's groups (full list).
-	Peers       []Related      `json:"peers" yaml:"peers"`
+	// Peers: every monitor in the target's groups. Output only with --full
+	// (see Slim); peers_by_type always has the counts.
+	Peers       []Related      `json:"peers,omitempty" yaml:"peers,omitempty"`
 	PeersByType map[string]int `json:"peers_by_type" yaml:"peers_by_type"`
 	Affected    []Related      `json:"affected" yaml:"affected"`
 	Groups      []string       `json:"groups,omitempty" yaml:"groups,omitempty"`

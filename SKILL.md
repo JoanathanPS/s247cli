@@ -92,7 +92,9 @@ tell the user to make it in the Site24x7 web console.
    "probably". Then other `history.probable_causes`.
 2. Name `dependencies.affected` (related monitors not up now), `dependencies.relevant`
    (dependencies and same-host DNS/SSL/domain checks, with `why`) and high-severity
-   `alerting.gaps`. `dependencies.peers` is every group member; don't list them all.
+   `alerting.gaps`. `dependencies.peers_by_type` counts the group members by type; don't list them all. The member
+   list (`dependencies.peers`) is only in the JSON with `--full`. A monitor in `relevant` shows
+   up in `affected` and `history.related` by ID only: look its name up in `relevant`.
 3. `activity.verdict` says whether a Site24x7 change came before the incident. Events with
    `relevant: false` happened after it and cannot be the cause. External events
    (cloud provider, infrastructure events) are not in the API.

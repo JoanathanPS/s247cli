@@ -27,6 +27,7 @@ func newInvestigateCmd(a *app) *cobra.Command {
 		days, maxRelated, limit int
 		at, lookback            string
 		sections                []string
+		full                    bool
 	)
 	cmd := &cobra.Command{
 		Use:   "investigate <monitor_id | name>",
@@ -38,7 +39,7 @@ Sections (--sections picks some; default all):
   deps         monitors this one depends on (dependency_resource_ids), monitors
                that depend on it, and monitors of the same host or domain (DNS,
                SSL certificate, domain expiry), each with why it matters; group
-               peers counted by type (full list in JSON); which are not up now
+               peers counted by type (the list is in JSON with --full); which are not up now
   history      outages over --days (30 by default, at most 90), patterns
                (MTTR, recurrence, flapping), related monitors' outages (overlap:
                started within 10 min of one of this monitor's) and probable root
@@ -67,6 +68,11 @@ activity logs) and where to look in the console instead.
 
 A section whose calls fail has status "partial" or "failed" with "errors";
 the command still exits 0 when the monitor was found.
+
+--full adds the list of every group peer (dependencies.peers) to the JSON and YAML
+output. By default only the counts by type are given (peers_by_type), and a monitor
+that is in dependencies.relevant appears elsewhere by ID only (in affected with its
+status and edge, in history.related without its name). -o table and -o markdown are not affected.
 
 Output (JSON):
   {"data":{"target","window","summary":[...],"conclusion","sections":{"dependencies",
@@ -143,7 +149,7 @@ credentials are never included.`,
 				writeInvestigation(r.Out, rep, r.Format == output.Markdown)
 				return nil
 			}
-			return r.Write(rep, nil)
+			return r.Write(investigate.Slim(rep, full), nil)
 		},
 	}
 	f := cmd.Flags()
@@ -153,13 +159,14 @@ credentials are never included.`,
 	f.IntVar(&maxRelated, "max-related", investigate.DefaultMaxRelated, "at most this many related monitors get their outages checked")
 	f.StringSliceVar(&sections, "sections", nil, "only these sections: "+strings.Join(investigate.AllSections, ","))
 	f.IntVar(&limit, "limit", investigate.DefaultListLimit, "at most this many items per list in a section")
+	f.BoolVar(&full, "full", false, "JSON/YAML: also list every group peer (dependencies.peers)")
 	cmd.Annotations = map[string]string{output.MarkdownAnnotation: "yes"}
 	note(cmd, "read-only; needs Site24x7.Admin.Read, Reports.Read and Operations.Read (all in the default login); recommendations are never applied")
 	return apiDoc(cmd, scopeAdmin+", "+scopeReports+", "+scopeOperations, "2.0 (2.1 for /monitors/{id}, /monitor_groups, /threshold_profiles)",
 		`{"data":{"target":{"id","name","type","status"},"window":{"from","to","days","incident_at","incident_from"},"summary":[string],`+
 			`"conclusion":{"text","confidence","inferred","evidence"},`+
-			`"sections":{"dependencies":{"status","errors","upstream","downstream","relevant":[{"id","name","type","status","edge","why"}],"peers","peers_by_type","affected","groups","status_legend"},`+
-			`"history":{"status","outages","patterns","related","related_checked","related_total","locations","probable_causes":[{"cause","confidence","evidence","inferred"}]},`+
+			`"sections":{"dependencies":{"status","errors","upstream","downstream","relevant":[{"id","name","type","status","edge","why"}],"peers_by_type","affected":[{"id","name","type","status","edge","why"}],"groups","status_legend","peers (--full only)"},`+
+			`"history":{"status","outages","patterns","related":[{"id","name","edge","outages","downtime","overlap"}],"related_checked","related_total","locations","probable_causes":[{"cause","confidence","evidence","inferred"}]},`+
 			`"alerting":{"status","threshold_profile","notification_profile","user_groups","integrations","muted","gaps","possible_missed_alerts"},`+
 			`"activity":{"status","from","to","internal":[{"time","source","action","resource_type","resource","minutes_before","when","touches_target","relevant"}],"external","other_changes","changes_before","closest","verdict"},`+
 			`"maintenance":{"status","covering","total","outages_in_maintenance","missed_alerts","recommendations"},`+

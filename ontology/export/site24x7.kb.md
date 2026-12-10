@@ -1092,7 +1092,7 @@ Certification: draft.
 
 ### Peer (`peer`)
 
-Another monitor in a group that the target belongs to. Peers are listed in full as counts by monitor type, not one by one.
+Another monitor in a group that the target belongs to. Peers are given as counts by monitor type; the list of peers is only in JSON with --full.
 
 Also called: peers, group peer, same group.
 

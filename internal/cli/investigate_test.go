@@ -70,6 +70,79 @@ func TestInvestigateJSON(t *testing.T) {
 	}
 }
 
+func TestInvestigatePeersOnlyWithFull(t *testing.T) {
+	h := investigateHarness(t)
+	h.routes["/monitor_groups"] = `{"code":0,"message":"success","data":[{"group_id":"g1","display_name":"G1","monitors":["123412341234123411","123412341234123499","123412341234123498"],"dependency_resource_ids":[]}]}`
+	h.routes["/monitors"] = `{"code":0,"message":"success","data":[` +
+		`{"monitor_id":"123412341234123411","display_name":"DNS","type":"DNS","dns_host":"x.test","monitor_groups":["g1"]},` +
+		`{"monitor_id":"123412341234123499","display_name":"Peer A","type":"BGP"},` +
+		`{"monitor_id":"123412341234123498","display_name":"Peer B","type":"BGP"}]}`
+	deps := func(args ...string) map[string]any {
+		t.Helper()
+		if code := h.run(append([]string{"investigate", "123412341234123411", "--sections", "deps"}, args...)...); code != 0 {
+			t.Fatalf("exit %d: %s", code, h.stderr.String())
+		}
+		return h.json()["data"].(map[string]any)["sections"].(map[string]any)["dependencies"].(map[string]any)
+	}
+	d := deps()
+	if _, ok := d["peers"]; ok {
+		t.Errorf("peers present without --full: %v", d["peers"])
+	}
+	if pt, _ := d["peers_by_type"].(map[string]any); len(pt) == 0 {
+		t.Errorf("peers_by_type missing: %v", d)
+	}
+	h.stdout.Reset()
+	d = deps("--full")
+	if peers, _ := d["peers"].([]any); len(peers) == 0 {
+		t.Errorf("peers missing with --full: %v", d)
+	}
+	// The table still gives the peer count.
+	h.stdout.Reset()
+	if code := h.run("investigate", "123412341234123411", "--sections", "deps", "-o", "table"); code != 0 || !strings.Contains(h.stdout.String(), "Peers:") {
+		t.Errorf("table exit %d:\n%s", code, h.stdout.String())
+	}
+}
+
+func TestInvestigateRelevantNotRepeated(t *testing.T) {
+	h := investigateHarness(t)
+	h.routes["/monitors"] = `{"code":0,"message":"success","data":[` +
+		`{"monitor_id":"123412341234123411","display_name":"DNS","type":"DNS","dns_host":"x.test"},` +
+		`{"monitor_id":"123412341234123477","display_name":"Same Host Check","type":"SSL_CERT","website":"https://site24x7.com"}]}`
+	h.routes["/current_status"] = `{"code":0,"message":"success","data":{"monitors":[{"monitor_id":"123412341234123477","name":"Same Host Check","type":"SSL_CERT","status":0}]}}`
+	h.routes["/reports/outage/123412341234123477"] = docFixture(t, "report_outage.json")
+	if code := h.run("investigate", "123412341234123411", "--sections", "deps,history"); code != 0 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	secs := h.json()["data"].(map[string]any)["sections"].(map[string]any)
+	d := secs["dependencies"].(map[string]any)
+	if rel, _ := d["relevant"].([]any); len(rel) != 1 {
+		t.Fatalf("relevant %v", d["relevant"])
+	}
+	for _, a := range d["affected"].([]any) {
+		m := a.(map[string]any)
+		if m["id"] == "123412341234123477" && (m["name"] != nil || m["why"] != nil || m["type"] != nil) {
+			t.Errorf("affected repeats a relevant monitor: %v", m)
+		}
+	}
+	for _, r := range secs["history"].(map[string]any)["related"].([]any) {
+		m := r.(map[string]any)
+		if m["id"] == "123412341234123477" && m["name"] != nil {
+			t.Errorf("history.related repeats the name of a relevant monitor: %v", m)
+		}
+	}
+	// --full keeps the records whole.
+	h.stdout.Reset()
+	if code := h.run("investigate", "123412341234123411", "--sections", "deps", "--full"); code != 0 {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	d = h.json()["data"].(map[string]any)["sections"].(map[string]any)["dependencies"].(map[string]any)
+	for _, a := range d["affected"].([]any) {
+		if a.(map[string]any)["name"] == nil {
+			t.Errorf("--full affected lacks name: %v", a)
+		}
+	}
+}
+
 func TestInvestigateTableAndSections(t *testing.T) {
 	h := investigateHarness(t)
 	if code := h.run("investigate", "My Site", "-o", "table", "--sections", "deps,alerting"); code != 0 {

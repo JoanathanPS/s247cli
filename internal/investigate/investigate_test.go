@@ -611,3 +611,34 @@ func TestThresholdChecksShapes(t *testing.T) {
 		t.Errorf("%+v", got)
 	}
 }
+
+func TestSlim(t *testing.T) {
+	rel := Related{ID: "1", Name: "DNS - a.test", Type: "DNS", Status: "down", Edge: "same_host", Why: "dns"}
+	peer := Related{ID: "2", Name: "peer", Type: "BGP", Status: "down", Edge: "same_group", Via: "g"}
+	rep := &Report{Sections: Sections{
+		Dependencies: &Dependencies{Relevant: []Related{rel}, Peers: []Related{peer}, PeersByType: map[string]int{"BGP": 1},
+			Affected: []Related{rel, peer}},
+		History: &History{Related: []RelatedHistory{{ID: "1", Name: "DNS - a.test", Edge: "same_host"}, {ID: "2", Name: "peer", Edge: "same_group"}}},
+	}}
+	s := Slim(rep, false)
+	d := s.Sections.Dependencies
+	if d.Peers != nil || d.PeersByType["BGP"] != 1 || len(d.Relevant) != 1 || d.Relevant[0].Name == "" {
+		t.Errorf("deps %+v", d)
+	}
+	if a := d.Affected[0]; a.ID != "1" || a.Name != "" || a.Why != "" || a.Status != "down" || a.Edge != "same_host" {
+		t.Errorf("relevant affected not reduced to a reference: %+v", a)
+	}
+	if d.Affected[1] != peer {
+		t.Errorf("peer affected changed: %+v", d.Affected[1])
+	}
+	if h := s.Sections.History.Related; h[0].Name != "" || h[1].Name != "peer" {
+		t.Errorf("history related %+v", h)
+	}
+	// The original keeps everything for the human renderers.
+	if len(rep.Sections.Dependencies.Peers) != 1 || rep.Sections.Dependencies.Affected[0].Name == "" || rep.Sections.History.Related[0].Name == "" {
+		t.Error("Slim modified the original")
+	}
+	if Slim(rep, true) != rep {
+		t.Error("full should return the report unchanged")
+	}
+}

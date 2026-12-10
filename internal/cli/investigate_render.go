@@ -149,7 +149,7 @@ func writeInvestigation(w io.Writer, rep *investigate.Report, md bool) {
 		if len(dep.Groups) > 0 {
 			d.text("%s %s", d.strong("Groups:"), strings.Join(dep.Groups, ", "))
 		}
-		d.text("%s %s in the same groups: %s. Full list in JSON (sections.dependencies.peers).",
+		d.text("%s %s in the same groups: %s. Full list in JSON with --full (sections.dependencies.peers).",
 			d.strong("Peers:"), pl(len(dep.Peers), "monitor"), byType(dep.PeersByType))
 		if len(dep.Relevant) == 0 {
 			d.text("No dependency and no other monitor of the same host or domain.")
