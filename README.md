@@ -128,6 +128,8 @@ the last 7 days up to now for outages) or
 
 Every command has examples in `--help`. The groups of the API reference that have no command are
 listed in [docs/coverage.md](docs/coverage.md); read them with `s247cli api <path>`.
+The ontology catalog, [docs/ontology/CATALOG.md](docs/ontology/CATALOG.md) and the offline
+[catalog.html](docs/ontology/catalog.html), lists every term, metric and endpoint.
 
 ```sh
 s247cli status

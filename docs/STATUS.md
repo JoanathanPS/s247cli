@@ -68,6 +68,14 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
   `site24x7.Redact`. Endpoint table, notes and gaps: `testdata/docs/t8_endpoints.md`.
   `api` now also refuses the secret GETs `oauth2_providers`, `jwt`, `integration` and
   `msp/integration`. The threshold comparison operators are now sourced from the constants (1 to 4).
+- T12 ontology coverage (2026-12-10): the ontology covers all 86 API reference groups
+  (`ontology/coverage.yaml`, now the source of `docs/coverage.md`). Every documented endpoint has a
+  read or write mapping with its group; mappings with no command carry `access` api, refused or
+  none (writes s247cli does not implement). Command-less mappings have no fields and no fixture.
+  `explain --export catalog|html|coverage` writes `docs/ontology/CATALOG.md`,
+  `docs/ontology/catalog.html` (offline, with search) and `docs/coverage.md`; golden tests keep them
+  fresh. Corrections from the crawl: Monitor Parameters has one GET (`monitors/steps/{monitor_id}`),
+  so it is api only; Custom Reports has no GET, so it is skipped.
   MSP commands need the `Site24x7.Msp.Read` scope, not in the default login (`auth login --scopes`).
 - T9 MCP (2026-12-10): `s247cli mcp`, a stdio MCP server (hand-written JSON-RPC 2.0, no new
   dependency). Tools are generated from the command tree (name = path joined by `_`, inputs
