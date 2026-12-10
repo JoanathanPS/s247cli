@@ -1455,6 +1455,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <p class="meta">Not the same as <a href="#c-outage_type"><code>outage_type</code></a>: Outage types reuse 0/2/3/7 for down/trouble/critical/maintenance, but describe a past event, not the current status.</p>
 <p class="meta">Note: s247cli status shows down, trouble, critical and configuration_error by default (&#34;problem statuses&#34;); --all shows every monitor.</p>
 <p class="meta">Note: How location results are combined into the monitor status is not documented here.</p>
+<p class="meta">Note: Codes 4, 6 and 8 are not defined in the API reference (Getting Started, Status Constants, and the GET /monitors/status/count response). Suspended is 5 and maintenance is 7, as in the status constants table; 4 is not suspended.</p>
 <p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-api.constants.status">api.constants.status</a>, <a href="#s-doc.constants">doc.constants</a>, <a href="#s-code.constants">code.constants</a>, <a href="#s-fx.rec.current_status">fx.rec.current_status</a></p>
 </article>
 <article id="c-primary_attribute" class="item f" data-s="primary_attribute primary attribute the main measurement a monitor type reports in current status (for a website, response time): attribute_key, attribute_label, attribute_value and unit. s247cli prints value with its unit. status inferred attribute attribute_value value metric value">

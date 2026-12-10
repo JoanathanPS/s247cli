@@ -1,0 +1,263 @@
+{
+  "explain_status": {
+    "kind": "concept",
+    "id": "monitor_status",
+    "name": "Monitor status",
+    "definition": "The result of a monitor's latest poll, as a number: 0 down, 1 up, 2 trouble, 3 critical, 5 suspended, 7 maintenance, 9 discovery, 10 configuration error. Location results are combined into one monitor status.",
+    "synonyms": [
+      "status",
+      "health",
+      "state of monitor",
+      "up",
+      "down",
+      "trouble",
+      "critical"
+    ],
+    "not_to_confuse": [
+      {
+        "term": "monitor_state",
+        "difference": "State is configuration (0 active / 5 suspended); status is the live result."
+      },
+      {
+        "term": "outage_type",
+        "difference": "Outage types reuse 0/2/3/7 for down/trouble/critical/maintenance, but describe a past event, not the current status."
+      }
+    ],
+    "values": [
+      {
+        "code": "0",
+        "name": "down",
+        "label": "Down"
+      },
+      {
+        "code": "1",
+        "name": "up",
+        "label": "Up"
+      },
+      {
+        "code": "2",
+        "name": "trouble",
+        "label": "Trouble"
+      },
+      {
+        "code": "3",
+        "name": "critical",
+        "label": "Critical"
+      },
+      {
+        "code": "5",
+        "name": "suspended",
+        "label": "Suspended"
+      },
+      {
+        "code": "7",
+        "name": "maintenance",
+        "label": "Maintenance"
+      },
+      {
+        "code": "9",
+        "name": "discovery",
+        "label": "Discovery"
+      },
+      {
+        "code": "10",
+        "name": "configuration_error",
+        "label": "Configuration Error"
+      }
+    ],
+    "enums": [
+      "monitor_status_code"
+    ],
+    "mappings": [
+      {
+        "kind": "read",
+        "endpoint": "GET /current_status",
+        "api_version": "2.0",
+        "scope": "Site24x7.Reports.Read",
+        "path": "data.monitors[].status",
+        "type": "Integer",
+        "command": "status",
+        "cli_field": "status"
+      },
+      {
+        "kind": "read",
+        "endpoint": "GET /current_status",
+        "api_version": "2.0",
+        "scope": "Site24x7.Reports.Read",
+        "path": "data.monitors[].locations[].status",
+        "type": "Integer",
+        "command": "status",
+        "meaning": "status at that location; empty if not polled yet"
+      },
+      {
+        "kind": "read",
+        "endpoint": "GET /current_status/{id}",
+        "api_version": "2.0",
+        "scope": "Site24x7.Reports.Read",
+        "path": "data.status",
+        "type": "Integer",
+        "command": "status",
+        "cli_field": "status"
+      },
+      {
+        "kind": "read",
+        "endpoint": "GET /current_status/{id}",
+        "api_version": "2.0",
+        "scope": "Site24x7.Reports.Read",
+        "path": "data.locations[].status",
+        "type": "Integer",
+        "command": "status"
+      },
+      {
+        "kind": "read",
+        "endpoint": "GET /monitors/status/count",
+        "api_version": "2.0",
+        "scope": "Site24x7.Reports.Read",
+        "path": "data.up.status",
+        "type": "Integer",
+        "command": "status",
+        "meaning": "the status constant this bucket counts"
+      }
+    ],
+    "notes": [
+      "s247cli status shows down, trouble, critical and configuration_error by default (\"problem statuses\"); --all shows every monitor.",
+      "How location results are combined into the monitor status is not documented here.",
+      "Codes 4, 6 and 8 are not defined in the API reference (Getting Started, Status Constants, and the GET /monitors/status/count response). Suspended is 5 and maintenance is 7, as in the status constants table; 4 is not suspended."
+    ],
+    "lineage": [
+      {
+        "id": "api.constants.status",
+        "kind": "api_doc",
+        "ref": "https://www.site24x7.com/help/api/#constants",
+        "section": "Status constants",
+        "checked": "2026-12-08"
+      },
+      {
+        "id": "doc.constants",
+        "kind": "repo_doc",
+        "ref": "testdata/docs/site24x7_constants.txt"
+      },
+      {
+        "id": "code.constants",
+        "kind": "code",
+        "ref": "internal/site24x7/constants.go"
+      },
+      {
+        "id": "fx.rec.current_status",
+        "kind": "recorded_fixture",
+        "ref": "testdata/fixtures/recorded/current_status.json"
+      }
+    ],
+    "certification": {
+      "status": "draft"
+    }
+  },
+  "explain_status_values": [
+    {
+      "also": [
+        "automation_log_status_code"
+      ],
+      "code": "0",
+      "enum": "monitor_status_code",
+      "label": "Down",
+      "name": "down"
+    },
+    {
+      "also": [
+        "automation_log_status_code"
+      ],
+      "code": "1",
+      "enum": "monitor_status_code",
+      "label": "Up",
+      "name": "up"
+    },
+    {
+      "also": null,
+      "code": "2",
+      "enum": "monitor_status_code",
+      "label": "Trouble",
+      "name": "trouble"
+    },
+    {
+      "also": null,
+      "code": "3",
+      "enum": "monitor_status_code",
+      "label": "Critical",
+      "name": "critical"
+    },
+    {
+      "code": "4",
+      "explain": null
+    },
+    {
+      "also": null,
+      "code": "5",
+      "enum": "monitor_status_code",
+      "label": "Suspended",
+      "name": "suspended"
+    },
+    {
+      "code": "6",
+      "explain": null
+    },
+    {
+      "also": null,
+      "code": "7",
+      "enum": "monitor_status_code",
+      "label": "Maintenance",
+      "name": "maintenance"
+    },
+    {
+      "code": "8",
+      "explain": null
+    },
+    {
+      "also": null,
+      "code": "9",
+      "enum": "monitor_status_code",
+      "label": "Discovery",
+      "name": "discovery"
+    },
+    {
+      "also": null,
+      "code": "10",
+      "enum": "monitor_status_code",
+      "label": "Configuration Error",
+      "name": "configuration_error"
+    }
+  ],
+  "go_table": [
+    {
+      "code": "0",
+      "name": "down"
+    },
+    {
+      "code": "1",
+      "name": "up"
+    },
+    {
+      "code": "2",
+      "name": "trouble"
+    },
+    {
+      "code": "3",
+      "name": "critical"
+    },
+    {
+      "code": "5",
+      "name": "suspended"
+    },
+    {
+      "code": "7",
+      "name": "maintenance"
+    },
+    {
+      "code": "9",
+      "name": "discovery"
+    },
+    {
+      "code": "10",
+      "name": "configuration_error"
+    }
+  ]
+}

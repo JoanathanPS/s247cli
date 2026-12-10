@@ -16,6 +16,7 @@ concepts:
     notes:
       - "s247cli status shows down, trouble, critical and configuration_error by default (\"problem statuses\"); --all shows every monitor."
       - "How location results are combined into the monitor status is not documented here."
+      - "Codes 4, 6 and 8 are not defined in the API reference (Getting Started, Status Constants, and the GET /monitors/status/count response). Suspended is 5 and maintenance is 7, as in the status constants table; 4 is not suspended."
     lineage: [api.constants.status, doc.constants, code.constants, fx.rec.current_status]
     certification: {status: draft}
 

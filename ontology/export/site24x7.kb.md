@@ -826,6 +826,8 @@ Note: s247cli status shows down, trouble, critical and configuration_error by de
 
 Note: How location results are combined into the monitor status is not documented here.
 
+Note: Codes 4, 6 and 8 are not defined in the API reference (Getting Started, Status Constants, and the GET /monitors/status/count response). Suspended is 5 and maintenance is 7, as in the status constants table; 4 is not suspended.
+
 Certification: draft.
 
 ### Monitor target (`monitor_target`)
