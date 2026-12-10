@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Changed
+
+- `reports sla summary` now returns `{info, summary, sla_details}`, following the API reference. It replaces the earlier top-level `monitors` list. **Breaking** for anything that parses the old output.
+- `explain --export openapi` leaves out write endpoints unless `--include-writes` is given.
+- `automations map` is disabled until it is live-tested on a test monitor.
+- A 401 refreshes the token at most once per process (parallel requests share that refresh), and never for a token under 60 seconds old. The request is then retried once.
+- A final 401 is now one of two errors, both exit 3: `auth_rejected` (log in again) or `access_denied` (no access to this resource: wrong account, wrong data center or missing scope). The write client follows the same rules.
+
+### Fixed
+
+- HTTP 429 from Site24x7, and Zoho Accounts' "too many requests" answer (including on token refresh), exit 5 with code `rate_limited`, show the `Retry-After` value when sent, and never trigger a token refresh.
+- Unknown IDs now exit 4 (`not_found`) for `automations get`, `users get`, `logs monitor`, `status-pages announcements`, `anomalies monitor` and `anomalies group`, `tags monitors`, `rum app`, and `status --group`.
