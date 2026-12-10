@@ -51,6 +51,9 @@ type Deps struct {
 	// ReleasesURL overrides the GitHub "latest release" endpoint (tests only).
 	ReleasesURL string
 	Sleep       func(context.Context, time.Duration) error
+
+	// Stdin feeds commands that read input (mcp). Nil means os.Stdin.
+	Stdin io.Reader
 }
 
 func (d *Deps) fill() {
@@ -139,6 +142,9 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 	root.CompletionOptions.DisableDefaultCmd = true // newCompletionCmd has install help
 	root.SetOut(deps.Stdout)
 	root.SetErr(deps.Stderr)
+	if deps.Stdin != nil {
+		root.SetIn(deps.Stdin)
+	}
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return output.Usage("%s", err.Error()) })
 
 	pf := root.PersistentFlags()
@@ -151,6 +157,7 @@ Agents: run "s247cli schema" for every command, flag and output shape.`,
 
 	root.AddCommand(newAuthCmd(a), newCurrentStatusCmd(a), newMonitorsCmd(a), newReportsCmd(a), newLogsCmd(a), newDashboardsCmd(a), newInvestigateCmd(a), newMaintenanceCmd(a), newAutomationsCmd(a), newApplyCmd(a), newAPICmd(a), newSchemaCmd(a), newExplainCmd(a), newVersionCmd(a), newDoctorCmd(a), newWatchCmd(a), newCompletionCmd(), newProfilesCmd(a))
 	root.AddCommand(readGroupCmds(a)...)
+	root.AddCommand(newMCPCmd(a))
 	registerFlagCompletions(root)
 	return root, a
 }

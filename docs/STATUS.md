@@ -69,6 +69,11 @@ Repo: https://github.com/JoanathanPS/s247cli, branch `main`. Commit and push eac
   `api` now also refuses the secret GETs `oauth2_providers`, `jwt`, `integration` and
   `msp/integration`. The threshold comparison operators are now sourced from the constants (1 to 4).
   MSP commands need the `Site24x7.Msp.Read` scope, not in the default login (`auth login --scopes`).
+- T9 MCP (2026-12-10): `s247cli mcp`, a stdio MCP server (hand-written JSON-RPC 2.0, no new
+  dependency). Tools are generated from the command tree (name = path joined by `_`, inputs
+  from args and flags, ontology concept in the description) and run in-process. Writes are
+  dry runs; with `--allow-writes` a write tool applies only with `expect=<plan_hash>`. Auth,
+  watch, completion, profiles and version are never tools. See `docs/mcp.md`.
 
 ## Decisions and why
 - `api.Client`, `api` and every read command are GET only. Writes go only through `internal/apiwrite`. The `api` escape hatch rejects `://` and `..`, and IDs must be numeric, so input never changes the path.

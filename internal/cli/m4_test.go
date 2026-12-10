@@ -235,6 +235,7 @@ func TestEveryCommandIsGETOnly(t *testing.T) {
 		{"investigate", id},
 		{"api", "/monitors"}, {"auth", "status", "--verify"},
 		{"doctor"}, {"watch", "--count", "1"},
+		{"mcp"},
 	}
 	runs = append(runs, t8Runs()...)
 	var ran []string
@@ -243,8 +244,12 @@ func TestEveryCommandIsGETOnly(t *testing.T) {
 		if args[0] == "watch" { // human-only command
 			h.tty, h.env["S247_AGENT"] = true, "0"
 		}
+		if args[0] == "mcp" { // the server runs one tool call from stdin
+			h.stdin = mcpLines(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+				"params": map[string]any{"name": "status", "arguments": map[string]any{}}})
+		}
 		h.run(args...)
-		h.tty, h.env["S247_AGENT"] = false, "1"
+		h.tty, h.env["S247_AGENT"], h.stdin = false, "1", ""
 		if len(h.requests()) == n {
 			t.Errorf("%v sent no API request", args)
 		}

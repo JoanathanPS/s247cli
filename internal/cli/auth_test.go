@@ -37,6 +37,8 @@ type harness struct {
 	// fake, when set, answers every API request after it is recorded
 	// (the stateful Site24x7 fake used by the write tests).
 	fake http.Handler
+	// stdin is fed to the command (the mcp server reads it).
+	stdin string
 }
 
 func (h *harness) requests() []apiReq {
@@ -93,7 +95,7 @@ func (h *harness) run(args ...string) int {
 	h.stdout.Reset()
 	h.stderr.Reset()
 	deps := &Deps{
-		Stdout: &h.stdout, Stderr: &h.stderr,
+		Stdout: &h.stdout, Stderr: &h.stderr, Stdin: strings.NewReader(h.stdin),
 		Env:   func(k string) string { return h.env[k] },
 		IsTTY: func() bool { return h.tty },
 		GOOS:  h.goos,
