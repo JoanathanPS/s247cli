@@ -114,6 +114,30 @@ The redaction is `site24x7.Redact`. Tests assert that compact output never conta
 
 `s247cli api` refuses GETs that return secrets: `oauth2_providers`, `jwt`, `integration`, `msp/integration` and `device_key` (code `secret_get`).
 
+### Unknown IDs: live behaviour and mapping (read-only smoke test, 2026-12-10)
+Every command that takes an ID was run live with a small fake ID (`1`) and with an ID that has the account's own prefix but a made-up tail. Error bodies name the code `error_code` (not `code`); the client reads both. Fake IDs with another account's prefix (for example the docs samples) come back as `401`, `error_code` 1100, "You are not authorized to perform this operation." on every endpoint. That cannot be told from a missing scope, so it stays exit 3 `auth_rejected`; its hint now names both causes.
+
+| Command | Live answer for an unknown ID | Before | Now |
+|---|---|---|---|
+| automations get | HTTP 500, `error_code` 1000, "Invalid data provided for the resource - /api/it_automation/{id}." | exit 5 `temporary`, after two retries | exit 4 `not_found`, no retry |
+| users get | the same HTTP 500 / 1000 | exit 5 | exit 4 |
+| logs monitor | small ID: HTTP 400, `error_code` 2009, "Invalid Monitor ID."; own-prefix ID: 404 | exit 1 `api_error` | exit 4 |
+| status-pages announcements | small ID: HTTP 200 with an empty `announcements` list; own-prefix ID: 404 | exit 0, empty list | exit 4 (one extra `GET /status_dashboards/{id}` when the list is empty) |
+| anomalies monitor, anomalies group | small ID: HTTP 200 with an empty `anomaly_table_data`; own-prefix ID: 404 | exit 0, empty list | exit 4 (one extra `GET /monitors/{id}` or `GET /monitor_groups/{id}` when the list is empty) |
+| tags monitors | HTTP 200 with `data: []` (an object for a real tag) | exit 1 `bad_response` | exit 4 (one extra `GET /tags/{id}` when the answer is an empty list) |
+| rum app | HTTP 200 with `data: {}` | exit 0, empty record | exit 4 (an empty object is never a record) |
+| status --group | small ID: HTTP 200 with no `group_id`; own-prefix ID: 200 with no monitors | exit 0, empty group | exit 4 (a real group has `group_id`) |
+| tags get, monitors get, monitors groups get and view, dashboards get, maintenance get, oncall get, users groups get, monitor-profiles threshold, notification and location get, reports availability, performance, outages, reports sla summary, status-pages get, investigate, status | HTTP 404, `error_code` 1001, "Resource not found." | exit 4 | unchanged |
+| apm app | HTTP 404, `error_code` 6000, "invalid apminsight monitor id" | exit 4 | unchanged |
+
+How the mapping works:
+- HTTP 500 with `error_code` 1000 becomes `not_found` only inside a command that takes an ID (`get` and the ID sub-lists). The same answer from a list call, and any other 5xx, stays exit 5. The client does not retry the 1000 answer: it is final.
+- HTTP 400 with `error_code` 2009 becomes `not_found` everywhere. The message is "Invalid Monitor ID.".
+- The extra existence call runs only when the list or record comes back empty. A real record with no rows (a status page with no announcements, a monitor with no anomalies) still exits 0. If the extra call fails for another reason, such as a missing scope, the empty result is returned as it came.
+- Not changed, because an empty list is a legitimate answer for a filter: `users list --group`, `maintenance list --monitor`, `reports sla availability|response|composite --monitor`, `audit list --resource`. They return an empty list for an unknown ID.
+- Tests: `internal/cli/notfound_test.go` (fake server, one case per live answer above) and `TestErrorCodeAndInvalidDataNotRetried` in `internal/api`.
+- The account had no tags and no RUM applications, so the shapes of a real `tags monitors` record and a real `rum app` record were not seen live.
+
 ### Gaps
 - Calls made on behalf of one MSP customer (the `customerZaaid` request header) are not supported: `api.Client` sends no custom headers.
 - `maintenance list --monitor` matches only monitors listed directly in the window, not those covered through a group or tag.

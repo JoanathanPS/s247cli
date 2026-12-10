@@ -350,6 +350,14 @@ func loginError(err error) error {
 	return authError(err)
 }
 
+// codeInvalidMonitorID is Site24x7 error 2009, "Invalid Monitor ID.", seen
+// with HTTP 400 from the poll log report for an ID that is not a monitor.
+const codeInvalidMonitorID = 2009
+
+// codeNotAuthorized is Site24x7 error 1100, "You are not authorized to perform
+// this operation."
+const codeNotAuthorized = 1100
+
 // apiError maps Site24x7 API errors to CLI errors and exit codes.
 func apiError(err error) error {
 	if api.IsTimeout(err) {
@@ -364,8 +372,16 @@ func apiError(err error) error {
 	case strings.Contains(strings.ToLower(ae.Message), "not supported for this pack"):
 		// Token is fine; the Site24x7 subscription has no API access.
 		e.Code, e.Exit, e.Hint = "plan_no_api", output.ExitAuth, "the Site24x7 plan on this account does not include API access; use an account whose plan supports the API"
+	case ae.HTTPStatus == 401 && ae.Code == codeNotAuthorized:
+		// Also the live answer for an ID of the right shape that belongs to no
+		// record of this account (an ID with another account's prefix), so it
+		// cannot be told apart from a missing scope. It stays an auth error.
+		e.Code, e.Exit, e.Hint = "auth_rejected", output.ExitAuth, "the token lacks the needed scope (run: s247cli auth login), or the ID is not one of this account's records"
 	case ae.HTTPStatus == 401 || ae.HTTPStatus == 403:
 		e.Code, e.Exit, e.Hint = "auth_rejected", output.ExitAuth, "run: s247cli auth login (check the token has the needed scope)"
+	case ae.HTTPStatus == 400 && ae.Code == codeInvalidMonitorID:
+		// "Invalid Monitor ID." (logs monitor): the ID has the right form but is no monitor.
+		e.Code, e.Exit, e.Hint = "not_found", output.ExitNotFound, "check the ID: s247cli monitors list"
 	case ae.HTTPStatus == 404:
 		e.Code, e.Exit, e.Hint = "not_found", output.ExitNotFound, "check the ID: s247cli monitors list, s247cli monitors groups list"
 	case ae.HTTPStatus == 429 || ae.HTTPStatus >= 500:

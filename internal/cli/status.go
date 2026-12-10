@@ -93,7 +93,7 @@ Output (JSON):
    "meta":{"count":2,"truncated":false}}
 Fields with no value are omitted. "value" is the main metric with its unit
 (e.g. "856 ms"). One monitor adds "locations"; --group returns
-{"id","name","status","monitors":[...]}.
+{"id","name","status","monitors":[...]}. Exit code 4 if the group does not exist.
 
 API: GET /monitors/status/count, /current_status, /current_status/{id},
 /current_status/group/{id}, /current_status/type/{type}
@@ -169,6 +169,11 @@ API: GET /monitors/status/count, /current_status, /current_status/{id},
 				g, err := site24x7.ParseGroupStatus(raw)
 				if err != nil {
 					return err
+				}
+				// The API answers an unknown group with HTTP 200 and no group_id
+				// (the monitors of the whole account, or none). A real group has one.
+				if g.ID == "" {
+					return missing("group", group)
 				}
 				g.Monitors = statusFilter(g.Monitors, ids)
 				site24x7.SortByStatus(g.Monitors)

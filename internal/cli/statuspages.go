@@ -91,10 +91,15 @@ Output (JSON):
 "title" is the announcement heading; "time" is when it starts; "expiry_time" is
 the API's value (its unit is not documented).
 
+Exit code 4 if the status page does not exist. The announcement endpoint answers
+an unknown ID with an empty list, so when the list is empty one more call
+(GET /status_dashboards/{id}) tells an unknown ID from a page with no announcements.
+
 --title matches part of the title, any case.`,
 		Example: `  s247cli status-pages announcements 113770000041403071`,
 		Noun:    "announcements", Path: "/announcement/%s", Key: "announcements", IDName: "status_page_id",
-		Scope: scopeOperations, Endpoints: []string{"GET /announcement/{status_viewid}"},
+		Scope: scopeOperations, Endpoints: []string{"GET /announcement/{status_viewid}", "GET /status_dashboards/{id} (only when the list is empty, to tell an unknown ID from no announcements; needs Site24x7.Reports.Read)"},
+		Exists:   existsVia(a, "/status_dashboards/%s", "2.0"),
 		Shape:    `{"data":[` + announcementShape + `],"meta":{"count","truncated"}}; --full: the API records`,
 		Note:     statusPagesAPINote,
 		Cols:     site24x7.AnnouncementColumns,

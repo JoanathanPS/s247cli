@@ -108,9 +108,10 @@ func newAnomalyEventsCmd(a *app, kind string) *cobra.Command {
 		severity string
 	)
 	path, param, ep, idName := "/reports/anomaly/monitors/type", "monitor_id", "GET /reports/anomaly/monitors/type", "monitor_id"
-	what := "monitor"
+	what, exists, existsEp := "monitor", "/monitors/%s", "GET /monitors/{id}"
 	if kind == "group" {
 		path, param, ep, idName, what = "/reports/anomaly/monitor_groups", "group_id", "GET /reports/anomaly/monitor_groups", "group_id", "monitor group"
+		exists, existsEp = "/monitor_groups/%s", "GET /monitor_groups/{id}"
 	}
 	return listCmd[site24x7.Anomaly]{
 		Use:   kind + " <" + idName + ">",
@@ -123,15 +124,20 @@ Output (JSON):
 "value", the "baseline" it was compared with, and a "comment" in plain text.
 Values are whole numbers, as the API rounds them.
 
+Exit code 4 if the %s does not exist. The anomaly endpoint answers an unknown
+ID with an empty list, so when the list is empty one more call (%s) tells
+an unknown ID from a %s with no anomalies.
+
 --severity is one or more of %s, comma separated
 (default confirmed,likely). The API's documented example asks for CONFIRMED,LIKELY
 yet also returned an Info row, so a result may hold more than you asked for.
-%s`, what, anomalyShape, strings.Join(site24x7.AnomalySeverityNames(), ", "), fmt.Sprintf(periodHelp, "24h", strings.Join(timeutil.Names(), ", "))),
+%s`, what, anomalyShape, what, existsEp, what, strings.Join(site24x7.AnomalySeverityNames(), ", "), fmt.Sprintf(periodHelp, "24h", strings.Join(timeutil.Names(), ", "))),
 		Example: fmt.Sprintf(`  s247cli anomalies %s 113770000055242275
   s247cli anomalies %s 113770000055242275 --from 7d --severity confirmed -o table`, kind, kind),
 		Noun: "anomalies", Path: path, Key: "anomaly_table_data",
 		IDName: idName, IDParam: param,
-		Scope: scopeReports, Endpoints: []string{ep},
+		Scope: scopeReports, Endpoints: []string{ep, existsEp + " (only when the list is empty, to tell an unknown ID from no anomalies; needs Site24x7.Admin.Read)"},
+		Exists:   existsVia(a, exists, apiV21),
 		Shape:    `{"data":[` + anomalyShape + `],"meta":{"count","truncated"}}; --full: the API records`,
 		Cols:     site24x7.AnomalyColumns,
 		FullCols: []string{"display_name", "anomaly_data"},

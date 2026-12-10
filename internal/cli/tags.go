@@ -94,12 +94,14 @@ func newTagsMonitorsCmd(a *app) *cobra.Command {
 
 Output: {"data":{"id","name","value","monitor_ids"}}. Use the IDs with
 "s247cli monitors get <id>" or "s247cli status <id>".
-Exit code 4 if the tag does not exist.`,
+Exit code 4 if the tag does not exist. The API answers an unknown tag ID with
+an empty list, so in that case one more call (GET /tags/{id}) checks the tag.`,
 		Example: "  s247cli tags monitors 113770000041271035",
 		IDName:  "tag_id", Path: "/tags/%s/monitors",
-		Scope: scopeAdmin, Endpoints: []string{"GET /tags/{id}/monitors"},
-		Shape: `{"data":{"id","name","value","monitor_ids"}}; --full: the API record`,
-		Cols:  []string{"id", "name", "value", "monitor_ids"},
-		Conv:  site24x7.TagMonitorsFrom,
+		Scope: scopeAdmin, Endpoints: []string{"GET /tags/{id}/monitors", "GET /tags/{id} (only when the answer is an empty list, to tell an unknown tag from one with no monitors)"},
+		Exists: existsVia(a, "/tags/%s", "2.0"),
+		Shape:  `{"data":{"id","name","value","monitor_ids"}}; --full: the API record`,
+		Cols:   []string{"id", "name", "value", "monitor_ids"},
+		Conv:   site24x7.TagMonitorsFrom,
 	}.build(a)
 }

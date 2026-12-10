@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/JoanathanPS/s247cli/internal/api"
 	"github.com/JoanathanPS/s247cli/internal/output"
 	"github.com/JoanathanPS/s247cli/internal/site24x7"
 )
@@ -102,6 +104,38 @@ func (a *app) getV(ctx context.Context, path string, q url.Values, version strin
 	return raw, nil
 }
 
+// idLookupError turns the answer Site24x7 gives for an unknown record ID into
+// not_found (exit 4). Some "get one record" endpoints (IT automations, users)
+// answer an ID that does not exist with HTTP 500 and error code 1000, "Invalid
+// data provided for the resource", where most return 404. Only commands that
+// take an ID call this, so the same answer from a list call stays an error.
+func idLookupError(err error) error {
+	var ae *api.Error
+	if errors.As(err, &ae) && ae.HTTPStatus >= 500 && ae.Code == api.CodeInvalidData {
+		return &output.Error{Code: "not_found", Message: ae.Message, Hint: "check the ID with the matching list command", Exit: output.ExitNotFound, Err: err}
+	}
+	return err
+}
+
+// missing is the error for an ID that no record has. what is the ID's name,
+// such as "application_id".
+func missing(what, id string) error {
+	return output.Errorf(output.ExitNotFound, "not_found", "check the ID with the matching list command", "no record for %s %s", what, id)
+}
+
+// existsVia returns an Exists check that GETs path (with %s for the ID). Only a
+// not_found answer is reported: any other failure (a missing scope, a timeout)
+// leaves the empty result as it is, because the ID could not be checked.
+func existsVia(a *app, path, version string) func(ctx context.Context, id string) error {
+	return func(ctx context.Context, id string) error {
+		_, err := a.getV(ctx, fmt.Sprintf(path, id), nil, version)
+		if err != nil && output.AsError(err).Exit == output.ExitNotFound {
+			return err
+		}
+		return nil
+	}
+}
+
 // decodeRecord reads a single-object response.
 func decodeRecord(raw json.RawMessage) (map[string]any, error) {
 	var rec map[string]any
@@ -164,6 +198,10 @@ type listCmd[T any] struct {
 	IDName                    string                 // when set, the command takes one numeric ID and Path holds a %s for it
 	IDParam                   string                 // with IDName: send the ID as this query parameter instead of in Path
 	Suffix                    func() (string, error) // appended to the path at run time (a time window)
+	// Exists, with IDName, runs when the list comes back empty: some endpoints
+	// answer an unknown ID with an empty list. It returns the error to report
+	// (not_found for an unknown ID), or nil when the record exists.
+	Exists func(ctx context.Context, id string) error
 }
 
 func (l listCmd[T]) build(a *app) *cobra.Command {
@@ -214,11 +252,19 @@ func (l listCmd[T]) build(a *app) *cobra.Command {
 			}
 			raw, err := a.getV(cmd.Context(), path, q, version)
 			if err != nil {
+				if l.IDName != "" {
+					err = idLookupError(err)
+				}
 				return err
 			}
 			recs, err := decodeRecords(raw, l.Key)
 			if err != nil {
 				return err
+			}
+			if len(recs) == 0 && l.Exists != nil {
+				if err := l.Exists(cmd.Context(), args[0]); err != nil {
+					return err
+				}
 			}
 			if l.Prepare != nil {
 				l.Prepare(cmd.Context())
@@ -274,6 +320,9 @@ type getCmd[T any] struct {
 	Flags                     func(cmd *cobra.Command)
 	Table                     func(T) any            // what -o table shows, when not the record itself
 	Suffix                    func() (string, error) // appended to the path at run time (a time window)
+	// Exists runs when the API answers with an empty list instead of a record:
+	// it returns not_found for an unknown ID, or nil when the record exists.
+	Exists func(ctx context.Context, id string) error
 }
 
 func (g getCmd[T]) build(a *app) *cobra.Command {
@@ -309,11 +358,23 @@ func (g getCmd[T]) build(a *app) *cobra.Command {
 			}
 			raw, err := a.getV(cmd.Context(), path, q, version)
 			if err != nil {
-				return err
+				return idLookupError(err)
+			}
+			confirmed := false
+			if g.Exists != nil && strings.TrimSpace(string(raw)) == "[]" {
+				if err := g.Exists(cmd.Context(), args[0]); err != nil {
+					return err
+				}
+				raw, confirmed = json.RawMessage(`{}`), true
 			}
 			rec, err := decodeRecord(raw)
 			if err != nil {
 				return err
+			}
+			// A record that exists always has fields. Some endpoints (RUM
+			// application details) answer an unknown ID with an empty object.
+			if len(rec) == 0 && !confirmed {
+				return missing(g.IDName, args[0])
 			}
 			if g.Prepare != nil {
 				g.Prepare(cmd.Context())

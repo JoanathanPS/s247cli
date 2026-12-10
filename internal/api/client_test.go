@@ -188,3 +188,38 @@ func TestClientCacheKeyAndErrors(t *testing.T) {
 		t.Error("error response cached")
 	}
 }
+
+// Error bodies name the code "error_code", and an invalid-data answer (HTTP 500,
+// code 1000) is final: it is not retried, while other 5xx answers are.
+func TestErrorCodeAndInvalidDataNotRetried(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		status    int
+		body      string
+		wantCode  int
+		wantCalls int32
+	}{
+		{"not found", 404, `{"error_code":1001,"message":"Resource not found."}`, 1001, 1},
+		{"invalid data", 500, `{"error_code":1000,"message":"Invalid data provided for the resource - /api/users/1."}`, CodeInvalidData, 1},
+		{"other 5xx retried", 500, `{"error_code":9999,"message":"boom"}`, 9999, 3},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var calls int32
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				atomic.AddInt32(&calls, 1)
+				w.WriteHeader(tt.status)
+				_, _ = w.Write([]byte(tt.body))
+			}))
+			defer srv.Close()
+			c := &Client{BaseURL: srv.URL, Sleep: func(time.Duration) {}, Token: func(context.Context, bool) (string, error) { return "t", nil }}
+			_, err := c.Get(context.Background(), "x", nil)
+			var ae *Error
+			if !errors.As(err, &ae) || ae.Code != tt.wantCode || ae.HTTPStatus != tt.status {
+				t.Fatalf("err=%v", err)
+			}
+			if calls != tt.wantCalls {
+				t.Errorf("calls %d, want %d", calls, tt.wantCalls)
+			}
+		})
+	}
+}

@@ -58,9 +58,12 @@ func (e *Error) Error() string {
 }
 
 type envelope struct {
-	Code    int             `json:"code"`
-	Message string          `json:"message"`
-	Data    json.RawMessage `json:"data"`
+	Code int `json:"code"`
+	// ErrorCode is how Site24x7 names the code in an error body, for example
+	// {"error_code":1001,"message":"Resource not found."}. Success bodies use "code".
+	ErrorCode int             `json:"error_code"`
+	Message   string          `json:"message"`
+	Data      json.RawMessage `json:"data"`
 }
 
 // DefaultVersion is the Site24x7 API version sent in the Accept header.
@@ -108,13 +111,16 @@ func (c *Client) GetVersion(ctx context.Context, path string, query url.Values, 
 		case status == http.StatusUnauthorized && !forced:
 			forced = true
 			continue
-		case (status == http.StatusTooManyRequests || status >= 500) && attempt < retries:
+		case (status == http.StatusTooManyRequests || status >= 500) && attempt < retries && !isInvalidData(status, body):
 			sleep(time.Duration(1<<attempt) * 500 * time.Millisecond)
 			continue
 		}
 		var env envelope
 		if err := json.Unmarshal(body, &env); err != nil {
 			return nil, &Error{HTTPStatus: status, Code: -1, Message: "response is not JSON"}
+		}
+		if env.Code == 0 {
+			env.Code = env.ErrorCode
 		}
 		if status >= 300 || env.Code != 0 {
 			msg := env.Message
@@ -128,6 +134,21 @@ func (c *Client) GetVersion(ctx context.Context, path string, query url.Values, 
 		}
 		return env.Data, nil
 	}
+}
+
+// CodeInvalidData is the Site24x7 error code for "Invalid data provided for
+// the resource". For a path that names one record by ID it comes back as HTTP
+// 500 when that record does not exist.
+const CodeInvalidData = 1000
+
+// isInvalidData reports a 5xx body that is this deterministic answer, which a
+// retry cannot change.
+func isInvalidData(status int, body []byte) bool {
+	if status < 500 {
+		return false
+	}
+	var env envelope
+	return json.Unmarshal(body, &env) == nil && env.ErrorCode == CodeInvalidData
 }
 
 func (c *Client) do(ctx context.Context, u, token, version string) (int, []byte, error) {
