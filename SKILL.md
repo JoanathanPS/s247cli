@@ -146,6 +146,12 @@ Common mistakes:
 - The API gives durations to the minute, so percentages are only as exact as that.
 - AppLogs (`logs search`) is experimental and undocumented.
 
+## More guides
+
+- [skills/](skills/README.md): task playbooks (investigate, alert audit, maintenance, availability report,
+  outage triage, automation).
+- [agents/](agents/README.md): one guide per API area, with pitfalls and which parts are api only.
+
 ## Notes
 
 - The groups of the API reference with no command are listed in `docs/coverage.md`; use

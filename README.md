@@ -277,6 +277,7 @@ account, email or hostname.
 - `s247cli schema` describes every command, flag, endpoint, scope and output shape as JSON.
   Start there.
 - [SKILL.md](SKILL.md) is a ready-made skill file that explains how to use the CLI.
+- [skills/](skills/README.md) has task playbooks and [agents/](agents/README.md) has one guide per API area.
 - Agent mode is automatic: when an AI agent is detected, output is compact JSON and errors
   are JSON on stderr. `S247_AGENT=1` or `S247_AGENT=0` forces it either way.
 - `s247cli mcp` runs a local MCP server over stdio. Each read command is a tool; writes are
