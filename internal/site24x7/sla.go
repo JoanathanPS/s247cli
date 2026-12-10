@@ -82,42 +82,84 @@ func SLAMissed(r SLARow) bool {
 	return r.Result != "" && !strings.EqualFold(r.Result, "Success")
 }
 
-// SLAMonitor is one monitor line of the executive summary.
-type SLAMonitor struct {
+// SLADetail is one monitor line of the executive summary (sla_details).
+type SLADetail struct {
 	ID                string      `json:"id" yaml:"id"`
 	Name              string      `json:"name" yaml:"name"`
 	AvailabilityPct   *float64    `json:"availability_pct,omitempty" yaml:"availability_pct,omitempty"`
 	AvailabilitySLA   string      `json:"availability_sla,omitempty" yaml:"availability_sla,omitempty"`
 	AvailabilityGoal  *float64    `json:"availability_expected_pct,omitempty" yaml:"availability_expected_pct,omitempty"`
+	AvailabilitySLAOk *float64    `json:"availability_sla_achieved_pct,omitempty" yaml:"availability_sla_achieved_pct,omitempty"`
 	AvailabilityValue string      `json:"availability_result,omitempty" yaml:"availability_result,omitempty"`
 	ResponseTimeMs    *float64    `json:"response_time_ms,omitempty" yaml:"response_time_ms,omitempty"`
 	ResponseSLA       string      `json:"response_sla,omitempty" yaml:"response_sla,omitempty"`
 	ResponseTargets   []SLATarget `json:"response_targets,omitempty" yaml:"response_targets,omitempty"`
 }
 
-// SLASummary is the executive summary SLA report of a monitor group.
-type SLASummary struct {
-	AvailabilityPct *float64     `json:"sla_availability_pct,omitempty" yaml:"sla_availability_pct,omitempty"`
-	ResponsePct     *float64     `json:"sla_response_time_pct,omitempty" yaml:"sla_response_time_pct,omitempty"`
-	Monitors        []SLAMonitor `json:"monitors" yaml:"monitors"`
+// SLAInfo is the report header: what was reported and for which window.
+type SLAInfo struct {
+	Report        string `json:"report,omitempty" yaml:"report,omitempty"`
+	Period        *int   `json:"period,omitempty" yaml:"period,omitempty"`
+	PeriodName    string `json:"period_name,omitempty" yaml:"period_name,omitempty"`
+	ResourceID    string `json:"resource_id,omitempty" yaml:"resource_id,omitempty"`
+	ResourceName  string `json:"resource_name,omitempty" yaml:"resource_name,omitempty"`
+	ResourceType  string `json:"resource_type,omitempty" yaml:"resource_type,omitempty"`
+	StartTime     string `json:"start_time,omitempty" yaml:"start_time,omitempty"`
+	EndTime       string `json:"end_time,omitempty" yaml:"end_time,omitempty"`
+	GeneratedTime string `json:"generated_time,omitempty" yaml:"generated_time,omitempty"`
 }
 
-// SLAMonitorColumns is the table column order for the summary's monitors.
-var SLAMonitorColumns = []string{"id", "name", "availability_pct", "availability_sla", "availability_result", "response_time_ms", "response_sla"}
+// SLASummaryTotals are the group-wide figures. The two percentages exist only
+// when SLAs are configured (the live API leaves them out otherwise).
+type SLASummaryTotals struct {
+	AvailabilityPct *float64 `json:"availability_pct,omitempty" yaml:"availability_pct,omitempty"`
+	ResponsePct     *float64 `json:"response_time_pct,omitempty" yaml:"response_time_pct,omitempty"`
+	BestResponseMs  *float64 `json:"best_response_time_ms,omitempty" yaml:"best_response_time_ms,omitempty"`
+}
 
-// SLASummaryFrom converts the executive summary record.
+// SLASummary is the executive summary SLA report of a monitor group.
+type SLASummary struct {
+	Info      SLAInfo          `json:"info" yaml:"info"`
+	Summary   SLASummaryTotals `json:"summary" yaml:"summary"`
+	SLADetail []SLADetail      `json:"sla_details" yaml:"sla_details"`
+}
+
+// SLADetailColumns is the table column order for the summary's sla_details.
+var SLADetailColumns = []string{"id", "name", "availability_pct", "availability_sla", "availability_result", "response_time_ms", "response_sla"}
+
+// SLASummaryFrom converts the executive summary record. The documented
+// shape and the live one differ: live, summary has only best_response_time
+// and each sla_details entry has availability.availability and
+// response_time.response_time only (no SLA names, targets or colours) when no
+// SLA is configured. Every SLA field is optional here.
 func SLASummaryFrom(r record) SLASummary {
-	s := SLASummary{Monitors: []SLAMonitor{}}
+	s := SLASummary{SLADetail: []SLADetail{}}
+	if in, ok := r["info"].(map[string]any); ok {
+		s.Info = SLAInfo{
+			Report: str(in["report_name"]), PeriodName: str(in["period_name"]),
+			ResourceID: str(in["resource_id"]), ResourceName: str(in["resource_name"]),
+			ResourceType: str(in["resource_type_name"]), StartTime: str(in["start_time"]),
+			EndTime: str(in["end_time"]), GeneratedTime: str(in["generated_time"]),
+		}
+		if p := optFloat(in["period"]); p != nil {
+			n := int(*p)
+			s.Info.Period = &n
+		}
+	}
 	sum, _ := r["summary"].(map[string]any)
-	s.AvailabilityPct = optFloat(sum["sla_availability_percentage"])
-	s.ResponsePct = optFloat(sum["sla_response_time_percentage"])
+	s.Summary.AvailabilityPct = optFloat(sum["sla_availability_percentage"])
+	s.Summary.ResponsePct = optFloat(sum["sla_response_time_percentage"])
+	if b, ok := sum["best_response_time"].(map[string]any); ok {
+		s.Summary.BestResponseMs = optFloat(b["time"])
+	}
 	for _, x := range anyList(r["sla_details"]) {
 		d, _ := x.(map[string]any)
-		m := SLAMonitor{ID: str(d["id"]), Name: str(d["name"])}
+		m := SLADetail{ID: str(d["id"]), Name: str(d["name"])}
 		if av, ok := d["availability"].(map[string]any); ok {
 			m.AvailabilityPct = optFloat(av["availability"])
 			m.AvailabilitySLA = str(av["sla_name"])
 			m.AvailabilityGoal = optFloat(av["sla_expected"])
+			m.AvailabilitySLAOk = optFloat(av["sla_achieved"])
 			m.AvailabilityValue = str(av["sla_targetname"])
 		}
 		if rt, ok := d["response_time"].(map[string]any); ok {
@@ -128,7 +170,7 @@ func SLASummaryFrom(r record) SLASummary {
 				m.ResponseTargets = append(m.ResponseTargets, SLATarget{Name: str(t["name"]), AchievedPct: toFloat(t["achieved"])})
 			}
 		}
-		s.Monitors = append(s.Monitors, m)
+		s.SLADetail = append(s.SLADetail, m)
 	}
 	return s
 }

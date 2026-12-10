@@ -88,16 +88,30 @@ func TestSLAResponse(t *testing.T) {
 func TestSLASummary(t *testing.T) {
 	h := t8Harness(t)
 	d := h.object("reports", "sla", "summary", "165519000011756001", "--period", "7d")
-	mons, _ := d["monitors"].([]any)
-	if d["sla_availability_pct"] != 69.23 || d["sla_response_time_pct"] != 97.27 || len(mons) != 2 {
+	info, _ := d["info"].(map[string]any)
+	sum, _ := d["summary"].(map[string]any)
+	mons, _ := d["sla_details"].([]any)
+	if sum["availability_pct"] != 69.23 || sum["response_time_pct"] != 97.27 || sum["best_response_time_ms"] != 2000.0 || len(mons) != 2 {
 		t.Fatalf("%v", d)
+	}
+	if info["report"] != "Executive Summary SLA" || info["period"] != 3.0 || info["period_name"] != "Today" ||
+		info["resource_id"] != "1454000002079003" || info["resource_name"] != "Site24x7 Group" || info["resource_type"] != "Group" ||
+		info["start_time"] != "2018-09-19T00:00:00+0530" {
+		t.Errorf("info %v", info)
 	}
 	m := mons[0].(map[string]any)
 	targets, _ := m["response_targets"].([]any)
 	if m["id"] != "1454000003797157" || m["name"] != "OldMonitor sequence" || m["availability_pct"] != 100.0 ||
-		m["availability_sla"] != "SLA Site24x7" || m["availability_expected_pct"] != 99.0 || m["availability_result"] != "Success" ||
+		m["availability_sla"] != "SLA Site24x7" || m["availability_expected_pct"] != 99.0 || m["availability_sla_achieved_pct"] != 100.0 ||
+		m["availability_result"] != "Success" ||
 		m["response_time_ms"] != 523.0 || m["response_sla"] != "Site24x7 Response Time SLA" || len(targets) != 3 {
 		t.Errorf("monitor %v", m)
+	}
+	out := h.stdout.String()
+	for _, banned := range []string{"colour", "#33CC00", "operator", "formatted_", "sla_id"} {
+		if strings.Contains(out, banned) {
+			t.Errorf("compact output has %q", banned)
+		}
 	}
 	u, _ := url.Parse(h.lastReq().URL)
 	if u.Path != "/reports/sla_reports/executive_summary/165519000011756001" || u.Query().Get("period") != "2" {
@@ -109,4 +123,31 @@ func TestSLASummary(t *testing.T) {
 	}
 	checkNotFound(t, h, "reports", "sla", "summary", "999")
 	checkBadIDs(t, h, "reports", "sla", "summary")
+}
+
+// The live API sends no SLA names, targets or percentages when no SLA is set
+// up for the monitors. That shape must parse and stay small.
+func TestSLASummaryLiveShape(t *testing.T) {
+	h := t8Harness(t)
+	h.routes["/reports/sla_reports/executive_summary/165519000011756002"] = docFixture(t, "sla_executive_summary_live.json")
+	d := h.object("reports", "sla", "summary", "165519000011756002")
+	sum, _ := d["summary"].(map[string]any)
+	if _, has := sum["availability_pct"]; has || sum["best_response_time_ms"] != 3000.0 {
+		t.Errorf("summary %v", sum)
+	}
+	info, _ := d["info"].(map[string]any)
+	if info["period_name"] != "Custom Period" || info["period"] != 50.0 || info["resource_name"] != "Example Group" {
+		t.Errorf("info %v", info)
+	}
+	mons, _ := d["sla_details"].([]any)
+	if len(mons) != 3 {
+		t.Fatalf("%v", d)
+	}
+	m := mons[0].(map[string]any)
+	if m["availability_pct"] != 99.5 || m["response_time_ms"] != 840.0 || len(m) != 4 {
+		t.Errorf("first %v", m)
+	}
+	if m := mons[1].(map[string]any); len(m) != 3 || m["availability_pct"] != 100.0 {
+		t.Errorf("empty response_time: %v", m)
+	}
 }

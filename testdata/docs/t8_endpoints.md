@@ -76,7 +76,23 @@ The docs list POST, PUT and DELETE on most of these paths. s247cli does not use 
 ### Units the docs do not give
 - RUM `total_response_time`, the APM `throughput` and `expiry_time` of a status page announcement have no documented unit.
 - On-call shift `duration` is read as hours from the examples.
-- The executive summary SLA has a `best_response_time` object (a time and four colours) that is not described and is not returned.
+- The executive summary SLA `best_response_time` is `{time, colour}`; the time is read as milliseconds (it sits beside `response_time`) and is returned as `summary.best_response_time_ms`. The four colours are display data and are dropped.
+
+### Executive summary SLA (`reports sla summary`): documented vs live
+Checked live (read-only) on 2026-12-10 against a group with no SLA configured.
+
+| Part | Documented | Live |
+|---|---|---|
+| `summary` | `sla_availability_percentage`, `sla_response_time_percentage`, `best_response_time` | `best_response_time` only; the two percentages are absent |
+| `sla_details[].availability` | `sla_id`, `sla_name`, `sla_achieved`, `sla_expected`, `sla_targetname`, `sla_colour`, `overalltargets`, `availability` | `availability` only |
+| `sla_details[].response_time` | `sla_id`, `sla_name`, `overalltargets`, `response_time` | `response_time` only, or `{}` when the monitor has no response time |
+| `info` | listed in the sample, not described | `period`, `period_name`, `report_name`, `resource_id`, `resource_name`, `resource_type(_name)`, `start_time`, `end_time`, `generated_time`, formatted copies, `status`, `report_type` |
+
+Why the SLA fields differ: the SLA names, targets and achieved values exist only when an SLA applies to the monitor. With none, the API sends the bare numbers. An earlier compact shape was `{monitors:[{id,name,availability_pct,...}]}` and dropped the report header and the best response time.
+
+The compact shape follows the documented layout, with every SLA field optional, so both responses parse:
+`{info:{report,period,period_name,resource_id,resource_name,resource_type,start_time,end_time,generated_time}, summary:{availability_pct,response_time_pct,best_response_time_ms}, sla_details:[{id,name,availability_pct,availability_sla,availability_expected_pct,availability_sla_achieved_pct,availability_result,response_time_ms,response_sla,response_targets:[{name,achieved_pct}]}]}`.
+Empty fields are left out. Colours, operators, target thresholds, `t0..t3` keys, formatted times and SLA IDs are dropped (`--full` has them). Fixtures: `sla_executive_summary.json` (the docs sample) and `sla_executive_summary_live.json` (made-up values in the live shape).
 
 ### Secret and personal fields
 These fields are never in compact output, and `--full` redacts them (`REDACTED`) where noted:

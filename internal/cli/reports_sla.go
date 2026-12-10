@@ -13,7 +13,7 @@ import (
 
 const (
 	slaRowShape = `{"sla_id","sla","monitor_id","monitor","type","expected_pct","achieved_pct","result","downtime","targets":[{"name","achieved_pct"}],"group_ids"}`
-	slaSumShape = `{"sla_availability_pct","sla_response_time_pct","monitors":[{"id","name","availability_pct","availability_sla","availability_expected_pct","availability_result","response_time_ms","response_sla","response_targets":[{"name","achieved_pct"}]}]}`
+	slaSumShape = `{"info":{"report","period","period_name","resource_id","resource_name","resource_type","start_time","end_time","generated_time"},"summary":{"availability_pct","response_time_pct","best_response_time_ms"},"sla_details":[{"id","name","availability_pct","availability_sla","availability_expected_pct","availability_sla_achieved_pct","availability_result","response_time_ms","response_sla","response_targets":[{"name","achieved_pct"}]}]}`
 )
 
 func newReportsSLACmd(a *app) *cobra.Command {
@@ -100,13 +100,17 @@ func newSLASummaryCmd(a *app) *cobra.Command {
 	return getCmd[site24x7.SLASummary]{
 		Use:   "summary <group_id>",
 		Short: "Executive summary of the SLAs of one monitor group",
-		Long: `Executive summary SLA report of one monitor group: overall percentages and, per
-monitor, its availability and response time SLA results.
+		Long: `Executive summary SLA report of one monitor group: the report window ("info"),
+group-wide figures ("summary") and, per monitor, its availability and response
+time ("sla_details").
 
 Output (JSON):
   {"data":` + slaSumShape + `}
-"response_time_ms" is the monitor's average response time. Exit code 4 if the
-group does not exist.
+"response_time_ms" is the monitor's average response time. The SLA fields
+(availability_sla, *_expected_pct, *_result, response_sla, response_targets and
+the two summary percentages) appear only when SLAs are set up for the monitors;
+without them you get just availability_pct and response_time_ms. Colours and
+other display fields are left out. Exit code 4 if the group does not exist.
 
 ` + fmt.Sprintf(periodHelp, "30d", strings.Join(timeutil.Names(), ", ")),
 		Example: `  s247cli reports sla summary 113770000041271035
@@ -114,10 +118,10 @@ group does not exist.
 		IDName: "group_id", Path: "/reports/sla_reports/executive_summary/%s",
 		Scope: scopeReports, Endpoints: []string{"GET /reports/sla_reports/executive_summary/{group_id}"},
 		Shape: `{"data":` + slaSumShape + `}; --full: the API record`,
-		Cols:  site24x7.SLAMonitorColumns,
+		Cols:  site24x7.SLADetailColumns,
 		Conv:  site24x7.SLASummaryFrom,
 		Query: func() (url.Values, error) { return pf.query(a, "30d") },
 		Flags: func(cmd *cobra.Command) { pf.add(cmd, "30d") },
-		Table: func(s site24x7.SLASummary) any { return s.Monitors },
+		Table: func(s site24x7.SLASummary) any { return s.SLADetail },
 	}.build(a)
 }

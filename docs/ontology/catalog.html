@@ -70,7 +70,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <div><dt>Inferred facts</dt><dd>104</dd></div>
 <div><dt>Gaps</dt><dd>421 (41 console-only features, 380 endpoints with no command)</dd></div>
 <div><dt>API reference groups</dt><dd>86: 29 command, 48 api only, 2 refused, 7 skipped</dd></div>
-<div><dt>Lineage sources</dt><dd>299</dd></div>
+<div><dt>Lineage sources</dt><dd>301</dd></div>
 <div><dt>Certification</dt><dd>732 of 732 elements draft</dd></div>
 </dl>
 </header>
@@ -1414,12 +1414,13 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <p class="meta">Note: totaltime and totalmaintenancetime have no documented unit and are not returned in compact output.</p>
 <p class="foot"><span class="b draft">draft</span> Lineage: <a href="#s-api.sla_availability">api.sla_availability</a>, <a href="#s-api.sla_response">api.sla_response</a>, <a href="#s-api.sla_composite">api.sla_composite</a>, <a href="#s-fx.docs.sla_availability">fx.docs.sla_availability</a>, <a href="#s-code.t8">code.t8</a></p>
 </article>
-<article id="c-sla_summary" class="item f" data-s="sla_summary sla executive summary the sla results of one monitor group in one report: overall availability and response time sla percentages and, per monitor, its availability and response time sla outcomes. sla inferred executive summary executive_summary sla summary">
+<article id="c-sla_summary" class="item f" data-s="sla_summary sla executive summary the sla results of one monitor group in one report: the report window, overall availability and response time sla percentages, the best response time and, per monitor, its availability and response time sla outcomes. sla inferred executive summary executive_summary sla summary">
 <h4>SLA executive summary <code>sla_summary</code></h4>
-<p>The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes.</p>
+<p>The SLA results of one monitor group in one report: the report window, overall availability and response time SLA percentages, the best response time and, per monitor, its availability and response time SLA outcomes.</p>
 <p class="meta">Also called: executive summary, executive_summary, sla summary</p>
-<p class="meta">Note: The summary&#39;s best_response_time object (a time and four colours) is not documented and s247cli does not return it.</p>
-<p class="foot"><span class="b flag">inferred</span> <span class="b draft">draft</span> Lineage: <a href="#s-api.sla_executive_summary">api.sla_executive_summary</a>, <a href="#s-fx.docs.sla_executive_summary">fx.docs.sla_executive_summary</a>, <a href="#s-code.t8">code.t8</a></p>
+<p class="meta">Note: best_response_time is {time, colour}. s247cli returns the time as best_response_time_ms (read as milliseconds) and drops the four display colours.</p>
+<p class="meta">Note: Without a configured SLA the live API sends only availability and response_time per monitor, and no summary percentages.</p>
+<p class="foot"><span class="b flag">inferred</span> <span class="b draft">draft</span> Lineage: <a href="#s-api.sla_executive_summary">api.sla_executive_summary</a>, <a href="#s-fx.docs.sla_executive_summary">fx.docs.sla_executive_summary</a>, <a href="#s-live.sla_summary">live.sla_summary</a>, <a href="#s-code.t8">code.t8</a></p>
 </article>
 </section>
 <section class="area" aria-labelledby="t-status">
@@ -2655,6 +2656,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <tr id="s-live.oauth_spike" class="f" data-s="live.oauth_spike live testdata/docs/site24x7_constants.txt oauth spike results "><td><code>live.oauth_spike</code></td><td>live</td><td><code>testdata/docs/site24x7_constants.txt</code></td><td>OAuth spike results</td><td></td></tr>
 <tr id="s-live.m3" class="f" data-s="live.m3 live testdata/docs/m3_endpoints.md response shapes (live); docs vs live differences "><td><code>live.m3</code></td><td>live</td><td><code>testdata/docs/m3_endpoints.md</code></td><td>Response shapes (live); Docs vs live differences</td><td></td></tr>
 <tr id="s-live.m4" class="f" data-s="live.m4 live testdata/docs/m4_endpoints.md  "><td><code>live.m4</code></td><td>live</td><td><code>testdata/docs/m4_endpoints.md</code></td><td></td><td></td></tr>
+<tr id="s-live.sla_summary" class="f" data-s="live.sla_summary live testdata/docs/t8_endpoints.md executive summary sla (reports sla summary): documented vs live "><td><code>live.sla_summary</code></td><td>live</td><td><code>testdata/docs/t8_endpoints.md</code></td><td>Executive summary SLA (reports sla summary): documented vs live</td><td></td></tr>
 <tr id="s-live.investigate" class="f" data-s="live.investigate live testdata/docs/investigate_endpoints.md notes and differences "><td><code>live.investigate</code></td><td>live</td><td><code>testdata/docs/investigate_endpoints.md</code></td><td>Notes and differences</td><td></td></tr>
 <tr id="s-live.availability_monitored" class="f" data-s="live.availability_monitored live testdata/fixtures/recorded/report_availability.json monitor created inside the 24h window: availability_duration 3h8m, unmanaged 0, 100% available "><td><code>live.availability_monitored</code></td><td>live</td><td><code>testdata/fixtures/recorded/report_availability.json</code></td><td>monitor created inside the 24h window: availability_duration 3h8m, unmanaged 0, 100% available</td><td></td></tr>
 <tr id="s-live.network_timeouts" class="f" data-s="live.network_timeouts live docs/status.md about 1 in 4 calls to site24x7.in timed out after ~21s "><td><code>live.network_timeouts</code></td><td>live</td><td><code>docs/STATUS.md</code></td><td>about 1 in 4 calls to site24x7.in timed out after ~21s</td><td></td></tr>
@@ -2751,6 +2753,7 @@ th,td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:left;v
 <tr id="s-fx.docs.sla_response" class="f" data-s="fx.docs.sla_response docs_fixture testdata/fixtures/docs/sla_response.json  "><td><code>fx.docs.sla_response</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/sla_response.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.sla_composite" class="f" data-s="fx.docs.sla_composite docs_fixture testdata/fixtures/docs/sla_composite.json  "><td><code>fx.docs.sla_composite</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/sla_composite.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.sla_executive_summary" class="f" data-s="fx.docs.sla_executive_summary docs_fixture testdata/fixtures/docs/sla_executive_summary.json  "><td><code>fx.docs.sla_executive_summary</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/sla_executive_summary.json</code></td><td></td><td></td></tr>
+<tr id="s-fx.docs.sla_executive_summary_live" class="f" data-s="fx.docs.sla_executive_summary_live docs_fixture testdata/fixtures/docs/sla_executive_summary_live.json made-up values in the shape the live api returns "><td><code>fx.docs.sla_executive_summary_live</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/sla_executive_summary_live.json</code></td><td>made-up values in the shape the live API returns</td><td></td></tr>
 <tr id="s-fx.docs.anomaly_dashboard" class="f" data-s="fx.docs.anomaly_dashboard docs_fixture testdata/fixtures/docs/anomaly_dashboard.json  "><td><code>fx.docs.anomaly_dashboard</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/anomaly_dashboard.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.anomaly_monitor" class="f" data-s="fx.docs.anomaly_monitor docs_fixture testdata/fixtures/docs/anomaly_monitor.json  "><td><code>fx.docs.anomaly_monitor</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/anomaly_monitor.json</code></td><td></td><td></td></tr>
 <tr id="s-fx.docs.anomaly_group" class="f" data-s="fx.docs.anomaly_group docs_fixture testdata/fixtures/docs/anomaly_group.json  "><td><code>fx.docs.anomaly_group</code></td><td>docs_fixture</td><td><code>testdata/fixtures/docs/anomaly_group.json</code></td><td></td><td></td></tr>

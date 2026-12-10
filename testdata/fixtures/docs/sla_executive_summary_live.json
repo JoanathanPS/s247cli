@@ -1,0 +1,64 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "info": {
+      "end_time": "2026-12-10T12:00:00+0530",
+      "formatted_end_time": "December 10, 2026 12:00 PM IST",
+      "formatted_generated_time": "December 10, 2026 12:00 PM IST",
+      "formatted_start_time": "December 03, 2026 12:00 PM IST",
+      "generated_time": "2026-12-10T12:00:00+0530",
+      "period": 50,
+      "period_name": "Custom Period",
+      "report_name": "Executive Summary SLA",
+      "report_type": 19,
+      "resource_id": "100000000000001",
+      "resource_name": "Example Group",
+      "resource_type": 1,
+      "resource_type_name": "Group",
+      "start_time": "2026-12-03T12:00:00+0530",
+      "status": "All"
+    },
+    "sla_details": [
+      {
+        "availability": {
+          "availability": 99.5
+        },
+        "id": "100000000000101",
+        "name": "Example monitor one",
+        "response_time": {
+          "response_time": 840
+        }
+      },
+      {
+        "availability": {
+          "availability": 100
+        },
+        "id": "100000000000102",
+        "name": "Example monitor two",
+        "response_time": {}
+      },
+      {
+        "availability": {
+          "availability": 0.25
+        },
+        "id": "100000000000103",
+        "name": "Example monitor three",
+        "response_time": {
+          "response_time": 3100
+        }
+      }
+    ],
+    "summary": {
+      "best_response_time": {
+        "colour": {
+          "almost_met": "#f7C228",
+          "failed": "#FF0000",
+          "met": "#21BC63",
+          "no_response": "#e1e1e1"
+        },
+        "time": 3000
+      }
+    }
+  }
+}

@@ -21,7 +21,7 @@ Every element is `draft`: no person has checked it yet. Gaps are console feature
 | Inferred facts | 104 |
 | Gaps | 421 (41 console-only features, 380 endpoints with no command) |
 | API reference groups | 86: 29 command, 48 api only, 2 refused, 7 skipped |
-| Lineage sources | 299 |
+| Lineage sources | 301 |
 | Certification | 732 of 732 elements draft |
 
 ## Contents
@@ -459,7 +459,7 @@ SLA reports, which compare a monitor's results with the SLA targets set in Site2
 | Term | Definition | Flags |
 |---|---|---|
 | **SLA report** (`sla_report`) | The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only. Also: sla, sla reports, sla_reports, service level agreement report. |  |
-| **SLA executive summary** (`sla_summary`) | The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes. Also: executive summary, executive_summary, sla summary. | inferred |
+| **SLA executive summary** (`sla_summary`) | The SLA results of one monitor group in one report: the report window, overall availability and response time SLA percentages, the best response time and, per monitor, its availability and response time SLA outcomes. Also: executive summary, executive_summary, sla summary. | inferred |
 
 ### Current status
 
@@ -1438,6 +1438,7 @@ Every element cites these sources. The crawl files live outside the repository.
 | `live.oauth_spike` | live | testdata/docs/site24x7_constants.txt | OAuth spike results |  |
 | `live.m3` | live | testdata/docs/m3_endpoints.md | Response shapes (live); Docs vs live differences |  |
 | `live.m4` | live | testdata/docs/m4_endpoints.md |  |  |
+| `live.sla_summary` | live | testdata/docs/t8_endpoints.md | Executive summary SLA (reports sla summary): documented vs live |  |
 | `live.investigate` | live | testdata/docs/investigate_endpoints.md | Notes and differences |  |
 | `live.availability_monitored` | live | testdata/fixtures/recorded/report_availability.json | monitor created inside the 24h window: availability_duration 3h8m, unmanaged 0, 100% available |  |
 | `live.network_timeouts` | live | docs/STATUS.md | about 1 in 4 calls to site24x7.in timed out after ~21s |  |
@@ -1534,6 +1535,7 @@ Every element cites these sources. The crawl files live outside the repository.
 | `fx.docs.sla_response` | docs_fixture | testdata/fixtures/docs/sla_response.json |  |  |
 | `fx.docs.sla_composite` | docs_fixture | testdata/fixtures/docs/sla_composite.json |  |  |
 | `fx.docs.sla_executive_summary` | docs_fixture | testdata/fixtures/docs/sla_executive_summary.json |  |  |
+| `fx.docs.sla_executive_summary_live` | docs_fixture | testdata/fixtures/docs/sla_executive_summary_live.json | made-up values in the shape the live API returns |  |
 | `fx.docs.anomaly_dashboard` | docs_fixture | testdata/fixtures/docs/anomaly_dashboard.json |  |  |
 | `fx.docs.anomaly_monitor` | docs_fixture | testdata/fixtures/docs/anomaly_monitor.json |  |  |
 | `fx.docs.anomaly_group` | docs_fixture | testdata/fixtures/docs/anomaly_group.json |  |  |

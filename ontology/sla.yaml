@@ -24,14 +24,16 @@ concepts:
   - id: sla_summary
     name: SLA executive summary
     definition: >-
-      The SLA results of one monitor group in one report: overall availability
-      and response time SLA percentages and, per monitor, its availability and
-      response time SLA outcomes.
+      The SLA results of one monitor group in one report: the report window,
+      overall availability and response time SLA percentages, the best
+      response time and, per monitor, its availability and response time SLA
+      outcomes.
     synonyms: [executive summary, executive_summary, sla summary]
     notes:
-      - "The summary's best_response_time object (a time and four colours) is not documented and s247cli does not return it."
+      - "best_response_time is {time, colour}. s247cli returns the time as best_response_time_ms (read as milliseconds) and drops the four display colours."
+      - "Without a configured SLA the live API sends only availability and response_time per monitor, and no summary percentages."
     flags: [inferred]
-    lineage: [api.sla_executive_summary, fx.docs.sla_executive_summary, code.t8]
+    lineage: [api.sla_executive_summary, fx.docs.sla_executive_summary, live.sla_summary, code.t8]
     certification: {status: draft}
 
 mappings:
@@ -115,19 +117,32 @@ mappings:
     fixture: docs/sla_executive_summary.json
     flags: [not_recorded]
     fields:
-      - {path: data.summary.sla_availability_percentage, type: Number, cli: sla_availability_pct}
-      - {path: data.summary.sla_response_time_percentage, type: Number, cli: sla_response_time_pct}
-      - {path: "data.sla_details[].id", term: monitor_id, type: String, cli: monitors.id}
-      - {path: "data.sla_details[].name", type: String, cli: monitors.name}
-      - {path: "data.sla_details[].availability.availability", type: Number, cli: monitors.availability_pct}
-      - {path: "data.sla_details[].availability.sla_name", type: String, cli: monitors.availability_sla}
-      - {path: "data.sla_details[].availability.sla_expected", type: Number, cli: monitors.availability_expected_pct}
-      - {path: "data.sla_details[].availability.sla_targetname", type: String, cli: monitors.availability_result}
-      - {path: "data.sla_details[].response_time.response_time", type: Number, cli: monitors.response_time_ms}
-      - {path: "data.sla_details[].response_time.sla_name", type: String, cli: monitors.response_sla}
-      - {path: "data.sla_details[].response_time.overalltargets[].name", type: String, cli: monitors.response_targets.name}
-      - {path: "data.sla_details[].response_time.overalltargets[].achieved", type: Number, cli: monitors.response_targets.achieved_pct}
-    lineage: [api.sla_executive_summary, fx.docs.sla_executive_summary, code.t8]
+      - {path: data.info.report_name, type: String, cli: info.report}
+      - {path: data.info.period, type: Number, cli: info.period}
+      - {path: data.info.period_name, type: String, cli: info.period_name}
+      - {path: data.info.resource_id, type: String, cli: info.resource_id}
+      - {path: data.info.resource_name, type: String, cli: info.resource_name}
+      - {path: data.info.resource_type_name, type: String, cli: info.resource_type}
+      - {path: data.info.start_time, type: String, cli: info.start_time}
+      - {path: data.info.end_time, type: String, cli: info.end_time}
+      - {path: data.info.generated_time, type: String, cli: info.generated_time}
+      - {path: data.summary.sla_availability_percentage, type: Number, cli: summary.availability_pct}
+      - {path: data.summary.sla_response_time_percentage, type: Number, cli: summary.response_time_pct}
+      - {path: data.summary.best_response_time.time, type: Number, cli: summary.best_response_time_ms}
+      - {path: "data.sla_details[].id", term: monitor_id, type: String, cli: sla_details.id}
+      - {path: "data.sla_details[].name", type: String, cli: sla_details.name}
+      - {path: "data.sla_details[].availability.availability", type: Number, cli: sla_details.availability_pct}
+      - {path: "data.sla_details[].availability.sla_name", type: String, cli: sla_details.availability_sla}
+      - {path: "data.sla_details[].availability.sla_expected", type: Number, cli: sla_details.availability_expected_pct}
+      - {path: "data.sla_details[].availability.sla_achieved", type: Number, cli: sla_details.availability_sla_achieved_pct}
+      - {path: "data.sla_details[].availability.sla_targetname", type: String, cli: sla_details.availability_result}
+      - {path: "data.sla_details[].response_time.response_time", type: Number, cli: sla_details.response_time_ms}
+      - {path: "data.sla_details[].response_time.sla_name", type: String, cli: sla_details.response_sla}
+      - {path: "data.sla_details[].response_time.overalltargets[].name", type: String, cli: sla_details.response_targets.name}
+      - {path: "data.sla_details[].response_time.overalltargets[].achieved", type: Number, cli: sla_details.response_targets.achieved_pct}
+    notes:
+      - "Live (2026-12-10, no SLA configured) the response has no summary percentages and each sla_details entry has only availability.availability and response_time.response_time (which may be {}). The SLA fields are optional in the compact output. See testdata/fixtures/docs/sla_executive_summary_live.json."
+    lineage: [api.sla_executive_summary, fx.docs.sla_executive_summary, fx.docs.sla_executive_summary_live, live.sla_summary, doc.t8, code.t8]
     certification: {status: draft}
 
 relationships:

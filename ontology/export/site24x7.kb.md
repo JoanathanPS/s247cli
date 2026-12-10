@@ -1442,11 +1442,13 @@ Certification: draft.
 
 ### SLA executive summary (`sla_summary`)
 
-The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes.
+The SLA results of one monitor group in one report: the report window, overall availability and response time SLA percentages, the best response time and, per monitor, its availability and response time SLA outcomes.
 
 Also called: executive summary, executive_summary, sla summary.
 
-Note: The summary's best_response_time object (a time and four colours) is not documented and s247cli does not return it.
+Note: best_response_time is {time, colour}. s247cli returns the time as best_response_time_ms (read as milliseconds) and drops the four display colours.
+
+Note: Without a configured SLA the live API sends only availability and response_time per monitor, and no summary percentages.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
 

@@ -9,3 +9,5 @@ a second record was added by hand with made-up IDs and names (`192.0.2.x` addres
 `example` hosts). Such a record has no counterpart in the docs. Secrets in the samples
 (keys, passwords, share links) are kept as `REDACTED` so tests can check they never reach
 compact output.
+
+`sla_executive_summary_live.json` is not from the docs. It holds made-up values in the shape the live API returns when no SLA is configured (see `testdata/docs/t8_endpoints.md`).

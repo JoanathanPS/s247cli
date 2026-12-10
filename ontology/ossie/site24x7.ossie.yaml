@@ -15284,10 +15284,118 @@ datasets:
             scope: Site24x7.Reports.Read
     - name: sla_summary
       source: GET /reports/sla_reports/executive_summary/{group_id}
-      description: 'The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes.'
+      description: 'The SLA results of one monitor group in one report: the report window, overall availability and response time SLA percentages, the best response time and, per monitor, its availability and response time SLA outcomes.'
       ai_context:
         instructions: 's247cli: s247cli reports sla summary'
       fields:
+        - name: info_report_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.report_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.report
+        - name: info_period
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.period
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.period
+        - name: info_period_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.period_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.period_name
+        - name: info_resource_id
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.resource_id
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.resource_id
+        - name: info_resource_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.resource_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.resource_name
+        - name: info_resource_type_name
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.resource_type_name
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.resource_type
+        - name: info_start_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.start_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.start_time
+        - name: info_end_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.end_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.end_time
+        - name: info_generated_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.info.generated_time
+          dimension:
+            is_time: false
+          datatype: String
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: info.generated_time
         - name: summary_sla_availability_percentage
           expression:
             nonportable_dialects:
@@ -15299,7 +15407,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: sla_availability_pct
+                cli_field: summary.availability_pct
         - name: summary_sla_response_time_percentage
           expression:
             nonportable_dialects:
@@ -15311,7 +15419,19 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: sla_response_time_pct
+                cli_field: summary.response_time_pct
+        - name: summary_best_response_time_time
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.summary.best_response_time.time
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: summary.best_response_time_ms
         - name: sla_details_id
           expression:
             nonportable_dialects:
@@ -15323,7 +15443,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.id
+                cli_field: sla_details.id
                 term: monitor_id
         - name: sla_details_name
           expression:
@@ -15336,7 +15456,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.name
+                cli_field: sla_details.name
         - name: sla_details_availability_availability
           expression:
             nonportable_dialects:
@@ -15348,7 +15468,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.availability_pct
+                cli_field: sla_details.availability_pct
         - name: sla_details_availability_sla_name
           expression:
             nonportable_dialects:
@@ -15360,7 +15480,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.availability_sla
+                cli_field: sla_details.availability_sla
         - name: sla_details_availability_sla_expected
           expression:
             nonportable_dialects:
@@ -15372,7 +15492,19 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.availability_expected_pct
+                cli_field: sla_details.availability_expected_pct
+        - name: sla_details_availability_sla_achieved
+          expression:
+            nonportable_dialects:
+                - dialect: JSON_PATH
+                  expression: data.sla_details[].availability.sla_achieved
+          dimension:
+            is_time: false
+          datatype: Number
+          nonportable_extensions:
+            - vendor_name: s247cli
+              data:
+                cli_field: sla_details.availability_sla_achieved_pct
         - name: sla_details_availability_sla_targetname
           expression:
             nonportable_dialects:
@@ -15384,7 +15516,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.availability_result
+                cli_field: sla_details.availability_result
         - name: sla_details_response_time_response_time
           expression:
             nonportable_dialects:
@@ -15396,7 +15528,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.response_time_ms
+                cli_field: sla_details.response_time_ms
         - name: sla_details_response_time_sla_name
           expression:
             nonportable_dialects:
@@ -15408,7 +15540,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.response_sla
+                cli_field: sla_details.response_sla
         - name: sla_details_response_time_overalltargets_name
           expression:
             nonportable_dialects:
@@ -15420,7 +15552,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.response_targets.name
+                cli_field: sla_details.response_targets.name
         - name: sla_details_response_time_overalltargets_achieved
           expression:
             nonportable_dialects:
@@ -15432,7 +15564,7 @@ datasets:
           nonportable_extensions:
             - vendor_name: s247cli
               data:
-                cli_field: monitors.response_targets.achieved_pct
+                cli_field: sla_details.response_targets.achieved_pct
       nonportable_extensions:
         - vendor_name: s247cli
           data:
@@ -15451,6 +15583,9 @@ datasets:
             lineage:
                 - api.sla_executive_summary
                 - fx.docs.sla_executive_summary
+                - fx.docs.sla_executive_summary_live
+                - live.sla_summary
+                - doc.t8
                 - code.t8
             scope: Site24x7.Reports.Read
     - name: current_status
@@ -20064,13 +20199,14 @@ nonportable_extensions:
                 - service level agreement report
             - certification:
                 status: draft
-              definition: 'The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes.'
+              definition: 'The SLA results of one monitor group in one report: the report window, overall availability and response time SLA percentages, the best response time and, per monitor, its availability and response time SLA outcomes.'
               flags:
                 - inferred
               id: sla_summary
               lineage:
                 - api.sla_executive_summary
                 - fx.docs.sla_executive_summary
+                - live.sla_summary
                 - code.t8
               name: SLA executive summary
               not_to_confuse: []
@@ -22210,6 +22346,11 @@ nonportable_extensions:
               kind: live
               ref: testdata/docs/m4_endpoints.md
               checked: "2026-12-08"
+            - id: live.sla_summary
+              kind: live
+              ref: testdata/docs/t8_endpoints.md
+              section: 'Executive summary SLA (reports sla summary): documented vs live'
+              checked: "2026-12-10"
             - id: live.investigate
               kind: live
               ref: testdata/docs/investigate_endpoints.md
@@ -22668,6 +22809,10 @@ nonportable_extensions:
             - id: fx.docs.sla_executive_summary
               kind: docs_fixture
               ref: testdata/fixtures/docs/sla_executive_summary.json
+            - id: fx.docs.sla_executive_summary_live
+              kind: docs_fixture
+              ref: testdata/fixtures/docs/sla_executive_summary_live.json
+              note: made-up values in the shape the live API returns
             - id: fx.docs.anomaly_dashboard
               kind: docs_fixture
               ref: testdata/fixtures/docs/anomaly_dashboard.json

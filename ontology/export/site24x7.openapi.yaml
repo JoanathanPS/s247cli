@@ -8691,9 +8691,11 @@ paths:
             operationId: sla_summary
             summary: SLA executive summary (reports sla summary)
             description: |-
-                The SLA results of one monitor group in one report: overall availability and response time SLA percentages and, per monitor, its availability and response time SLA outcomes.
+                The SLA results of one monitor group in one report: the report window, overall availability and response time SLA percentages, the best response time and, per monitor, its availability and response time SLA outcomes.
 
                 s247cli: s247cli reports sla summary. Mapping: map.sla_summary. Kind: read.
+
+                Live (2026-12-10, no SLA configured) the response has no summary percentages and each sla_details entry has only availability.availability and response_time.response_time (which may be {}). The SLA fields are optional in the compact output. See testdata/fixtures/docs/sla_executive_summary_live.json.
 
                 Flags: not_recorded.
             tags:
