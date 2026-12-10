@@ -20,6 +20,9 @@ commands show up without changes here.
 - **Input schema:** positional arguments (`monitor_id`, `group_id`, ...) and the command's
   flags (`limit`, `period`, `full`, ...) with JSON types: booleans, integers, string arrays.
   Unknown inputs are refused.
+- **Time windows:** for "last N days/hours up to now" pass `from=7d` (omit `to`). `period=7d`
+  ends at midnight and misses today. The server `instructions` say so once, so the tool
+  descriptions stay short.
 - **Result:** the same compact JSON as the CLI, `{"data":...,"meta":{"count","truncated"}}`,
   as the text of the first content item. Warnings the command prints to stderr come as a
   second item.

@@ -18,8 +18,8 @@ type periodFlags struct{ period, from, to string }
 
 func (p *periodFlags) add(cmd *cobra.Command, def string) {
 	f := cmd.Flags()
-	f.StringVar(&p.period, "period", "", "time window: "+strings.Join(timeutil.Names(), ", ")+" (default "+def+")")
-	f.StringVar(&p.from, "from", "", "custom window start: RFC3339, YYYY-MM-DD or relative (2h, 3d); overrides --period")
+	f.StringVar(&p.period, "period", "", "time window: "+strings.Join(timeutil.Names(), ", ")+" (default "+def+"). Nd periods end at midnight: for \"last N days up to now\" use --from")
+	f.StringVar(&p.from, "from", "", "custom window start: RFC3339, YYYY-MM-DD or relative (7d = last 7 days up to now); overrides --period")
 	f.StringVar(&p.to, "to", "", "custom window end (default now)")
 }
 

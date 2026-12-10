@@ -27,7 +27,7 @@ time far above its usual value for that hour.
 
 API: GET /reports/anomaly, /reports/anomaly/monitors/type,
 /reports/anomaly/monitor_groups (scope Site24x7.Reports.Read).`,
-		Example: `  s247cli anomalies list --period 7d
+		Example: `  s247cli anomalies list --from 7d
   s247cli anomalies monitor 113770000055242275 --severity confirmed,likely
   s247cli anomalies group 113770000055242217 --period 30d`,
 	}
@@ -58,7 +58,7 @@ monitors, then groups.
 --type keeps one monitor type, e.g. URL (sent to the API).
 %s`, anomalySummaryShape, fmt.Sprintf(periodHelp, "24h", strings.Join(timeutil.Names(), ", "))),
 		Example: `  s247cli anomalies list
-  s247cli anomalies list --period 7d --type URL -o table`,
+  s247cli anomalies list --from 7d --type URL -o table`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			q, err := pf.query(a, "24h")
@@ -128,7 +128,7 @@ Values are whole numbers, as the API rounds them.
 yet also returned an Info row, so a result may hold more than you asked for.
 %s`, what, anomalyShape, strings.Join(site24x7.AnomalySeverityNames(), ", "), fmt.Sprintf(periodHelp, "24h", strings.Join(timeutil.Names(), ", "))),
 		Example: fmt.Sprintf(`  s247cli anomalies %s 113770000055242275
-  s247cli anomalies %s 113770000055242275 --period 7d --severity confirmed -o table`, kind, kind),
+  s247cli anomalies %s 113770000055242275 --from 7d --severity confirmed -o table`, kind, kind),
 		Noun: "anomalies", Path: path, Key: "anomaly_table_data",
 		IDName: idName, IDParam: param,
 		Scope: scopeReports, Endpoints: []string{ep},

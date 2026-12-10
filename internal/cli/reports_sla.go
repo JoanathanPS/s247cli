@@ -64,7 +64,7 @@ time in each outcome. --failed keeps rows whose result is not Success.
 --monitor keeps one monitor ID; --result matches the result, any case.
 %s`, what, slaRowShape, resultIs, fmt.Sprintf(periodHelp, "30d", strings.Join(timeutil.Names(), ", "))),
 		Example: fmt.Sprintf(`  s247cli reports sla %[1]s
-  s247cli reports sla %[1]s --period 7d --failed
+  s247cli reports sla %[1]s --from 7d --failed
   s247cli reports sla %[1]s --monitor 113770000000027001 -o table`, kind),
 		Noun: "SLA rows", Path: "/reports/sla_reports/" + kind, Key: site24x7.SLAKey[kind],
 		Scope: scopeReports, Endpoints: []string{"GET /reports/sla_reports/" + kind},
@@ -110,7 +110,7 @@ group does not exist.
 
 ` + fmt.Sprintf(periodHelp, "30d", strings.Join(timeutil.Names(), ", ")),
 		Example: `  s247cli reports sla summary 113770000041271035
-  s247cli reports sla summary 113770000041271035 --period 7d -o table`,
+  s247cli reports sla summary 113770000041271035 --from 7d -o table`,
 		IDName: "group_id", Path: "/reports/sla_reports/executive_summary/%s",
 		Scope: scopeReports, Endpoints: []string{"GET /reports/sla_reports/executive_summary/{group_id}"},
 		Shape: `{"data":` + slaSumShape + `}; --full: the API record`,

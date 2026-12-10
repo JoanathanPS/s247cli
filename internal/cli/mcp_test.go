@@ -102,6 +102,9 @@ func TestMCPHandshake(t *testing.T) {
 	if init["protocolVersion"] != "2025-06-18" {
 		t.Errorf("version %v", init["protocolVersion"])
 	}
+	if ins, _ := init["instructions"].(string); !strings.Contains(ins, "from=Nd") || !strings.Contains(ins, "ends at midnight") {
+		t.Errorf("instructions lack the from=Nd guidance: %q", ins)
+	}
 	if init["serverInfo"].(map[string]any)["name"] != "s247cli" || init["capabilities"].(map[string]any)["tools"] == nil {
 		t.Errorf("initialize %v", init)
 	}
@@ -160,6 +163,13 @@ func TestMCPToolsList(t *testing.T) {
 		if name := strings.Join(cmdPath(root, c), "_"); tools[name] == nil {
 			t.Errorf("command %q has no tool", name)
 		}
+	}
+	pp := tools["reports_availability"]["inputSchema"].(map[string]any)["properties"].(map[string]any)
+	if d, _ := pp["period"].(map[string]any)["description"].(string); !strings.Contains(d, "midnight") || !strings.Contains(d, "--from") {
+		t.Errorf("period description lacks the midnight note: %q", d)
+	}
+	if d, _ := pp["from"].(map[string]any)["description"].(string); !strings.Contains(d, "7d = last 7 days up to now") {
+		t.Errorf("from description lacks the up-to-now note: %q", d)
 	}
 	inv := tools["investigate"]
 	schema := inv["inputSchema"].(map[string]any)

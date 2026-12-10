@@ -27,7 +27,7 @@ const (
 // mcpMaxParallel bounds tool calls running at once.
 const mcpMaxParallel = 4
 
-const mcpInstructions = `s247cli reads Site24x7 monitoring data. Tools mirror the CLI commands: names are command paths joined by "_" (status, monitors_list, reports_availability, investigate). Results are compact JSON {"data":...,"meta":{"count","truncated"}}; lists default to limit 100. Errors are tool errors with {"error":{"code","message","hint"},"exit"}. Start with status or monitors_list; use investigate <monitor> for a root-cause summary and explain <term> for what a field means. Write tools return a dry-run plan and send nothing unless the server was started with --allow-writes and the call passes expect=<plan_hash>.`
+const mcpInstructions = `s247cli reads Site24x7 monitoring data. Tools mirror the CLI commands: names are command paths joined by "_" (status, monitors_list, reports_availability, investigate). Results are compact JSON {"data":...,"meta":{"count","truncated"}}; lists default to limit 100. Errors are tool errors with {"error":{"code","message","hint"},"exit"}. For "last N days/hours up to now" pass from=Nd (e.g. 7d) and omit to; period=Nd ends at midnight and misses today. Start with status or monitors_list; use investigate <monitor> for a root-cause summary and explain <term> for what a field means. Write tools return a dry-run plan and send nothing unless the server was started with --allow-writes and the call passes expect=<plan_hash>.`
 
 type mcpServer struct {
 	deps        *Deps

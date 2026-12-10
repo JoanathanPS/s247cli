@@ -154,6 +154,8 @@ Common mistakes:
 - Time windows: `--period` takes `1h 6h 12h 24h 7d 30d 3mo today yesterday this-week last-week
   this-month last-month this-quarter last-quarter this-year last-poll`. `--from`/`--to` take
   RFC3339, `YYYY-MM-DD`, or a relative time such as `2h` or `3d`.
+- For "the last N days/hours up to now" use `--from 7d`, not `--period 7d`: period windows end at
+  midnight, so today is missing.
 - `logs monitor` only covers the last 30 days. It returns one row per poll time; add
   `--by-location` only when you need each location's result.
 - If stderr has a `window_ends_before_now` warning, the report window stopped before now
