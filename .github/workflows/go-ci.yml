@@ -13,6 +13,10 @@ on:
       - ".golangci.yml"
       - ".goreleaser.yaml"
       - ".github/workflows/go-ci.yml"
+      - ".gitattributes"
+      - "ontology/**"
+      - "docs/coverage.md"
+      - "docs/ontology/**"
   pull_request:
     paths: *go_paths
 
