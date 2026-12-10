@@ -18,5 +18,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `reports availability` no longer reports MTBF as a number with fewer than 2 outages (it showed "23 secs" for one), nor MTTR with none. `mtbf` and `mttr` are `null`, with `mtbf_note` ("needs 2+ outages") or `mttr_note` ("needs 1+ outage"); the table view prints `n/a (...)`. The ontology metrics list this as a pitfall.
+- Write plans could never be applied with `--yes --expect <plan_hash>`: the default maintenance description held a timestamp, so `plan_hash` changed on every run. The default is now the fixed text `created by s247cli`, so the hash covers only user-given values and the live state, and a dry run followed by `--yes --expect` (or `apply plan.json`) works at any later time.
 - HTTP 429 from Site24x7, and Zoho Accounts' "too many requests" answer (including on token refresh), exit 5 with code `rate_limited`, show the `Retry-After` value when sent, and never trigger a token refresh.
 - Unknown IDs now exit 4 (`not_found`) for `automations get`, `users get`, `logs monitor`, `status-pages announcements`, `anomalies monitor` and `anomalies group`, `tags monitors`, `rum app`, and `status --group`.

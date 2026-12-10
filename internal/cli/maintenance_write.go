@@ -16,6 +16,10 @@ import (
 
 const scopeOperationsRead = "Site24x7.Operations.Read"
 
+// defaultMaintenanceDescription has no clock in it: a timestamp would change
+// plan_hash on every run and --yes --expect could never match the dry run.
+const defaultMaintenanceDescription = "created by s247cli"
+
 // Maintenance types s247cli writes (Schedule Maintenance Constants).
 var maintenanceTypes = map[string]int{"once": 3, "daily": 1, "weekly": 8}
 
@@ -91,7 +95,7 @@ type maintenanceFlags struct {
 func (m *maintenanceFlags) add(cmd *cobra.Command) {
 	f := cmd.Flags()
 	f.StringVar(&m.name, "name", "", "display name")
-	f.StringVar(&m.description, "description", "", `description (create default: "created by s247cli <date>")`)
+	f.StringVar(&m.description, "description", "", `description (create default: "created by s247cli")`)
 	f.StringVar(&m.typ, "type", "", "once, daily or weekly")
 	f.StringVar(&m.startDate, "start-date", "", "start date yyyy-mm-dd (once)")
 	f.StringVar(&m.endDate, "end-date", "", "end date yyyy-mm-dd (once)")
@@ -259,7 +263,7 @@ Types: once (--start-date --start-time --end-date --end-time), daily
 				return err
 			}
 			if _, ok := f["description"]; !ok {
-				f["description"] = "created by s247cli " + a.deps.Now().UTC().Format("2006-01-02T15:04Z")
+				f["description"] = defaultMaintenanceDescription
 			}
 			if _, ok := f["perform_monitoring"]; !ok {
 				f["perform_monitoring"] = true

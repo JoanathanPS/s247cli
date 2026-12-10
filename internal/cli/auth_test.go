@@ -39,6 +39,8 @@ type harness struct {
 	fake http.Handler
 	// stdin is fed to the command (the mcp server reads it).
 	stdin string
+	// clockSkew moves the CLI's clock forward (no real sleeping).
+	clockSkew time.Duration
 }
 
 func (h *harness) requests() []apiReq {
@@ -101,6 +103,7 @@ func (h *harness) run(args ...string) int {
 		GOOS:  h.goos,
 		Store: h.store, AccountsURL: h.zoho.URL, APIURL: h.api.URL,
 		Sleep: func(context.Context, time.Duration) error { return nil },
+		Now:   func() time.Time { return time.Now().Add(h.clockSkew) },
 		OpenBrowser: func(u string) error {
 			go func() {
 				r, err := http.Get(u)

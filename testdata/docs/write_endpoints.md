@@ -67,6 +67,16 @@ change, until it has been run against a test monitor. The code stays behind the
   Update body use `type`, so `monitor_type` is renamed.
 - Refused when the record holds a secret-looking key (`auth_pass`, `password`, ...).
 
+## Plan hash is stable
+
+`plan_hash` covers the endpoint, target, payload and `before` of each change, and
+nothing generated: no timestamp, request ID or other clock value. The default
+maintenance description is the fixed text `created by s247cli` (it once held a
+timestamp, which made every dry run's hash differ from the apply run's, so
+`--yes --expect` could never match). A change to any user-given value or to live
+state still changes the hash and gives `plan_changed`. Plan files store the
+resolved spec, so `apply plan.json` is stable the same way.
+
 ## Docs vs plan
 
 - `investigate-plan.md` proposed `--on down,trouble,critical,up`. The Action Rule

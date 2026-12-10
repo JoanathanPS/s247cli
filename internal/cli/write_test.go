@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/JoanathanPS/s247cli/internal/output"
 	"github.com/JoanathanPS/s247cli/internal/s247test"
@@ -137,7 +138,7 @@ func TestMaintenanceCreateApplyVerifyAndLog(t *testing.T) {
 	}
 	rec := f.Record(s247test.Maintenance, id)
 	if rec["display_name"] != "DB patch" || rec["maintenance_type"] != 3.0 || rec["selection_type"] != 2.0 ||
-		!strings.HasPrefix(rec["description"].(string), "created by s247cli ") {
+		!strings.HasPrefix(rec["description"].(string), "created by s247cli") {
 		t.Errorf("created %v", rec)
 	}
 	w := f.Writes()
@@ -586,5 +587,67 @@ func TestOnlyWriteCommandsImportApiwrite(t *testing.T) {
 	}
 	if found == 0 {
 		t.Error("no write command imports apiwrite; the scan is broken")
+	}
+}
+
+// A dry run followed by --yes --expect must match even when time has passed:
+// nothing generated (no timestamp) may enter the plan.
+func TestPlanHashSurvivesTimeAndCatchesRealChanges(t *testing.T) {
+	cases := map[string][]string{
+		"maintenance create": createOnce,
+		"maintenance update": {"maintenance", "update", wMaint, "--duration", "45"},
+		"automations create": {"automations", "create", "--name", "Page on-call", "--url", "https://hooks.example.com/x"},
+		"automations update": {"automations", "update", wAction, "--timeout", "30"},
+	}
+	for name, args := range cases {
+		t.Run(name, func(t *testing.T) {
+			h, f := writeHarness(t)
+			if code := h.run(args...); code != output.ExitConfirm {
+				t.Fatalf("dry run exit %d: %s", code, h.stderr.String())
+			}
+			ph := planHashOf(t, h)
+			h.clockSkew = 90 * time.Second
+			if code := h.run(args...); code != output.ExitConfirm || planHashOf(t, h) != ph {
+				t.Fatalf("plan_hash moved with the clock: exit %d, %s", code, h.stdout.String())
+			}
+			if code := h.run(append(append([]string{}, args...), "--yes", "--expect", ph)...); code != 0 {
+				t.Fatalf("apply after 90s: exit %d: %s", code, h.stderr.String())
+			}
+			if len(f.Writes()) != 1 {
+				t.Errorf("writes %d", len(f.Writes()))
+			}
+		})
+	}
+}
+
+func TestExpectCatchesChangedInput(t *testing.T) {
+	h, f := writeHarness(t)
+	h.run(createOnce...)
+	ph := planHashOf(t, h)
+	edited := append([]string{}, createOnce...)
+	edited[3] = "DB patch 2" // --name value
+	if code := h.run(append(edited, "--yes", "--expect", ph)...); code != output.ExitConfirm || errCode(t, h) != "plan_changed" {
+		t.Fatalf("exit %d: %s", code, h.stderr.String())
+	}
+	h.run("maintenance", "update", wMaint, "--duration", "45")
+	ph = planHashOf(t, h)
+	if code := h.run("maintenance", "update", wMaint, "--duration", "50", "--yes", "--expect", ph); code != output.ExitConfirm || errCode(t, h) != "plan_changed" {
+		t.Fatalf("update: exit %d: %s", code, h.stderr.String())
+	}
+	if len(f.Writes()) != 0 {
+		t.Error("a changed plan was sent")
+	}
+}
+
+func TestPlanFileSurvivesTime(t *testing.T) {
+	h, f := writeHarness(t)
+	plan := filepath.Join(t.TempDir(), "plan.json")
+	h.run(append(createOnce, "--plan-out", plan)...)
+	h.clockSkew = 5 * time.Minute
+	if code := h.run("apply", plan, "--yes"); code != 0 {
+		t.Fatalf("apply exit %d: %s", code, h.stderr.String())
+	}
+	if len(f.Writes()) != 1 {
+		t.Errorf("writes %d", len(f.Writes()))
 	}
 }
