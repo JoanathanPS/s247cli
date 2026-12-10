@@ -12,6 +12,7 @@ import (
 
 	"github.com/JoanathanPS/s247cli/internal/auth"
 	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/useragent"
 )
 
 func checksOf(h *harness) map[string]map[string]any {
@@ -428,3 +429,34 @@ func TestCompareVersions(t *testing.T) {
 }
 
 func runtimeUnix() bool { return filepath.Separator == '/' }
+
+func TestUserAgentOnVersionCheck(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("User-Agent")
+		_, _ = w.Write([]byte(`{"tag_name":"v0.0.1","html_url":"https://example.invalid/r"}`))
+	}))
+	defer srv.Close()
+	for _, tc := range []struct {
+		name   string
+		env    map[string]string
+		suffix string
+	}{
+		{"no agent", nil, ""},
+		{"detected", map[string]string{"CLAUDECODE": "1"}, " ai-agent claude-code"},
+		{"override", map[string]string{"CLAUDECODE": "1", "S247_AGENT_NAME": "My Bot\r\nX: y"}, " ai-agent my-bot-x-y"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			for k, v := range tc.env {
+				h.env[k] = v
+			}
+			got = ""
+			runVersionCheck(h, srv.URL)
+			want := useragent.Build(version, "")
+			if !strings.HasPrefix(got, "s247cli/") || got != want+tc.suffix {
+				t.Errorf("User-Agent %q, want %q", got, want+tc.suffix)
+			}
+		})
+	}
+}

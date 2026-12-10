@@ -22,6 +22,7 @@ import (
 	"github.com/JoanathanPS/s247cli/internal/config"
 	"github.com/JoanathanPS/s247cli/internal/dc"
 	"github.com/JoanathanPS/s247cli/internal/output"
+	"github.com/JoanathanPS/s247cli/internal/useragent"
 )
 
 // Build info, stamped by GoReleaser via -ldflags.
@@ -225,6 +226,12 @@ func (a *app) renderer(cmd *cobra.Command) *output.Renderer {
 		Pretty: output.PrettyJSON(a.flags.pretty, a.deps.IsTTY(), agent)}
 }
 
+// userAgent is the one User-Agent every HTTP request of this process sends.
+func (a *app) userAgent() string {
+	detected := output.DetectAgent(a.deps.Env)
+	return useragent.Build(version, useragent.AgentName(a.deps.Env, detected))
+}
+
 // provider returns the auth provider. Commands use only this interface.
 func (a *app) provider() auth.Provider { return a.providerFor(a.settings.Profile) }
 
@@ -239,7 +246,7 @@ func (a *app) providerFor(profile string) auth.Provider {
 		envToken = "" // S247_ACCESS_TOKEN belongs to the profile in use only
 	}
 	return &auth.ZohoProvider{
-		Store: a.deps.Store, Profile: profile, HTTP: a.deps.HTTP, Now: a.deps.Now,
+		Store: a.deps.Store, Profile: profile, HTTP: a.deps.HTTP, UserAgent: a.userAgent(), Now: a.deps.Now,
 		ClientID: a.settings.ClientID, ClientIDFromEnv: a.settings.ClientIDEnv,
 		ClientSecret: a.settings.ClientSecret, SecretFromEnv: a.settings.ClientSecretEnv,
 		ClientFile: a.settings.ClientFile, ConfigDir: a.settings.ConfigDir,
@@ -307,10 +314,7 @@ func (a *app) apiClient(t *auth.Token) (*api.Client, error) {
 		base = d.APIURL
 	}
 	p := a.provider()
-	ua := "s247cli/" + version
-	if a.agent != "" {
-		ua += " agent/" + a.agent
-	}
+	ua := a.userAgent()
 	cl := &api.Client{
 		BaseURL:   base,
 		HTTP:      a.deps.HTTP,

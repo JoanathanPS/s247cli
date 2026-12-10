@@ -17,6 +17,7 @@ import (
 // Docs: https://www.zoho.com/accounts/protocol/oauth.html
 type Zoho struct {
 	HTTP         *http.Client
+	UserAgent    string // sent as User-Agent when set
 	AccountsURL  string // e.g. https://accounts.zoho.com
 	ClientID     string
 	ClientSecret string // optional: empty for public (Mobile/Desktop + PKCE) clients
@@ -72,6 +73,12 @@ func (z *Zoho) client() *http.Client {
 		return z.HTTP
 	}
 	return &http.Client{Timeout: 30 * time.Second}
+}
+
+func (z *Zoho) setUA(req *http.Request) {
+	if z.UserAgent != "" {
+		req.Header.Set("User-Agent", z.UserAgent)
+	}
 }
 
 func (z *Zoho) endpoint(p string) string {
@@ -163,6 +170,7 @@ func (z *Zoho) Revoke(ctx context.Context, refreshToken string) error {
 		}
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		req.Header.Set("Authorization", BasicAuth(z.ClientID, z.ClientSecret))
+		z.setUA(req)
 		resp, err := z.client().Do(req)
 		if err != nil {
 			lastErr = err
@@ -240,6 +248,7 @@ func (z *Zoho) postForm(ctx context.Context, path string, form url.Values, out a
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
+	z.setUA(req)
 	resp, err := z.client().Do(req)
 	if err != nil {
 		return 0, "", fmt.Errorf("contacting %s: %w", z.AccountsURL, err)

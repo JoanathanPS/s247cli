@@ -252,10 +252,25 @@ The ontology catalog, [docs/ontology/CATALOG.md](docs/ontology/CATALOG.md) and t
 | `S247_PROFILE` | Profile name, same as `--profile` |
 | `S247_OUTPUT` | Default output format |
 | `S247_AGENT` | `1` forces agent mode, `0` forces human mode |
+| `S247_AGENT_NAME` | Agent name for the User-Agent header; replaces the detected name (see below) |
 | `S247_CONFIG_DIR` | Config directory |
 | `S247_TOKEN_STORE` | Set to `file` to skip the OS keyring |
 | `S247_CALLBACK_PORT` | Browser login callback port (default 8765) |
 | `S247_NO_BROWSER` | Skip the browser and use the device flow |
+
+## What s247cli sends
+
+Every HTTP request (Site24x7 API, Zoho accounts token, refresh and revoke, and the
+`version --check` call to GitHub) carries one User-Agent header:
+
+```
+s247cli/0.1.0 (windows/amd64) ai-agent claude-code
+```
+
+The `ai-agent` part appears only when an AI agent is detected or `S247_AGENT_NAME` is set.
+The name is lowercased and cut to `[a-z0-9-]`, at most 32 characters. The header holds
+the version, OS, CPU architecture and agent name only. It never holds your profile,
+account, email or hostname.
 
 ## For AI agents
 

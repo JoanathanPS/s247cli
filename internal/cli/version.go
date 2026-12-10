@@ -65,7 +65,7 @@ func (a *app) checkLatest(ctx context.Context) map[string]any {
 		return res
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "s247cli/"+version)
+	req.Header.Set("User-Agent", a.userAgent())
 	hc := a.deps.HTTP
 	if hc == nil {
 		hc = &http.Client{}

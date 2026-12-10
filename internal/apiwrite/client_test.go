@@ -247,3 +247,19 @@ func TestWriteRefreshEndpoint429IsRateLimited(t *testing.T) {
 		t.Fatalf("err=%v", err)
 	}
 }
+
+func TestWriteSendsUserAgent(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("User-Agent")
+		_, _ = w.Write([]byte(`{"code":0,"message":"success","data":{"ok":true}}`))
+	}))
+	defer srv.Close()
+	c := &Client{BaseURL: srv.URL + "/api", Token: tok, UserAgent: "s247cli/9.9.9 (linux/amd64) ai-agent codex"}
+	if _, err := c.DeleteMaintenance(context.Background(), "12"); err != nil {
+		t.Fatal(err)
+	}
+	if got != "s247cli/9.9.9 (linux/amd64) ai-agent codex" {
+		t.Errorf("User-Agent %q", got)
+	}
+}

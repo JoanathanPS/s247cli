@@ -18,6 +18,7 @@ import (
 // Server is a fake Zoho Accounts server.
 type Server struct {
 	*httptest.Server
+	uas []string // User-Agent of each request, guarded by mu
 
 	ClientID     string
 	ClientSecret string // if set, required on token/refresh calls
@@ -75,8 +76,20 @@ func New(clientID string) *Server {
 	mux.HandleFunc("/oauth/v2/revoke/token", s.revoke)
 	mux.HandleFunc("/oauth/v3/device/code", s.deviceCode)
 	mux.HandleFunc("/oauth/v3/device/token", s.deviceToken)
-	s.Server = httptest.NewServer(mux)
+	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		s.uas = append(s.uas, r.Header.Get("User-Agent"))
+		s.mu.Unlock()
+		mux.ServeHTTP(w, r)
+	}))
 	return s
+}
+
+// UserAgents returns the User-Agent header of every request received so far.
+func (s *Server) UserAgents() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.uas...)
 }
 
 // ValidAccess reports whether tok is a live access token.

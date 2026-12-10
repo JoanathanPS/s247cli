@@ -223,3 +223,20 @@ func TestErrorCodeAndInvalidDataNotRetried(t *testing.T) {
 		})
 	}
 }
+
+func TestGetSendsUserAgent(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("User-Agent")
+		_, _ = w.Write([]byte(`{"code":0,"message":"success","data":{}}`))
+	}))
+	defer srv.Close()
+	c := &Client{BaseURL: srv.URL, UserAgent: "s247cli/9.9.9 (linux/amd64) ai-agent codex",
+		Token: func(context.Context, bool) (string, error) { return "t", nil }}
+	if _, err := c.Get(context.Background(), "/monitors", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got != "s247cli/9.9.9 (linux/amd64) ai-agent codex" {
+		t.Errorf("User-Agent %q", got)
+	}
+}

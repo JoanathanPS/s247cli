@@ -214,7 +214,7 @@ func (a *app) reach(ctx context.Context, name, url string, timeout time.Duration
 	if err != nil {
 		return failCheck(name, output.ExitAPI, err.Error(), "check the URL")
 	}
-	req.Header.Set("User-Agent", "s247cli/"+version)
+	req.Header.Set("User-Agent", a.userAgent())
 	hc := a.deps.HTTP
 	if hc == nil {
 		hc = &http.Client{}

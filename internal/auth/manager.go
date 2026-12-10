@@ -18,6 +18,7 @@ type Manager struct {
 	// (read from the client file then, never kept). It overrides ClientSecret.
 	SecretFor func(clientID string) string
 	HTTP      *http.Client
+	UserAgent string
 	Now       func() time.Time
 	// EnvToken, when set (S247_ACCESS_TOKEN), is used as-is and never refreshed.
 	EnvToken string
@@ -181,7 +182,7 @@ func (m *Manager) Refresh(ctx context.Context, t *Token) (*Token, error) {
 	if m.SecretFor != nil {
 		secret = m.SecretFor(t.ClientID)
 	}
-	z := &Zoho{HTTP: m.HTTP, AccountsURL: accounts, ClientID: t.ClientID, ClientSecret: secret, Now: m.Now}
+	z := &Zoho{HTTP: m.HTTP, UserAgent: m.UserAgent, AccountsURL: accounts, ClientID: t.ClientID, ClientSecret: secret, Now: m.Now}
 	nt, err := z.Refresh(ctx, t)
 	if err != nil {
 		return nil, err

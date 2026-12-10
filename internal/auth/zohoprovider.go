@@ -13,7 +13,9 @@ type ZohoProvider struct {
 	Store   Store
 	Profile string
 	HTTP    *http.Client
-	Now     func() time.Time
+	// UserAgent is sent on every request to the accounts server.
+	UserAgent string
+	Now       func() time.Time
 	// Guard is shared by every request of this process, so a 401 refreshes at
 	// most once. Nil means a private one per call (no sharing).
 	Guard *RefreshGuard
@@ -95,7 +97,7 @@ func (p *ZohoProvider) secretFor(clientID string) string {
 
 func (p *ZohoProvider) manager() *Manager {
 	return &Manager{
-		Store: p.Store, Profile: p.Profile, SecretFor: p.secretFor, HTTP: p.HTTP, Now: p.Now,
+		Store: p.Store, Profile: p.Profile, SecretFor: p.secretFor, HTTP: p.HTTP, UserAgent: p.UserAgent, Now: p.Now,
 		EnvToken: p.EnvToken, EnvDC: p.EnvDC, AccountsURL: p.AccountsURL, Guard: p.Guard,
 	}
 }
@@ -112,7 +114,7 @@ func (p *ZohoProvider) Login(ctx context.Context, req LoginRequest) (*Token, err
 	t, err := Login(ctx, LoginOptions{
 		DC: req.DC, ClientID: id, ClientSecret: secret, Scopes: req.Scopes,
 		Port: req.Port, ForceDevice: req.ForceDevice, NoBrowser: req.NoBrowser, Timeout: req.Timeout,
-		HTTP: p.HTTP, OpenBrowser: p.OpenBrowser, Sleep: p.Sleep, AccountsURL: p.AccountsURL,
+		HTTP: p.HTTP, UserAgent: p.UserAgent, OpenBrowser: p.OpenBrowser, Sleep: p.Sleep, AccountsURL: p.AccountsURL,
 		BrowserAvailable: p.BrowserAvailable, Notify: req.Notify,
 	})
 	if err != nil {
@@ -157,7 +159,7 @@ func (p *ZohoProvider) Logout(ctx context.Context, req LogoutRequest) (LogoutRes
 		if p.AccountsURL != "" {
 			accounts = p.AccountsURL
 		}
-		z := &Zoho{HTTP: p.HTTP, AccountsURL: accounts, ClientID: t.ClientID, ClientSecret: p.secretFor(t.ClientID)}
+		z := &Zoho{HTTP: p.HTTP, UserAgent: p.UserAgent, AccountsURL: accounts, ClientID: t.ClientID, ClientSecret: p.secretFor(t.ClientID)}
 		cctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 		defer cancel()
 		if err := z.Revoke(cctx, t.RefreshToken); err != nil {

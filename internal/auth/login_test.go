@@ -275,3 +275,31 @@ func TestRevokeRejectsWrongClient(t *testing.T) {
 		t.Fatalf("revoked with wrong client: %v", srv.Revoked)
 	}
 }
+
+func TestAccountsRequestsSendUserAgent(t *testing.T) {
+	srv := zohotest.New("cid")
+	defer srv.Close()
+	o := baseOpts(srv, &events{})
+	o.ForceDevice = true
+	o.UserAgent = "s247cli/9.9.9 (linux/amd64) ai-agent codex"
+	tok, err := auth.Login(context.Background(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	z := &auth.Zoho{AccountsURL: srv.URL, ClientID: "cid", UserAgent: o.UserAgent}
+	if _, err := z.Refresh(context.Background(), tok); err != nil {
+		t.Fatal(err)
+	}
+	if err := z.Revoke(context.Background(), tok.RefreshToken); err != nil {
+		t.Fatal(err)
+	}
+	uas := srv.UserAgents()
+	if len(uas) < 3 {
+		t.Fatalf("only %d requests seen", len(uas))
+	}
+	for _, ua := range uas {
+		if ua != o.UserAgent {
+			t.Errorf("User-Agent %q", ua)
+		}
+	}
+}

@@ -38,6 +38,7 @@ type LoginOptions struct {
 
 	// Hooks (tests override these).
 	HTTP             *http.Client
+	UserAgent        string
 	Notify           func(Event)
 	OpenBrowser      func(url string) error
 	BrowserAvailable func() (bool, string)
@@ -83,7 +84,7 @@ func Login(ctx context.Context, o LoginOptions) (*Token, error) {
 	if o.AccountsURL != "" {
 		accounts = o.AccountsURL
 	}
-	z := &Zoho{HTTP: o.HTTP, AccountsURL: accounts, ClientID: o.ClientID, ClientSecret: o.ClientSecret}
+	z := &Zoho{HTTP: o.HTTP, UserAgent: o.UserAgent, AccountsURL: accounts, ClientID: o.ClientID, ClientSecret: o.ClientSecret}
 
 	if !o.ForceDevice {
 		ok, why := o.BrowserAvailable()
