@@ -58,6 +58,7 @@ mappings:
     endpoint: GET /monitor_groups
     api_version: "2.1"
     scope: Site24x7.Admin.Read
+    group: 27
     command: monitors groups list
     fixture: recorded/monitor_groups.json
     fields:
@@ -76,6 +77,7 @@ mappings:
     endpoint: GET /monitor_groups/{id}
     api_version: "2.1"
     scope: Site24x7.Admin.Read
+    group: 27
     command: monitors groups get
     fixture: docs/monitor_group.json
     flags: [not_recorded]
@@ -92,6 +94,7 @@ mappings:
     endpoint: GET /monitor_group_view/{id}
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 29
     command: monitors groups view
     fixture: docs/monitor_group_view.json
     flags: [not_recorded]
@@ -106,6 +109,173 @@ mappings:
       - {path: "data.monitors[].status", term: monitor_status_code, type: Integer, cli: monitors.status}
       - {path: "data.subgroups[]", term: subgroup, type: Object, cli: subgroups}
     lineage: [api.business_view, fx.docs.monitor_group_view, code.t8]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.retrieve_subgroup
+    name: "Retrieve Subgroup"
+    kind: read
+    concept: subgroup
+    endpoint: "GET /subgroups/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 28
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.28]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_monitor_group
+    name: "Create Monitor Group"
+    kind: write
+    write:
+      effect: "Creates Monitor Group."
+      reversible: "yes"
+      undo: "DELETE /monitor_groups/{group_id}"
+    concept: monitor_group
+    endpoint: "POST /monitor_groups"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Create
+    group: 27
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.27]
+    certification: {status: draft}
+
+  - id: write.delete_monitor_group
+    name: "Delete Monitor Group"
+    kind: write
+    write:
+      effect: "Deletes Monitor Group."
+      reversible: "no"
+    concept: monitor_group
+    endpoint: "DELETE /monitor_groups/{group_id}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Delete
+    group: 27
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.27]
+    certification: {status: draft}
+
+  - id: write.update_monitor_group
+    name: "Update Monitor Group"
+    kind: write
+    write:
+      effect: "Updates Monitor Group."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: monitor_group
+    endpoint: "PUT /monitor_groups/{group_id}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Update
+    group: 27
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.27]
+    certification: {status: draft}
+
+  - id: write.update_monitor_group_using_monitor_ids
+    name: "Update Monitor Group using monitor IDs"
+    kind: write
+    write:
+      effect: "Updates Monitor Group using monitor IDs."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: monitor_group
+    endpoint: "PUT /monitor_groups/add_monitors"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 27
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.27]
+    certification: {status: draft}
+
+  - id: write.update_monitor_group_using_monitor_names
+    name: "Update Monitor Group using monitor Names"
+    kind: write
+    write:
+      effect: "Updates Monitor Group using monitor Names."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: monitor_group
+    endpoint: "PUT /monitor_groups/add_monitors/name"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 27
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.27]
+    certification: {status: draft}
+
+  - id: write.create_subgroup
+    name: "Create Subgroup"
+    kind: write
+    write:
+      effect: "Creates Subgroup."
+      reversible: "yes"
+      undo: "DELETE /subgroups/{group_id}"
+    concept: subgroup
+    endpoint: "POST /subgroups"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 28
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.28]
+    certification: {status: draft}
+
+  - id: write.delete_subgroup
+    name: "Delete Subgroup"
+    kind: write
+    write:
+      effect: "Deletes Subgroup."
+      reversible: "no"
+    concept: subgroup
+    endpoint: "DELETE /subgroups/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 28
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.28]
+    certification: {status: draft}
+
+  - id: write.update_subgroup
+    name: "Update Subgroup"
+    kind: write
+    write:
+      effect: "Updates Subgroup."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: subgroup
+    endpoint: "PUT /subgroups/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 28
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.28]
     certification: {status: draft}
 
 relationships:

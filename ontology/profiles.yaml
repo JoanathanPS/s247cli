@@ -29,6 +29,41 @@ concepts:
     lineage: [api.constants.threshold_severity]
     certification: {status: draft}
 
+  - id: time_based_threshold
+    name: "Time-based threshold profile"
+    definition: "A threshold profile (profile_type 3) whose thresholds change with the time of day or week. It is read and written through the same /threshold_profiles endpoints as other threshold profiles."
+    synonyms: ["time based threshold", "time-based threshold profile"]
+    lineage: [api.group.37]
+    certification: {status: draft}
+
+  - id: threshold_parameters
+    name: "Threshold parameters"
+    definition: "The request-body reference of threshold attributes per monitor type, used when creating or updating threshold profiles. It has no endpoints of its own."
+    synonyms: ["threshold attributes"]
+    lineage: [api.group.35]
+    certification: {status: draft}
+
+  - id: attribute_alert_group
+    name: "Attribute alert group"
+    definition: "A set of monitor attributes whose threshold breaches alert a chosen user group, with the list of attributes that can be used (Attribute Details)."
+    synonyms: ["attribute groups", "attribute alert groups", "attribute details"]
+    lineage: [api.group.32]
+    certification: {status: draft}
+
+  - id: resource_check_profile
+    name: "Resource check profile"
+    definition: "A profile of resource checks (files, directories, processes, services and so on) applied to server monitors. The API reads one by ID; it has no list."
+    synonyms: ["resource profile", "resource checks"]
+    lineage: [api.group.39]
+    certification: {status: draft}
+
+  - id: resource_check_parameters
+    name: "Resource check parameters"
+    definition: "The request-body reference of the checks a resource check profile can hold. It has no endpoints of its own."
+    synonyms: ["resource check parameters"]
+    lineage: [api.group.40]
+    certification: {status: draft}
+
 enums:
   - id: threshold_severity_code
     name: Threshold severity constants
@@ -72,6 +107,7 @@ mappings:
     endpoint: GET /threshold_profiles
     api_version: "2.1"
     scope: Site24x7.Admin.Read
+    group: 36
     command: monitor-profiles threshold list
     fixture: docs/threshold_profiles.json
     flags: [not_recorded]
@@ -89,6 +125,7 @@ mappings:
     endpoint: GET /threshold_profiles/{id}
     api_version: "2.1"
     scope: Site24x7.Admin.Read
+    group: 36
     command: monitor-profiles threshold get
     fixture: docs/threshold_profile.json
     flags: [not_recorded]
@@ -111,6 +148,7 @@ mappings:
     endpoint: GET /notification_profiles
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 38
     command: monitor-profiles notification list
     fixture: docs/notification_profiles.json
     flags: [not_recorded]
@@ -131,6 +169,7 @@ mappings:
     endpoint: GET /notification_profiles/{id}
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 38
     command: monitor-profiles notification get
     fixture: docs/notification_profile.json
     flags: [not_recorded]
@@ -147,6 +186,7 @@ mappings:
     endpoint: GET /location_profiles
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 34
     command: monitor-profiles location list
     fixture: docs/location_profiles.json
     flags: [not_recorded]
@@ -166,6 +206,7 @@ mappings:
     endpoint: GET /location_profiles/{id}
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 34
     command: monitor-profiles location get
     fixture: docs/location_profile.json
     flags: [not_recorded]
@@ -174,4 +215,393 @@ mappings:
       - {path: data.profile_name, type: String, cli: name}
       - {path: data.primary_location, term: location, type: String, cli: primary_location}
     lineage: [api.location_profile_get, fx.docs.location_profile, code.t8]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.attribute_details
+    name: "Attribute Details"
+    kind: read
+    concept: attribute_alert_group
+    endpoint: "GET /attribute_details"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 32
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.32]
+    certification: {status: draft}
+
+  - id: map.list_attribute_alert_group
+    name: "List Attribute Alert Group"
+    kind: read
+    concept: attribute_alert_group
+    endpoint: "GET /attribute_groups"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 32
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.32]
+    certification: {status: draft}
+
+  - id: map.retrieve_time_based_threshold_profile
+    name: "Retrieve Time-based Threshold Profile"
+    kind: read
+    concept: time_based_threshold
+    endpoint: "GET /threshold_profiles/{id}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    group: 37
+    command: monitor-profiles threshold get
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Same endpoint as Threshold Profiles (group 36); profile_type 3 marks a time-based profile."
+    lineage: [api.group.37]
+    certification: {status: draft}
+
+  - id: map.retrieve_resource_check_profiles
+    name: "Retrieve Resource Check Profiles"
+    kind: read
+    concept: resource_check_profile
+    endpoint: "GET /resource_profile/{profile_id}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    group: 39
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.39]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_attribute_alert_group
+    name: "Create Attribute Alert Group"
+    kind: write
+    write:
+      effect: "Creates Attribute Alert Group."
+      reversible: "yes"
+      undo: "DELETE /attribute_groups/{group_id}"
+    concept: attribute_alert_group
+    endpoint: "POST /attribute_groups"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 32
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.32]
+    certification: {status: draft}
+
+  - id: write.delete_attribute_alert_group
+    name: "Delete Attribute Alert Group"
+    kind: write
+    write:
+      effect: "Deletes Attribute Alert Group."
+      reversible: "no"
+    concept: attribute_alert_group
+    endpoint: "DELETE /attribute_groups/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 32
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.32]
+    certification: {status: draft}
+
+  - id: write.update_attribute_alert_group
+    name: "Update Attribute Alert Group"
+    kind: write
+    write:
+      effect: "Updates Attribute Alert Group."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: attribute_alert_group
+    endpoint: "PUT /attribute_groups/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 32
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.32]
+    certification: {status: draft}
+
+  - id: write.create_location_profile
+    name: "Create Location Profile"
+    kind: write
+    write:
+      effect: "Creates Location Profile."
+      reversible: "yes"
+      undo: "DELETE /location_profiles/{profile_id}"
+    concept: location_profile
+    endpoint: "POST /location_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 34
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.34]
+    certification: {status: draft}
+
+  - id: write.delete_an_existing_location_profile
+    name: "Delete an existing location profile"
+    kind: write
+    write:
+      effect: "Deletes an existing location profile."
+      reversible: "no"
+    concept: location_profile
+    endpoint: "DELETE /location_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 34
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.34]
+    certification: {status: draft}
+
+  - id: write.update_a_location_profile
+    name: "Update a Location Profile"
+    kind: write
+    write:
+      effect: "Updates a Location Profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: location_profile
+    endpoint: "PUT /location_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 34
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.34]
+    certification: {status: draft}
+
+  - id: write.create_threshold_profile
+    name: "Create Threshold Profile"
+    kind: write
+    write:
+      effect: "Creates Threshold Profile."
+      reversible: "yes"
+      undo: "DELETE /threshold_profiles/{profile_id}"
+    concept: threshold_profile
+    endpoint: "POST /threshold_profiles"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Create
+    group: 36
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Create Threshold Profile; Create Threshold Profile With Advanced Configuration."
+    lineage: [api.group.36]
+    certification: {status: draft}
+
+  - id: write.delete_a_threshold_profile
+    name: "Delete a Threshold Profile"
+    kind: write
+    write:
+      effect: "Deletes a Threshold Profile."
+      reversible: "no"
+    concept: threshold_profile
+    endpoint: "DELETE /threshold_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 36
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.36]
+    certification: {status: draft}
+
+  - id: write.update_threshold_profile
+    name: "Update Threshold Profile"
+    kind: write
+    write:
+      effect: "Updates Threshold Profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: threshold_profile
+    endpoint: "PUT /threshold_profiles/{profile_id}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Update
+    group: 36
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.36]
+    certification: {status: draft}
+
+  - id: write.create_time_based_threshold_profile
+    name: "Create Time-based Threshold Profile"
+    kind: write
+    write:
+      effect: "Creates Time-based Threshold Profile."
+      reversible: "yes"
+      undo: "DELETE /threshold_profiles/{profile_id}"
+    concept: time_based_threshold
+    endpoint: "POST /threshold_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 37
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Same endpoint as Threshold Profiles (group 36); profile_type 3 marks a time-based profile."
+    lineage: [api.group.37]
+    certification: {status: draft}
+
+  - id: write.delete_a_time_based_threshold_profile
+    name: "Delete a Time-based Threshold Profile"
+    kind: write
+    write:
+      effect: "Deletes a Time-based Threshold Profile."
+      reversible: "no"
+    concept: time_based_threshold
+    endpoint: "DELETE /threshold_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 37
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Same endpoint as Threshold Profiles (group 36); profile_type 3 marks a time-based profile."
+    lineage: [api.group.37]
+    certification: {status: draft}
+
+  - id: write.update_time_based_threshold_profile
+    name: "Update Time-based Threshold Profile"
+    kind: write
+    write:
+      effect: "Updates Time-based Threshold Profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: time_based_threshold
+    endpoint: "PUT /threshold_profiles/{profile_id}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Update
+    group: 37
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Same endpoint as Threshold Profiles (group 36); profile_type 3 marks a time-based profile."
+    lineage: [api.group.37]
+    certification: {status: draft}
+
+  - id: write.create_notification_profile
+    name: "Create Notification Profile"
+    kind: write
+    write:
+      effect: "Creates Notification Profile."
+      reversible: "yes"
+      undo: "DELETE /notification_profiles/{profile_id}"
+    concept: notification_profile
+    endpoint: "POST /notification_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 38
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.38]
+    certification: {status: draft}
+
+  - id: write.delete_notification_profile
+    name: "Delete Notification Profile"
+    kind: write
+    write:
+      effect: "Deletes Notification Profile."
+      reversible: "no"
+    concept: notification_profile
+    endpoint: "DELETE /notification_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 38
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.38]
+    certification: {status: draft}
+
+  - id: write.update_notification_profile
+    name: "Update Notification Profile"
+    kind: write
+    write:
+      effect: "Updates Notification Profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: notification_profile
+    endpoint: "PUT /notification_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 38
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.38]
+    certification: {status: draft}
+
+  - id: write.create_resource_check_profiles
+    name: "Create Resource Check Profiles"
+    kind: write
+    write:
+      effect: "Creates Resource Check Profiles."
+      reversible: "partly"
+    concept: resource_check_profile
+    endpoint: "POST /resource_profile"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Create
+    group: 39
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.39]
+    certification: {status: draft}
+
+  - id: write.update_resource_check_profile
+    name: "Update Resource Check Profile"
+    kind: write
+    write:
+      effect: "Updates Resource Check Profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: resource_check_profile
+    endpoint: "PUT /resource_profile/{profile_id}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Update
+    group: 39
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.39]
     certification: {status: draft}

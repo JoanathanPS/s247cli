@@ -103,6 +103,7 @@ mappings:
     endpoint: GET /current_status
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 6
     command: status
     fixture: recorded/current_status.json
     fields:
@@ -132,6 +133,7 @@ mappings:
     endpoint: GET /current_status/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 6
     command: status
     fixture: recorded/current_status_monitor.json
     fields:
@@ -154,6 +156,7 @@ mappings:
     endpoint: GET /monitors/status/count
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 6
     command: status
     fixture: recorded/status_count.json
     fields:
@@ -168,6 +171,67 @@ mappings:
       - {path: data.configuration_error.count, term: status_count, type: Integer}
       - {path: data.up.status, term: monitor_status, type: Integer, meaning: "the status constant this bucket counts"}
     lineage: [api.status_count, fx.rec.status_count, code.models]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.current_status_by_monitor_type
+    name: "Current Status by Monitor Type"
+    kind: read
+    concept: current_status
+    endpoint: "GET /current_status/type/{type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 6
+    command: status
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.06]
+    certification: {status: draft}
+
+  - id: map.current_status_of_monitor_group
+    name: "Current Status of Monitor Group"
+    kind: read
+    concept: current_status
+    endpoint: "GET /current_status/group/{id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 6
+    command: status
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.06]
+    certification: {status: draft}
+
+  - id: map.retrieve_monitor_count_based_on_status_in
+    name: "Retrieve Monitor Count Based on Status in a Monitor Group"
+    kind: read
+    concept: status_count
+    endpoint: "GET /monitor_groups/status/count/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 6
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.06]
+    certification: {status: draft}
+
+  - id: map.retrieve_monitor_status_count_grouped_by_monitor
+    name: "Retrieve Monitor Status Count grouped by Monitor Type"
+    kind: read
+    concept: status_count
+    endpoint: "GET /monitor_types/status/count"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 6
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.06]
     certification: {status: draft}
 
 relationships:

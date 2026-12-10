@@ -1,0 +1,574 @@
+# The 86 groups of the Site24x7 API reference (https://www.site24x7.com/help/api/) and how
+# s247cli covers them. docs/coverage.md, docs/ontology/CATALOG.md and catalog.html are
+# generated from this file (s247cli explain --export coverage|catalog|html).
+#
+# status: command, api_only, refused or skipped. detail is the markdown of the
+# "Command(s) or reason" column. concepts are the ontology concepts of the group.
+# not_live: the commands were built from docs samples and not called live.
+
+groups:
+  - number: 1
+    name: "Introduction"
+    status: skipped
+    detail: "No endpoints."
+    concepts: [api_version, data_center]
+    lineage: [api.group.01, doc.coverage]
+  - number: 2
+    name: "Getting Started"
+    status: command
+    commands: ["auth login", "auth status", "auth refresh", "auth logout"]
+    detail: "`auth login`, `auth status`, `auth refresh` and `auth logout`. `device_key` is refused (secret). `monitor_type_constants` via `api`."
+    concepts: [oauth_flow, oauth_scope, api_version, device_key, monitor_type, msp_customer]
+    lineage: [api.group.02, doc.coverage]
+  - number: 3
+    name: "Monitor Parameters"
+    status: api_only
+    detail: "Request-body reference for creating and updating monitors. One GET, `monitors/steps/{monitor_id}` (transaction monitor steps), via `api`."
+    concepts: [monitor_parameters, transaction_step]
+    lineage: [api.group.03, doc.coverage]
+  - number: 4
+    name: "Monitors"
+    status: command
+    commands: ["monitors list", "monitors get"]
+    detail: "`monitors list`, `monitors get`. `mute_alerts`, `monitors/{id}/monitor_groups` and `status_poll_now` via `api`. `monitor/poll_now` and `aws/external_id` are refused (side effects)."
+    concepts: [alert_mute, aws_external_id, aws_management_action, it_automation, monitor, monitor_group, poll_now]
+    lineage: [api.group.04, doc.coverage]
+  - number: 5
+    name: "VMware ESX/ESXi Server Metric Details"
+    status: api_only
+    detail: "Per-server metric details."
+    concepts: [esx_server_metrics]
+    lineage: [api.group.05, doc.coverage]
+  - number: 6
+    name: "Current Status"
+    status: command
+    commands: ["status"]
+    detail: "`status`. Group and type counts via `api`."
+    concepts: [current_status, status_count]
+    lineage: [api.group.06, doc.coverage]
+  - number: 7
+    name: "Basic Availability"
+    status: api_only
+    detail: "Wrong while an outage is open and the window ends before now, so `reports availability` uses the summary endpoint instead."
+    concepts: [basic_availability]
+    lineage: [api.group.07, doc.coverage]
+  - number: 8
+    name: "MSP"
+    status: command
+    commands: ["msp customers", "msp monitors", "msp status", "msp counts"]
+    detail: "`msp customers`, `msp monitors`, `msp status` and `msp counts` (scope `Site24x7.Msp.Read`). Per-MSP profiles, templates and audit via `api`. `msp/integration` is refused (secrets). Assign technician is a write."
+    concepts: [alarm_technician, audit_log, msp_integration, msp_monitor_status, msp_profile, msp_status_count, msp_subscription]
+    not_live: true
+    lineage: [api.group.08, doc.coverage]
+  - number: 9
+    name: "Business Units"
+    status: api_only
+    detail: "`Bu.Read`, niche."
+    concepts: [business_unit]
+    lineage: [api.group.09, doc.coverage]
+  - number: 10
+    name: "Summary Reports"
+    status: api_only
+    detail: "Summary reports."
+    concepts: [summary_report]
+    lineage: [api.group.10, doc.coverage]
+  - number: 11
+    name: "Availability Summary Reports"
+    status: command
+    commands: ["reports availability"]
+    detail: "`reports availability <monitor_id>`. Group, type and tag forms via `api`."
+    concepts: [availability_report]
+    lineage: [api.group.11, doc.coverage]
+  - number: 12
+    name: "Step Summary Reports"
+    status: api_only
+    detail: "Step summary reports."
+    concepts: [step_summary_report]
+    lineage: [api.group.12, doc.coverage]
+  - number: 13
+    name: "Busy Hours Report"
+    status: api_only
+    detail: "Busy hours report."
+    concepts: [busy_hours_report]
+    lineage: [api.group.13, doc.coverage]
+  - number: 14
+    name: "Health Trend Report"
+    status: api_only
+    detail: "Health trend report."
+    concepts: [health_trend_report]
+    lineage: [api.group.14, doc.coverage]
+  - number: 15
+    name: "Forecast Reports"
+    status: api_only
+    detail: "Forecast reports."
+    concepts: [forecast_report]
+    lineage: [api.group.15, doc.coverage]
+  - number: 16
+    name: "Top N Reports"
+    status: api_only
+    detail: "Top N reports."
+    concepts: [top_n_report]
+    lineage: [api.group.16, doc.coverage]
+  - number: 17
+    name: "Top N Availability Reports"
+    status: api_only
+    detail: "Top N availability reports."
+    concepts: [top_n_availability_report]
+    lineage: [api.group.17, doc.coverage]
+  - number: 18
+    name: "Bottom N Reports"
+    status: api_only
+    detail: "Bottom N reports."
+    concepts: [bottom_n_report]
+    lineage: [api.group.18, doc.coverage]
+  - number: 19
+    name: "Performance Reports"
+    status: command
+    commands: ["reports performance"]
+    detail: "`reports performance <monitor_id>`. Group, type and all-monitor forms via `api`."
+    concepts: [performance_report]
+    lineage: [api.group.19, doc.coverage]
+  - number: 20
+    name: "Custom Reports"
+    status: skipped
+    detail: "Write only: create, modify and delete custom and global benchmark reports. No GET."
+    concepts: [custom_report]
+    lineage: [api.group.20, doc.coverage]
+  - number: 21
+    name: "FQDN Report"
+    status: api_only
+    detail: "FQDN report."
+    concepts: [fqdn_report]
+    lineage: [api.group.21, doc.coverage]
+  - number: 22
+    name: "Outage and Alarms"
+    status: command
+    commands: ["reports outages", "reports alarms"]
+    detail: "`reports outages`, `reports alarms`."
+    concepts: [alarm, alarm_technician, outage, outage_comment]
+    lineage: [api.group.22, doc.coverage]
+  - number: 23
+    name: "SLA Reports"
+    status: command
+    commands: ["reports sla availability", "reports sla response", "reports sla composite", "reports sla summary"]
+    detail: "`reports sla availability`, `reports sla response`, `reports sla composite` and `reports sla summary`."
+    concepts: [sla_report, sla_summary]
+    not_live: true
+    lineage: [api.group.23, doc.coverage]
+  - number: 24
+    name: "Security Reports"
+    status: api_only
+    detail: "Security reports."
+    concepts: [security_report]
+    lineage: [api.group.24, doc.coverage]
+  - number: 25
+    name: "Log Report"
+    status: command
+    commands: ["logs monitor"]
+    detail: "`logs monitor`."
+    concepts: [poll]
+    lineage: [api.group.25, doc.coverage]
+  - number: 26
+    name: "RCA Report"
+    status: api_only
+    detail: "RCA report."
+    concepts: [rca]
+    lineage: [api.group.26, doc.coverage]
+  - number: 27
+    name: "Monitor Groups"
+    status: command
+    commands: ["monitors groups list", "monitors groups get"]
+    detail: "`monitors groups list` and `monitors groups get`."
+    concepts: [monitor_group]
+    lineage: [api.group.27, doc.coverage]
+  - number: 28
+    name: "Subgroups"
+    status: api_only
+    detail: "Subgroups. `monitors groups list --subgroups` lists them."
+    concepts: [subgroup]
+    lineage: [api.group.28, doc.coverage]
+  - number: 29
+    name: "Business View"
+    status: command
+    commands: ["monitors groups view"]
+    detail: "`monitors groups view <group_id>`."
+    concepts: [monitor_group]
+    not_live: true
+    lineage: [api.group.29, doc.coverage]
+  - number: 30
+    name: "Users"
+    status: command
+    commands: ["users list", "users get"]
+    detail: "`users list` and `users get`. Scope `Site24x7.Account.Read`. Email only with `--email`."
+    concepts: [user]
+    not_live: true
+    lineage: [api.group.30, doc.coverage]
+  - number: 31
+    name: "User Groups"
+    status: command
+    commands: ["users groups list", "users groups get"]
+    detail: "`users groups list` and `users groups get`."
+    concepts: [user_group]
+    not_live: true
+    lineage: [api.group.31, doc.coverage]
+  - number: 32
+    name: "Attribute Alert Groups"
+    status: api_only
+    detail: "Attribute alert groups."
+    concepts: [attribute_alert_group]
+    lineage: [api.group.32, doc.coverage]
+  - number: 33
+    name: "On-Call Schedules"
+    status: command
+    commands: ["oncall list", "oncall get"]
+    detail: "`oncall list` and `oncall get`."
+    concepts: [on_call_schedule]
+    not_live: true
+    lineage: [api.group.33, doc.coverage]
+  - number: 34
+    name: "Location Profiles"
+    status: command
+    commands: ["monitor-profiles location list", "monitor-profiles location get"]
+    detail: "`monitor-profiles location list` and `monitor-profiles location get`."
+    concepts: [location, location_profile]
+    not_live: true
+    lineage: [api.group.34, doc.coverage]
+  - number: 35
+    name: "Threshold Parameters"
+    status: skipped
+    detail: "Request-body reference only, no endpoints."
+    concepts: [threshold_parameters]
+    lineage: [api.group.35, doc.coverage]
+  - number: 36
+    name: "Threshold Profiles"
+    status: command
+    commands: ["monitor-profiles threshold list", "monitor-profiles threshold get"]
+    detail: "`monitor-profiles threshold list` and `monitor-profiles threshold get`."
+    concepts: [threshold_profile]
+    not_live: true
+    lineage: [api.group.36, doc.coverage]
+  - number: 37
+    name: "Time-based Threshold Profiles"
+    status: command
+    commands: ["monitor-profiles threshold list", "monitor-profiles threshold get"]
+    detail: "`monitor-profiles threshold list` and `monitor-profiles threshold get`. Same endpoint as 36; `profile_type` 3 is time based."
+    concepts: [threshold_profile, time_based_threshold]
+    not_live: true
+    lineage: [api.group.37, doc.coverage]
+  - number: 38
+    name: "Enhanced Notification Profiles"
+    status: command
+    commands: ["monitor-profiles notification list", "monitor-profiles notification get"]
+    detail: "`monitor-profiles notification list` and `monitor-profiles notification get`."
+    concepts: [notification_profile]
+    not_live: true
+    lineage: [api.group.38, doc.coverage]
+  - number: 39
+    name: "Resource Checks Profiles"
+    status: api_only
+    detail: "Get by ID only."
+    concepts: [resource_check_profile]
+    lineage: [api.group.39, doc.coverage]
+  - number: 40
+    name: "Resource Checks Parameters"
+    status: skipped
+    detail: "Request-body reference only, no endpoints."
+    concepts: [resource_check_parameters]
+    lineage: [api.group.40, doc.coverage]
+  - number: 41
+    name: "OAuth Providers"
+    status: refused
+    detail: "`oauth2_providers` returns client secrets."
+    concepts: [oauth_provider]
+    lineage: [api.group.41, doc.coverage]
+  - number: 42
+    name: "Web Tokens"
+    status: refused
+    detail: "`jwt` returns web tokens and credentials."
+    concepts: [web_token]
+    lineage: [api.group.42, doc.coverage]
+  - number: 43
+    name: "Email Templates"
+    status: api_only
+    detail: "Email templates."
+    concepts: [email_template]
+    lineage: [api.group.43, doc.coverage]
+  - number: 44
+    name: "Global Parameters"
+    status: api_only
+    detail: "Global parameters."
+    concepts: [global_parameter]
+    lineage: [api.group.44, doc.coverage]
+  - number: 45
+    name: "Audit Logs"
+    status: command
+    commands: ["audit list"]
+    detail: "`audit list`."
+    concepts: [audit_log]
+    not_live: true
+    lineage: [api.group.45, doc.coverage]
+  - number: 46
+    name: "IT Automation Parameters"
+    status: skipped
+    detail: "Request-body reference only, no endpoints."
+    concepts: [it_automation_parameters]
+    lineage: [api.group.46, doc.coverage]
+  - number: 47
+    name: "IT Automation"
+    status: command
+    commands: ["automations list", "automations get", "automations create", "automations update", "automations map"]
+    detail: "`automations list` and `automations get`. Writes: `automations create`, `automations update` and `automations map`."
+    concepts: [it_automation]
+    not_live: true
+    lineage: [api.group.47, doc.coverage]
+  - number: 48
+    name: "IT Automation Logs"
+    status: command
+    commands: ["automations logs"]
+    detail: "`automations logs`."
+    concepts: [automation_log]
+    not_live: true
+    lineage: [api.group.48, doc.coverage]
+  - number: 49
+    name: "Third-Party Integrations"
+    status: api_only
+    detail: "Third-party integrations. `integration/*` is refused (service keys and tokens)."
+    concepts: [third_party_integration]
+    lineage: [api.group.49, doc.coverage]
+  - number: 50
+    name: "Tags"
+    status: command
+    commands: ["tags list", "tags get", "tags monitors"]
+    detail: "`tags list`, `tags get` and `tags monitors`."
+    concepts: [tag]
+    not_live: true
+    lineage: [api.group.50, doc.coverage]
+  - number: 51
+    name: "Configuration Rules"
+    status: api_only
+    detail: "Configuration rules."
+    concepts: [configuration_rule]
+    lineage: [api.group.51, doc.coverage]
+  - number: 52
+    name: "Bulk Action"
+    status: api_only
+    detail: "Bulk action."
+    concepts: [bulk_action]
+    lineage: [api.group.52, doc.coverage]
+  - number: 53
+    name: "Schedule Maintenances"
+    status: command
+    commands: ["maintenance list", "maintenance get", "maintenance create", "maintenance update", "maintenance delete"]
+    detail: "`maintenance list` and `maintenance get`. Writes: `maintenance create`, `maintenance update` and `maintenance delete`."
+    concepts: [scheduled_maintenance]
+    not_live: true
+    lineage: [api.group.53, doc.coverage]
+  - number: 54
+    name: "Business Hours"
+    status: api_only
+    detail: "Business hours."
+    concepts: [business_hours]
+    lineage: [api.group.54, doc.coverage]
+  - number: 55
+    name: "Scheduled Reports"
+    status: api_only
+    detail: "Scheduled reports."
+    concepts: [scheduled_report]
+    lineage: [api.group.55, doc.coverage]
+  - number: 56
+    name: "Milestone Markers"
+    status: api_only
+    detail: "Milestone markers."
+    concepts: [milestone_marker]
+    lineage: [api.group.56, doc.coverage]
+  - number: 57
+    name: "SLA Settings"
+    status: api_only
+    detail: "SLA settings."
+    concepts: [sla_setting]
+    lineage: [api.group.57, doc.coverage]
+  - number: 58
+    name: "Status Pages"
+    status: command
+    commands: ["status-pages list", "status-pages get", "status-pages announcements"]
+    detail: "`status-pages list`, `status-pages get` and `status-pages announcements`."
+    concepts: [status_announcement, status_page]
+    not_live: true
+    lineage: [api.group.58, doc.coverage]
+  - number: 59
+    name: "Operations Dashboards"
+    status: command
+    commands: ["dashboards list", "dashboards get"]
+    detail: "`dashboards list` and `dashboards get`."
+    concepts: [operations_dashboard]
+    lineage: [api.group.59, doc.coverage]
+  - number: 60
+    name: "Uptime Buttons"
+    status: api_only
+    detail: "Uptime buttons."
+    concepts: [uptime_button]
+    lineage: [api.group.60, doc.coverage]
+  - number: 61
+    name: "Subscriptions"
+    status: api_only
+    detail: "Subscriptions."
+    concepts: [subscription]
+    lineage: [api.group.61, doc.coverage]
+  - number: 62
+    name: "Anomaly"
+    status: command
+    commands: ["anomalies list", "anomalies monitor", "anomalies group"]
+    detail: "`anomalies list`, `anomalies monitor` and `anomalies group`."
+    concepts: [anomaly, anomaly_setting]
+    not_live: true
+    lineage: [api.group.62, doc.coverage]
+  - number: 63
+    name: "APM Insight Applications"
+    status: command
+    commands: ["apm apps", "apm app"]
+    detail: "`apm apps` and `apm app`."
+    concepts: [apm_application]
+    not_live: true
+    lineage: [api.group.63, doc.coverage]
+  - number: 64
+    name: "APM Insight Instances"
+    status: command
+    commands: ["apm instances"]
+    detail: "`apm instances`."
+    concepts: [apm_instance]
+    not_live: true
+    lineage: [api.group.64, doc.coverage]
+  - number: 65
+    name: "APM Insight Metrics"
+    status: api_only
+    detail: "APM Insight metrics."
+    concepts: [apm_database_operation, apm_error, apm_transaction]
+    lineage: [api.group.65, doc.coverage]
+  - number: 66
+    name: "APM Insight Traces"
+    status: api_only
+    detail: "APM Insight traces."
+    concepts: [apm_trace]
+    lineage: [api.group.66, doc.coverage]
+  - number: 67
+    name: "APM Insight Reports"
+    status: api_only
+    detail: "APM Insight reports."
+    concepts: [apm_graph]
+    lineage: [api.group.67, doc.coverage]
+  - number: 68
+    name: "APM Insight JVM and IIS Metrics"
+    status: api_only
+    detail: "APM Insight JVM and IIS metrics."
+    concepts: [apm_runtime_metrics]
+    lineage: [api.group.68, doc.coverage]
+  - number: 69
+    name: "APM Insight Agent Configurations"
+    status: api_only
+    detail: "APM Insight agent configurations."
+    concepts: [apm_agent_config_profile]
+    lineage: [api.group.69, doc.coverage]
+  - number: 70
+    name: "RUM Applications"
+    status: command
+    commands: ["rum apps", "rum app"]
+    detail: "`rum apps` and `rum app`."
+    concepts: [rum_application]
+    not_live: true
+    lineage: [api.group.70, doc.coverage]
+  - number: 71
+    name: "RUM Application Metrics"
+    status: api_only
+    detail: "RUM application metrics."
+    concepts: [rum_metrics]
+    lineage: [api.group.71, doc.coverage]
+  - number: 72
+    name: "RUM Application Filterable Performance"
+    status: api_only
+    detail: "RUM filterable performance."
+    concepts: [rum_filterable_performance]
+    lineage: [api.group.72, doc.coverage]
+  - number: 73
+    name: "RUM Application Top 10 Report"
+    status: api_only
+    detail: "RUM top 10 report."
+    concepts: [rum_top_report]
+    lineage: [api.group.73, doc.coverage]
+  - number: 74
+    name: "RUM Application Top N Report"
+    status: api_only
+    detail: "RUM top N report."
+    concepts: [rum_top_report]
+    lineage: [api.group.74, doc.coverage]
+  - number: 75
+    name: "RUM Application Graph Data"
+    status: api_only
+    detail: "RUM graph data."
+    concepts: [rum_graph]
+    lineage: [api.group.75, doc.coverage]
+  - number: 76
+    name: "RUM Individual Transaction Details"
+    status: api_only
+    detail: "RUM individual transaction details."
+    concepts: [rum_transaction]
+    lineage: [api.group.76, doc.coverage]
+  - number: 77
+    name: "RUM Individual Transaction Graphs"
+    status: api_only
+    detail: "RUM individual transaction graphs."
+    concepts: [rum_transaction_graph]
+    lineage: [api.group.77, doc.coverage]
+  - number: 78
+    name: "RUM JS Errors"
+    status: api_only
+    detail: "RUM JS errors."
+    concepts: [rum_js_error]
+    lineage: [api.group.78, doc.coverage]
+  - number: 79
+    name: "RUM Resources"
+    status: api_only
+    detail: "RUM resources."
+    concepts: [rum_resource]
+    lineage: [api.group.79, doc.coverage]
+  - number: 80
+    name: "Azure"
+    status: api_only
+    detail: "Azure inventory."
+    concepts: [azure_inventory]
+    lineage: [api.group.80, doc.coverage]
+  - number: 81
+    name: "Note"
+    status: api_only
+    detail: "Note."
+    concepts: [monitor_note]
+    lineage: [api.group.81, doc.coverage]
+  - number: 82
+    name: "AppLog Log Types"
+    status: api_only
+    detail: "AppLog log types."
+    concepts: [log_type]
+    lineage: [api.group.82, doc.coverage]
+  - number: 83
+    name: "AppLog Log Profiles"
+    status: api_only
+    detail: "AppLog log profiles."
+    concepts: [log_profile]
+    lineage: [api.group.83, doc.coverage]
+  - number: 84
+    name: "Credential Profiles"
+    status: api_only
+    detail: "Credential profiles."
+    concepts: [credential_profile]
+    lineage: [api.group.84, doc.coverage]
+  - number: 85
+    name: "On-Premise Poller"
+    status: skipped
+    detail: "Write only, no GET."
+    concepts: [on_premise_poller]
+    lineage: [api.group.85, doc.coverage]
+  - number: 86
+    name: "On-Premise Poller Group"
+    status: skipped
+    detail: "Write only, no GET."
+    concepts: [on_premise_poller_group]
+    lineage: [api.group.86, doc.coverage]

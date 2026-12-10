@@ -197,6 +197,7 @@ type Card struct {
 	Enums         []string       `json:"enums,omitempty" yaml:"enums,omitempty"`
 	Metrics       []string       `json:"metrics,omitempty" yaml:"metrics,omitempty"`
 	Mappings      []CardMapping  `json:"mappings,omitempty" yaml:"mappings,omitempty"`
+	Endpoints     []CardEndpoint `json:"endpoints,omitempty" yaml:"endpoints,omitempty"`
 	Relationships []CardRel      `json:"relationships,omitempty" yaml:"relationships,omitempty"`
 	Notes         []string       `json:"notes,omitempty" yaml:"notes,omitempty"`
 	Flags         []string       `json:"flags,omitempty" yaml:"flags,omitempty"`
@@ -217,6 +218,18 @@ type CardMapping struct {
 	CLIField   string   `json:"cli_field,omitempty" yaml:"cli_field,omitempty"`
 	Meaning    string   `json:"meaning,omitempty" yaml:"meaning,omitempty"`
 	Flags      []string `json:"flags,omitempty" yaml:"flags,omitempty"`
+}
+
+// CardEndpoint is one endpoint of a concept, whether or not s247cli calls it.
+type CardEndpoint struct {
+	ID         string `json:"id" yaml:"id"`
+	Kind       string `json:"kind" yaml:"kind"`
+	Endpoint   string `json:"endpoint" yaml:"endpoint"`
+	APIVersion string `json:"api_version" yaml:"api_version"`
+	Scope      string `json:"scope" yaml:"scope"`
+	Group      int    `json:"group,omitempty" yaml:"group,omitempty"`
+	Command    string `json:"command,omitempty" yaml:"command,omitempty"`
+	Access     string `json:"access" yaml:"access"`
 }
 
 // CardRel is a relationship seen from one element.
@@ -292,6 +305,12 @@ func (o *Ontology) Card(id string) (Card, bool) {
 			}
 		}
 		c.Mappings = o.fieldsFor(id)
+		for _, m := range o.Mappings() {
+			if m.Concept == id {
+				c.Endpoints = append(c.Endpoints, CardEndpoint{ID: m.ID, Kind: m.Kind, Endpoint: m.Endpoint, APIVersion: m.APIVersion,
+					Scope: m.Scope, Group: m.Group, Command: m.Command, Access: m.CLIAccess()})
+			}
+		}
 		c.Relationships = o.relsOf(id)
 	case *Metric:
 		f := e.Formula
@@ -311,6 +330,8 @@ func (o *Ontology) Card(id string) (Card, bool) {
 		}
 	case *Mapping:
 		c.Concept = e.Concept
+		c.Endpoints = []CardEndpoint{{ID: e.ID, Kind: e.Kind, Endpoint: e.Endpoint, APIVersion: e.APIVersion,
+			Scope: e.Scope, Group: e.Group, Command: e.Command, Access: e.CLIAccess()}}
 		for i := range e.Fields {
 			c.Mappings = append(c.Mappings, o.cardMapping(e, &e.Fields[i]))
 		}

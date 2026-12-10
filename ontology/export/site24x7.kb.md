@@ -50,6 +50,26 @@ Flags: inferred (derived from data or code, not stated by Site24x7).
 
 Certification: draft.
 
+### Alarm technician (`alarm_technician`)
+
+The user an alarm is assigned to, set with Assign Technician (also at MSP level). The assignment is a write; the read APIs do not return it.
+
+Also called: assign technician, technician.
+
+Not the same as alarm_acknowledge: alarm_acknowledge is the console state; this is the write that assigns a user.
+
+Certification: draft.
+
+### Muted alerts (`alert_mute`)
+
+Alerts silenced for the whole account, or for chosen monitors and monitor groups, for a while. Monitoring goes on; only notifications stop. Mute Monitor Alerts reads, sets and clears it.
+
+Also called: mute alerts, unmute, muted monitors.
+
+Not the same as scheduled_maintenance: Maintenance pauses monitoring and keeps the time out of availability; muting only stops alerts.
+
+Certification: draft.
+
 ### Anomaly (`anomaly`)
 
 An unusual reading Site24x7's baseline model detected for a monitor at a location: the attribute (such as Response Time), the value, the baseline it was compared with and a severity. The baseline is the 95th percentile of the same hour over the past four weeks.
@@ -67,6 +87,14 @@ Note: The documented example requests severity=CONFIRMED,LIKELY but returns an I
 Note: The anomaly dashboard is not a flat list: it holds an array of monitors and an array of monitor groups, so s247cli omits meta.count there.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### Anomaly setting (`anomaly_setting`)
+
+Whether anomaly detection is on, and its scoring, per attribute group. Read with GET /anomaly_settings and changed with a PUT.
+
+Also called: anomaly settings.
 
 Certification: draft.
 
@@ -94,6 +122,14 @@ Also called: version header, Accept header.
 
 Certification: draft.
 
+### APM agent configuration profile (`apm_agent_config_profile`)
+
+Settings pushed to APM Insight agents of one agent type, with one default profile per type.
+
+Also called: agent configuration, agent config profile.
+
+Certification: draft.
+
 ### APM Insight application (`apm_application`)
 
 An application (for example a Java or .NET service) monitored by Site24x7 APM Insight through an agent, with its response time, throughput, errors and Apdex over a time window. It groups instances.
@@ -108,11 +144,43 @@ Note: response_time is milliseconds in the example values; throughput is per min
 
 Certification: draft.
 
+### APM database operation (`apm_database_operation`)
+
+A database call made by an APM Insight application, with its count and response time.
+
+Also called: db operation, database operations.
+
+Certification: draft.
+
+### APM error (`apm_error`)
+
+An error or exception recorded by an APM Insight agent.
+
+Also called: apm errors, exceptions.
+
+Certification: draft.
+
+### APM graph data (`apm_graph`)
+
+Time series behind the APM Insight graphs: response time, throughput and Apdex of an application, instance, transaction or database operation.
+
+Also called: apm reports, apm graph.
+
+Certification: draft.
+
 ### APM Insight instance (`apm_instance`)
 
 One agent (host and port) of an APM Insight application, with its type (java, dotnet, ...), agent version and performance.
 
 Also called: instance, apm instance, ins, instance_id.
+
+Certification: draft.
+
+### JVM and IIS metrics (`apm_runtime_metrics`)
+
+Runtime metrics of an APM Insight Java instance (JVM summary, garbage collection, threads, configuration) or an IIS application.
+
+Also called: jvm metrics, iis metrics, garbage collector.
 
 Certification: draft.
 
@@ -123,6 +191,24 @@ The time_window path segment of APM Insight and RUM requests: H (last hour), H3,
 Also called: time_window, time window.
 
 Note: Not the report period constants of other reports (period=...). s247cli sends --window as given and --date as SD/dd.mm.yyyy; any other value is refused before a request.
+
+Certification: draft.
+
+### APM trace (`apm_trace`)
+
+A recorded slow or failed transaction with its component break-up, kept by APM Insight.
+
+Also called: traces, transaction trace.
+
+Certification: draft.
+
+### APM transaction (`apm_transaction`)
+
+A web or background transaction of an APM Insight application or instance, with its response time, throughput, Apdex and errors.
+
+Also called: web transaction, background transaction, txn.
+
+Not the same as rum_transaction: A RUM transaction is measured in the browser; an APM transaction on the server.
 
 Certification: draft.
 
@@ -160,6 +246,14 @@ Flags: undocumented (not in the official Site24x7 docs).
 
 Certification: draft.
 
+### Attribute alert group (`attribute_alert_group`)
+
+A set of monitor attributes whose threshold breaches alert a chosen user group, with the list of attributes that can be used (Attribute Details).
+
+Also called: attribute groups, attribute alert groups, attribute details.
+
+Certification: draft.
+
 ### Audit log entry (`audit_log`)
 
 A record of a change or login in the Site24x7 account: when it happened, what kind of resource it touched, its ID and name, the action (remarks) and the parameters before and after.
@@ -187,6 +281,82 @@ Certification: draft.
 Up, down, maintenance and unmanaged time of one monitor over a report window, with counts, MTTR and MTBF; optionally broken down per location.
 
 Also called: uptime, uptime report, SLA report, availability summary.
+
+Certification: draft.
+
+### AWS external ID (`aws_external_id`)
+
+The external ID Site24x7 asks for when an AWS account is connected with a cross-account role. The GET that returns it generates a new one, so s247cli api refuses it.
+
+Also called: external id, aws external id.
+
+Certification: draft.
+
+### AWS management action (`aws_management_action`)
+
+A start, stop, reboot or similar action that Site24x7 sends to an AWS resource (EC2, RDS, Lightsail and others) through its monitor.
+
+Also called: aws actions, ec2 start stop.
+
+Certification: draft.
+
+### Azure inventory (`azure_inventory`)
+
+Inventory details of Azure resources discovered by an Azure monitor, by monitor type and optionally by monitor ID.
+
+Also called: azure, inventory details.
+
+Certification: draft.
+
+### Basic availability (`basic_availability`)
+
+Availability and downtime percentages and durations by monitor, group, type, tag or for all monitors, from /availability. s247cli reads the availability summary report instead, because this endpoint was seen to report an open outage as up time when the window ends before now.
+
+Also called: basic availability report.
+
+Not the same as availability_report: The availability summary report is what reports availability reads; it counts an open outage correctly.
+
+Certification: draft.
+
+### Bottom N report (`bottom_n_report`)
+
+The N monitors of a type with the lowest value of an attribute for a period, optionally within a group.
+
+Also called: bottom n.
+
+Certification: draft.
+
+### Bulk action (`bulk_action`)
+
+One change applied to many monitors at once (profiles, poll interval, alerting and so on), with a status of how many succeeded or failed.
+
+Also called: bulk actions, bulk update.
+
+Certification: draft.
+
+### Business hours (`business_hours`)
+
+Days and times that count as business hours. Reports, SLAs and notification profiles can be limited to them through business_hours_id.
+
+Also called: business hour, business_hours_id.
+
+Certification: draft.
+
+### Business unit (`business_unit`)
+
+A sub-account of a Business Units (BU) account, with its own monitors and license share. The BU endpoints need the Site24x7.Bu scopes.
+
+Also called: business units, bu.
+
+Not the same as msp_customer: An MSP customer is a separate customer account; a business unit is part of one organisation.
+
+Certification: draft.
+
+### Busy hours report (`busy_hours_report`)
+
+Response time or other attributes of a monitor grouped by hour of day or day of week (segment_type), to show when it is busiest.
+
+Also called: busy hours.
 
 Certification: draft.
 
@@ -230,11 +400,35 @@ Note: Text attributes use a different table (Text Threshold Condition Constants:
 
 Certification: draft.
 
+### Configuration rule (`configuration_rule`)
+
+A rule that applies settings (profiles, groups, tags) to monitors that match its criteria, when they are added or when the rule is run.
+
+Also called: configuration rules, rules.
+
+Certification: draft.
+
+### Credential profile (`credential_profile`)
+
+Stored credentials that monitors use to log in to a target. The list endpoint returns names and types, not passwords.
+
+Also called: credential profiles, credentials.
+
+Certification: draft.
+
 ### Current status (`current_status`)
 
 A snapshot of every monitor's latest status, grouped by monitor group, with the primary attribute value, down reason, how long the status has lasted, and per-location results.
 
 Also called: live status, dashboard status, status now.
+
+Certification: draft.
+
+### Custom report (`custom_report`)
+
+A report defined by the user (monitors, attributes, period), including the global benchmark report. The API only creates, changes and deletes them; it has no documented read.
+
+Also called: custom reports, global benchmark report.
 
 Certification: draft.
 
@@ -282,6 +476,14 @@ Note: Site24x7 has a dependency tree view in the console, but no API for it. The
 
 Certification: draft.
 
+### Device key (`device_key`)
+
+A secret key of the account that agents (server, APM, poller) use to register with Site24x7. The API reference documents a GET that returns it; s247cli api refuses that path and never prints it.
+
+Also called: device_key.
+
+Certification: draft.
+
 ### Down count (`down_count`)
 
 Number of times the monitor went down in the window (down_count). MTTR and MTBF divide by it.
@@ -315,6 +517,50 @@ Site24x7 reports durations as text such as "3 days 0 Hrs 0 Mins", "21 Hrs 53 Min
 Also called: duration, Hrs Mins.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### Email template (`email_template`)
+
+A custom email layout for alert emails, created and read through the Email Templates endpoints.
+
+Also called: email templates.
+
+Not the same as notification_template: Notification templates are a console feature with no API; email templates have one.
+
+Certification: draft.
+
+### VMware ESX/ESXi server metrics (`esx_server_metrics`)
+
+Metric details of one VMware ESX or ESXi server monitor, read by its server ID.
+
+Also called: esx server details, esxi metrics, vmware host metrics.
+
+Certification: draft.
+
+### Forecast report (`forecast_report`)
+
+A projection of a resource attribute (such as disk or memory use) of a monitor or monitor type, by day or by percentage.
+
+Also called: forecast.
+
+Not the same as capacity_planning: Capacity planning is a console view; the forecast report projects single attributes through the API.
+
+Certification: draft.
+
+### SSL and domain expiry report (`fqdn_report`)
+
+The FQDN report: SSL certificate and domain expiry dates of the monitored domains.
+
+Also called: fqdn report, ssl and domain expiry, domain expiry.
+
+Certification: draft.
+
+### Global parameter (`global_parameter`)
+
+A named value (static or computed by a function) that monitors can reference, for example in REST API requests.
+
+Also called: global parameters.
 
 Certification: draft.
 
@@ -360,6 +606,14 @@ Flags: inferred (derived from data or code, not stated by Site24x7).
 
 Certification: draft.
 
+### Health trend report (`health_trend_report`)
+
+Counts of downs, alarms and similar events per monitor, group, type or for all monitors, to show how health changes over time.
+
+Also called: trend report, health trend.
+
+Certification: draft.
+
 ### Gap (`investigate_gap`)
 
 Two different things the report calls gaps. An API gap (the "gaps" list) is a question the public API cannot answer, with what the report does instead and the console path to check by hand. An alerting gap (section alerting, "gaps") is a rule hit: a setting that could stop alerts from reaching anyone, with a severity of high, medium, low or info.
@@ -402,6 +656,14 @@ Note: Mapping an automation uses Update Monitor (version 2.1, Site24x7.Admin.Upd
 
 Certification: draft.
 
+### IT automation parameters (`it_automation_parameters`)
+
+The request-body reference of an IT automation, one table per action type (URL, email, script, AWS, server commands and so on). It has no endpoints of its own.
+
+Also called: automation parameters.
+
+Certification: draft.
+
 ### Last polled time (`last_polled`)
 
 When the monitor (or one location) last ran its check, in the Site24x7 date format.
@@ -423,6 +685,14 @@ Certification: draft.
 A named set of locations assigned to a monitor (location_profile_id). Reports list the profile with its locations under location_profiles.
 
 Also called: location_profile_id.
+
+Certification: draft.
+
+### Log profile (`log_profile`)
+
+An AppLogs profile: which files of which log type the agents collect, and from which monitors.
+
+Also called: log profiles, applog profile.
 
 Certification: draft.
 
@@ -459,6 +729,14 @@ Certification: draft.
 Time the monitor spent in a scheduled maintenance window (maintenance_duration). It is part of monitored time.
 
 Also called: maintenance, maintenance_duration, scheduled maintenance.
+
+Certification: draft.
+
+### Milestone marker (`milestone_marker`)
+
+A marker at a point in time on a monitor (a release, a change) shown on its graphs.
+
+Also called: milestone, markers.
 
 Certification: draft.
 
@@ -505,6 +783,22 @@ The monitor's display name. It is "display_name" in configuration and outage dat
 Also called: display_name, name, resource_name.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### Monitor note (`monitor_note`)
+
+A free-text note kept on a monitor, read, set and cleared with the Note endpoints.
+
+Also called: note, notes.
+
+Certification: draft.
+
+### Monitor parameters (`monitor_parameters`)
+
+The request-body fields for creating or updating a monitor, one table per monitor type (website, REST API, DNS, server and so on). Retrieve Monitor reads the same fields back.
+
+Also called: monitor parameters, monitor form fields.
 
 Certification: draft.
 
@@ -584,6 +878,14 @@ Flags: inferred (derived from data or code, not stated by Site24x7).
 
 Certification: draft.
 
+### MSP third-party integration (`msp_integration`)
+
+A third-party integration (webhook, PagerDuty, Slack, ServiceNow and others) defined at MSP level. Its settings hold service keys and tokens, so s247cli api refuses msp/integration.
+
+Also called: msp integrations.
+
+Certification: draft.
+
 ### MSP monitor status (`msp_monitor_status`)
 
 The status of one monitor in a customer account, with the time it was last polled and the reason it is down or in trouble, as seen from the MSP account.
@@ -592,11 +894,29 @@ Also called: global monitor status, customer wise monitor status.
 
 Certification: draft.
 
+### MSP profile (`msp_profile`)
+
+A location, threshold or notification profile, or an email template, that an MSP defines once at MSP level for its customer accounts.
+
+Also called: msp location profile, msp threshold profile, msp notification profile, msp email template.
+
+Certification: draft.
+
 ### MSP monitor counts (`msp_status_count`)
 
 The number of monitors in each status (up, down, trouble, critical, maintenance, suspended, discovery, configuration error) and in total for one customer account. The report is paged with from and limit and uses API version 2.1.
 
 Also called: customer wise monitor count, monitor count based on status.
+
+Certification: draft.
+
+### MSP customer subscription (`msp_subscription`)
+
+The plan, monitor and add-on limits and usage of each customer account of an MSP.
+
+Also called: customer subscriptions.
+
+Not the same as subscription: subscription is the account the token belongs to; this lists every customer account of an MSP.
 
 Certification: draft.
 
@@ -646,6 +966,16 @@ Flags: inferred (derived from data or code, not stated by Site24x7).
 
 Certification: draft.
 
+### OAuth provider (`oauth_provider`)
+
+An OAuth 2.0 provider configured so that REST API monitors can fetch tokens (client credentials or password grant). Its settings include client secrets, so s247cli api refuses oauth2_providers.
+
+Also called: oauth providers, oauth2 provider.
+
+Not the same as oauth_client: oauth_client is the Zoho client s247cli logs in with; an OAuth provider is used by monitors.
+
+Certification: draft.
+
 ### OAuth scope (`oauth_scope`)
 
 A permission requested at login. s247cli asks for four read scopes only. Each command's scope is listed by "s247cli schema".
@@ -671,6 +1001,22 @@ Also called: shift, shifts.
 Note: The API reference does not state the unit of duration; the examples read as hours.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### On-premise poller (`on_premise_poller`)
+
+A Site24x7 poller installed in a private network to monitor resources the cloud locations cannot reach. The API only configures a standby (failover) poller.
+
+Also called: poller, on-prem poller, standby poller.
+
+Certification: draft.
+
+### On-premise poller group (`on_premise_poller_group`)
+
+A set of on-premise pollers that share monitors, with primary and standby pollers. The API creates groups, changes members and redistributes monitors; it has no read.
+
+Also called: poller group.
 
 Certification: draft.
 
@@ -804,6 +1150,16 @@ Also called: partial, down_at, grouped polls.
 
 Certification: draft.
 
+### Poll now (`poll_now`)
+
+An on-demand check of a monitor outside its check frequency, and the status of that check. Starting one is a side effect, so s247cli api refuses GET /monitor/poll_now; GET /monitor/status_poll_now only reads its result.
+
+Also called: poll monitor, polling status, check now.
+
+Not the same as poll: A poll is any check; poll now is one started by hand.
+
+Certification: draft.
+
 ### Poll response time (`poll_response_time`)
 
 The response time of one poll in milliseconds, as a string. Other timing fields (dns_time, ssl_time, fb_time, con_time) break it down by phase.
@@ -920,6 +1276,22 @@ Note: Report data may stop at info.generated_time if that is before end_time.
 
 Certification: draft.
 
+### Resource check parameters (`resource_check_parameters`)
+
+The request-body reference of the checks a resource check profile can hold. It has no endpoints of its own.
+
+Also called: resource check parameters.
+
+Certification: draft.
+
+### Resource check profile (`resource_check_profile`)
+
+A profile of resource checks (files, directories, processes, services and so on) applied to server monitors. The API reads one by ID; it has no list.
+
+Also called: resource profile, resource checks.
+
+Certification: draft.
+
 ### RUM application (`rum_application`)
 
 A web or mobile application (type web, android, ios...) monitored by Real User Monitoring through a script or SDK. It reports unique users, sessions, errors, load time parts and how many users were satisfied, tolerating or frustrated against its Apdex threshold.
@@ -935,6 +1307,70 @@ Note: total_response_time has no documented unit; in the examples it equals fron
 Note: In the apps list, page_views and the limits belong to the account, not to each application.
 
 Flags: inferred (derived from data or code, not stated by Site24x7).
+
+Certification: draft.
+
+### RUM filterable performance (`rum_filterable_performance`)
+
+Performance of a RUM application for one metric type, optionally filtered by one or two dimensions (browser, device, country, connection).
+
+Also called: rum performance list.
+
+Certification: draft.
+
+### RUM graph data (`rum_graph`)
+
+Time series of a RUM application: response time split-up, throughput and the development summary.
+
+Also called: rum graph.
+
+Certification: draft.
+
+### RUM JavaScript error (`rum_js_error`)
+
+JavaScript errors seen by RUM in real browsers, as a summary and a list.
+
+Also called: js errors, javascript errors.
+
+Certification: draft.
+
+### RUM application metrics (`rum_metrics`)
+
+Geography, transaction, browser and device break-ups of a RUM application for a time window.
+
+Also called: rum geographic, rum browser, rum device.
+
+Certification: draft.
+
+### RUM resource (`rum_resource`)
+
+Performance of the resources (scripts, images, styles) a RUM application loads, overall and per domain.
+
+Also called: rum resources.
+
+Certification: draft.
+
+### RUM top report (`rum_top_report`)
+
+The top 10 or top N countries, regions or internet service providers of a RUM application by an attribute.
+
+Also called: rum top 10, rum top n, isp report.
+
+Certification: draft.
+
+### RUM transaction (`rum_transaction`)
+
+One page or transaction of a RUM application as measured in real browsers, read by its name.
+
+Also called: rum transaction details, individual transaction.
+
+Certification: draft.
+
+### RUM transaction graph (`rum_transaction_graph`)
+
+Time series of one RUM transaction: response time split-up, throughput and response time.
+
+Also called: rum transaction graphs.
 
 Certification: draft.
 
@@ -956,6 +1392,24 @@ Note: Update Maintenance takes the full body: s247cli reads the window first and
 
 Certification: draft.
 
+### Scheduled report (`scheduled_report`)
+
+A report Site24x7 generates and emails on a schedule (daily, weekly, monthly) to chosen users.
+
+Also called: scheduled reports, report schedule.
+
+Not the same as public_report: A public report is shared by link; a scheduled report is emailed.
+
+Certification: draft.
+
+### Security report (`security_report`)
+
+Brand reputation, SSL/TLS grade, RBL (blocklist) and website defacement reports of website monitors.
+
+Also called: brand reputation, rbl report, defacement report, ssl grade.
+
+Certification: draft.
+
 ### SLA report (`sla_report`)
 
 The result of one SLA for one monitor over a report window: the target (expected), what was achieved, and whether the target was met. There are availability, response time and composite SLAs. The SLA definitions (sla_id, targets, business hours) are set in Site24x7; the API reference has report endpoints only.
@@ -971,6 +1425,18 @@ Note: The report period is mandatory; s247cli defaults it to 30d.
 Note: Availability and composite rows have a result (targetname: Success, Poor...) and expected and achieved percentages; response time rows have overalltargets instead, with the share of time in each outcome.
 
 Note: totaltime and totalmaintenancetime have no documented unit and are not returned in compact output.
+
+Certification: draft.
+
+### SLA setting (`sla_setting`)
+
+An SLA definition: the availability and response time objectives for a set of monitors, which the SLA reports measure.
+
+Also called: sla settings, sla definition.
+
+Not the same as slo: An SLO is a console feature with no API; SLA settings have one.
+
+Not the same as sla_report: The SLA report measures against an SLA setting.
 
 Certification: draft.
 
@@ -1032,6 +1498,14 @@ Note: Only GET /announcement/{status_viewid} (auth token) is supported; the publ
 
 Certification: draft.
 
+### Step summary report (`step_summary_report`)
+
+Availability or response time of each step of a transaction monitor, by monitor (and location) or by group, for a report period.
+
+Also called: step summary.
+
+Certification: draft.
+
 ### Subgroup (`subgroup`)
 
 A monitor group nested inside another. GET /monitor_groups returns subgroups only with subgroup_required=true (s247cli --subgroups).
@@ -1039,6 +1513,22 @@ A monitor group nested inside another. GET /monitor_groups returns subgroups onl
 Also called: nested group, child group, subgroup_required.
 
 Flags: not_recorded (no recorded real response shows it).
+
+Certification: draft.
+
+### Subscription (`subscription`)
+
+The plan of the account: monitor, add-on and alert credit limits and how much of each is used.
+
+Also called: subscriptions, license, plan usage.
+
+Certification: draft.
+
+### Summary report (`summary_report`)
+
+A per-monitor (or group, type or all monitors) summary of availability and performance attributes for a report period.
+
+Also called: summary reports.
 
 Certification: draft.
 
@@ -1051,6 +1541,22 @@ Also called: tags, tag_id, tag_name, tag_value, label.
 Not the same as monitor_group: A group is a container with its own status; a tag is a label with no status of its own.
 
 Note: The colour (tag_color) is not in compact output.
+
+Certification: draft.
+
+### Third-party integration (`third_party_integration`)
+
+An alert integration with another service (webhook, PagerDuty, Slack, OpsGenie, ServiceNow, ConnectWise, EventBridge, Zendesk and others). GET /third_party_services lists them; the per-service GETs return keys and tokens and are refused by s247cli api.
+
+Also called: integrations, third party services, webhook, pagerduty, slack.
+
+Certification: draft.
+
+### Threshold parameters (`threshold_parameters`)
+
+The request-body reference of threshold attributes per monitor type, used when creating or updating threshold profiles. It has no endpoints of its own.
+
+Also called: threshold attributes.
 
 Certification: draft.
 
@@ -1084,6 +1590,38 @@ Not the same as monitor_status: Severity is part of a rule; status is the monito
 
 Certification: draft.
 
+### Time-based threshold profile (`time_based_threshold`)
+
+A threshold profile (profile_type 3) whose thresholds change with the time of day or week. It is read and written through the same /threshold_profiles endpoints as other threshold profiles.
+
+Also called: time based threshold, time-based threshold profile.
+
+Certification: draft.
+
+### Top N availability report (`top_n_availability_report`)
+
+The N monitors with the best availability for a period, for all monitors, a type or a group.
+
+Also called: top n availability.
+
+Certification: draft.
+
+### Top N report (`top_n_report`)
+
+The N monitors of a type with the highest value of an attribute (response time by default) for a period, optionally within a group.
+
+Also called: top n.
+
+Certification: draft.
+
+### Transaction step (`transaction_step`)
+
+One step of a REST API transaction or web transaction (browser) monitor: a request or a page in the sequence the monitor replays. The steps of a monitor are read with GET /monitors/steps/{monitor_id}.
+
+Also called: steps, monitor steps, transaction steps.
+
+Certification: draft.
+
 ### Unmanaged time (`unmanaged_time`)
 
 Time the monitor was suspended (unmanaged_duration). It is not part of monitored time and does not lower availability.
@@ -1091,6 +1629,14 @@ Time the monitor was suspended (unmanaged_duration). It is not part of monitored
 Also called: unmanaged, suspended time, unmanaged_duration.
 
 Note: The API docs sample has a location with 91 days unmanaged and still 93.36% available.
+
+Certification: draft.
+
+### Uptime button (`uptime_button`)
+
+An embeddable badge that shows the uptime of a monitor on a website. Its embed code is a share link; s247cli does not print share links.
+
+Also called: uptime buttons, uptime badge.
 
 Certification: draft.
 
@@ -1126,9 +1672,57 @@ Also called: user_role, role, access level.
 
 Certification: draft.
 
+### Web token (`web_token`)
+
+A token definition (JWT or similar) that REST API monitors fetch and send. It holds credentials, so s247cli api refuses jwt.
+
+Also called: jwt, web tokens.
+
+Certification: draft.
+
 ## Console-only features (no API)
 
 These exist in the Site24x7 web console but the API has no section for them, so s247cli cannot read them.
+
+### Account settings (`account_settings`)
+
+The My Account page (profile, time zone, preferences). No read API in /help/api.
+
+Also called: my account.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### ADDM flow map (`addm_flow_map`)
+
+The application discovery and dependency map. No API.
+
+Also called: addm, flow map.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Advanced analytics (`advanced_analytics`)
+
+Zoho Analytics reports on Site24x7 data. No API.
+
+Also called: zoho analytics.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### AI integrations (`ai_integration`)
+
+AI integrations and log forwarding settings. No API section.
+
+Also called: ai integrations, log forwarding.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
 
 ### Alarm acknowledge and assign (`alarm_acknowledge`)
 
@@ -1160,6 +1754,46 @@ Flags: ui_only (only seen in the web console, no API).
 
 Certification: draft.
 
+### Confirmed anomaly toggle (`anomaly_confirmation`)
+
+The console switch between detected and confirmed anomalies. Not documented in the anomaly API.
+
+Also called: confirmed anomalies, detected anomalies.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### APM business transaction rule (`apm_business_transaction_rule`)
+
+Rules that name and group APM business transactions, and request attributes. No API section.
+
+Also called: business transaction rules, request attributes.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### APM custom attributes and flow map (`apm_custom_attribute`)
+
+APM flow map, custom attributes and host license views. No API.
+
+Also called: custom attributes, apm flow map.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### APM process monitoring rule (`apm_process_rule`)
+
+Auto-profiler rules that decide which processes APM Insight instruments. No API section.
+
+Also called: auto profiler, process monitoring rules.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
 ### AppLogs saved search and alert (`applog_saved_search`)
 
 Saved searches, log tags and log alerts. Not in /help/api; only in the console and the knowledge base.
@@ -1180,6 +1814,26 @@ Flags: ui_only (only seen in the web console, no API).
 
 Certification: draft.
 
+### CDN report (`cdn_report`)
+
+CDN performance reports. No API section.
+
+Also called: cdn reports.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Custom dashboard (`custom_dashboard`)
+
+Custom dashboards and their widgets. No documented read API; s247cli dashboards reads operations dashboards only.
+
+Also called: custom dashboards, widgets.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
 ### Custom role (`custom_role`)
 
 A user role with chosen permissions. No API section.
@@ -1190,11 +1844,151 @@ Flags: ui_only (only seen in the web console, no API).
 
 Certification: draft.
 
+### Discovered resources (`discovered_resources`)
+
+Resources found by discovery but not yet monitored. No API.
+
+Also called: discovery.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Downloads (`downloads_page`)
+
+The console page to download agents and pollers. No API.
+
+Also called: agent download, poller download.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Help assistant (`help_assistant`)
+
+The in-app help assistant and onboarding checklist. No API.
+
+Also called: onboarding, quick links.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Kubernetes dashboards (`kubernetes_dashboard`)
+
+Kubernetes infrastructure dashboards. No API section.
+
+Also called: kubernetes.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### License usage tiles (`license_usage`)
+
+Basic, host and advanced license usage tiles and the confirmed anomalies counter of the monitor status page. Not in current_status.
+
+Also called: license tiles.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### LLM observability (`llm_observability`)
+
+LLM observability (beta) dashboards. No API section.
+
+Also called: llm, opentelemetry llm.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Meraki discovery (`meraki_discovery`)
+
+The Meraki organisation discovery wizard. Console only; discovered devices read back as monitors.
+
+Also called: meraki.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Mobile APM (`mobile_apm`)
+
+Mobile application performance monitoring. No API section.
+
+Also called: mobileapm, mobile apm.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Monitor import and export (`monitor_export`)
+
+Exporting monitors to CSV and importing them. Console only.
+
+Also called: export monitors, import monitors, csv export.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### NetFlow (`netflow`)
+
+Flow export configuration and NetFlow traffic views. No API section.
+
+Also called: flow export, netflow traffic.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Network discovery (`network_discovery`)
+
+Network device discovery and inventory. No API section.
+
+Also called: agentless discovery, device discovery.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### NOC view (`noc_view`)
+
+The full-screen network operations center layout of monitor status. The layout is console only; the data is current status.
+
+Also called: noc.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
 ### Notification template (`notification_template`)
 
 The message layout used for alerts. No API section.
 
 Also called: notification templates.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Plugin catalogue (`plugin_catalogue`)
+
+The catalogue of plugin integrations. No API.
+
+Also called: plugins.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### On-premise poller dashboards (`poller_health_dashboard`)
+
+Latency, high availability, health and inventory dashboards of on-premise pollers. No API.
+
+Also called: poller health dashboard.
 
 Flags: ui_only (only seen in the web console, no API).
 
@@ -1220,6 +2014,26 @@ Flags: ui_only (only seen in the web console, no API).
 
 Certification: draft.
 
+### Scheduled IT automation (`scheduled_it_automation`)
+
+IT automations run on a schedule. The list and form have no API section of their own.
+
+Also called: schedule it automation.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### SDN integrations (`sdn_integration`)
+
+Software-defined network integrations such as Arista CloudVision. No API section.
+
+Also called: sdn, cloudvision.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
 ### Service level objective (`slo`)
 
 An SLO tracked in the console. Not the same as the SLA settings API.
@@ -1235,6 +2049,26 @@ Certification: draft.
 A monitor group filled by rules instead of by hand. No API section.
 
 Also called: smart groups.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### VMware health dashboard (`vmware_health_dashboard`)
+
+The VMware health dashboard and child-type lists (datastores, resource pools and so on). Not documented as APIs.
+
+Also called: vmware dashboard, datastore list.
+
+Flags: ui_only (only seen in the web console, no API).
+
+Certification: draft.
+
+### Web performance tiles (`web_performance_tile`)
+
+Lighthouse, CDN report, Web Vitals, Apdex and industry rank tiles of a monitor summary. No documented API.
+
+Also called: lighthouse, web vitals, apdex tile, industry rank.
 
 Flags: ui_only (only seen in the web console, no API).
 
@@ -1988,28 +2822,107 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 
 ## Endpoints
 
-| Kind | Endpoint | API version | Scope | s247cli command | Concept |
+| Kind | Endpoint | API version | Scope | s247cli | Concept |
 |---|---|---|---|---|---|
+| read | `GET /apminsight/ins/agent_info` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/ins/agent_info` | APM Insight instance |
 | read | `GET /reports/alarm` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
 | read | `GET /reports/alarm/{id}` | 2.0 | Site24x7.Reports.Read | `reports alarms` | Alarm |
 | read | `GET /reports/anomaly/monitor_groups` | 2.0 | Site24x7.Reports.Read | `anomalies group` | Anomaly |
 | read | `GET /reports/anomaly` | 2.0 | Site24x7.Reports.Read | `anomalies list` | Anomaly |
 | read | `GET /reports/anomaly/monitors/type` | 2.0 | Site24x7.Reports.Read | `anomalies monitor` | Anomaly |
+| read | `GET /anomaly_settings` | 2.0 | Site24x7.Admin.Read | `s247cli api anomaly_settings` | Anomaly setting |
 | read | `GET /apminsight/app/{id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `apm app` | APM Insight application |
 | read | `GET /apminsight/app/{time_window}` | 2.0 | Site24x7.Reports.Read | `apm apps` | APM Insight application |
 | read | `GET /apminsight/ins/{time_window}` | 2.0 | Site24x7.Reports.Read | `apm instances` | APM Insight instance |
+| read | `GET /apminsight/{resource_type}/{resource_id}/graph/{attribute_type}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/graph/{attribute_type}/{time_window}` | APM graph data |
 | read | `GET /applog/search/{start}/{end}/1-{limit}/{desc\|asc}?query=` | 2.0 | Site24x7.Reports.Read | `logs search` | AppLogs entry |
+| read | `GET /attribute_details` | 2.0 | Site24x7.Admin.Read | `s247cli api attribute_details` | Attribute alert group |
 | read | `GET /audit_logs` | 2.0 | Site24x7.Operations.Read | `audit list` | Audit log entry |
 | read | `GET /it_automation/{id}` | 2.0 | Site24x7.Operations.Read | `automations get` | IT automation |
 | read | `GET /it_automation` | 2.0 | Site24x7.Operations.Read | `automations list` | IT automation |
 | read | `GET /it_automation/log_report` | 2.0 | Site24x7.Operations.Read | `automations logs` | Automation log |
 | read | `GET /reports/availability_summary/{id}` | 2.0 | Site24x7.Reports.Read | `reports availability` | Availability report |
+| read | `GET /reports/availability_summary/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/availability_summary/group/{group_id}` | Availability report |
+| read | `GET /reports/availability_summary/type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/availability_summary/type/{monitor_type}` | Availability report |
+| read | `GET /reports/availability_summary/tag/{monitor_type}/{tag_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/availability_summary/tag/{monitor_type}/{tag_id}` | Availability report |
+| read | `GET /reports/availability_summary` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/availability_summary` | Availability report |
+| read | `GET /availability/monitor/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api availability/monitor/{monitor_id}` | Basic availability |
+| read | `GET /availability/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api availability/group/{group_id}` | Basic availability |
+| read | `GET /availability/monitor_type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api availability/monitor_type/{monitor_type}` | Basic availability |
+| read | `GET /availability/tag/{tag_id}/monitor_type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api availability/tag/{tag_id}/monitor_type/{monitor_type}` | Basic availability |
+| read | `GET /availability` | 2.0 | Site24x7.Reports.Read | `s247cli api availability` | Basic availability |
+| read | `GET /reports/bottom_n/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/bottom_n/{monitor_type}` | Bottom N report |
+| read | `GET /reports/bottom_n/{monitor_type}/{attribute_name}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/bottom_n/{monitor_type}/{attribute_name}` | Bottom N report |
+| read | `GET /reports/brand_reputation/all` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/brand_reputation/all` | Security report |
+| read | `GET /rum/web/view/{application_id}/browser/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/browser/{time_window}` | RUM application metrics |
+| read | `GET /monitors/bulk_action/status` | 2.0 | Site24x7.Admin.Read | `s247cli api monitors/bulk_action/status` | Bulk action |
+| read | `GET /reports/busy_hours/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/busy_hours/{monitor_id}` | Busy hours report |
+| read | `GET /reports/anomaly/cloud/{parent_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/anomaly/cloud/{parent_id}` | Anomaly |
+| read | `GET /monitor_type_constants` | 2.0 | Site24x7.Admin.Read | `s247cli api monitor_type_constants` | Monitor type |
 | read | `GET /current_status` | 2.0 | Site24x7.Reports.Read | `status` | Current status |
+| read | `GET /current_status/type/{type}` | 2.0 | Site24x7.Reports.Read | `status` | Current status |
 | read | `GET /current_status/{id}` | 2.0 | Site24x7.Reports.Read | `status` | Current status |
+| read | `GET /current_status/group/{id}` | 2.0 | Site24x7.Reports.Read | `status` | Current status |
 | read | `GET /dashboard_views` | 2.0 | Site24x7.Reports.Read | `dashboards list` | Operations dashboard |
+| read | `GET /apminsight/{resource_type}/{resource_id}/db/graph/{graph_constant}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/db/graph/{graph_constant}/{time_window}` | APM graph data |
+| read | `GET /rum/web/view/{application_id}/developer/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/developer/{time_window}` | RUM graph data |
+| read | `GET /rum/web/view/{application_id}/device/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/device/{time_window}` | RUM application metrics |
+| read | `GET /device_key` | 2.0 | Site24x7.Admin.Read | refused by `api` | Device key |
+| read | `GET /rum/web/view/{application_id}/domain/info/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/domain/info/{time_window}` | RUM resource |
+| read | `GET /reports/forecast/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/forecast/{monitor_id}` | Forecast report |
+| read | `GET /reports/forecast/type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/forecast/type/{monitor_type}` | Forecast report |
+| read | `GET /aws/external_id` | 2.0 | Site24x7.Admin.Read | refused by `api` | AWS external ID |
+| read | `GET /rum/web/view/{application_id}/geographic/{attribute}/{limit}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/geographic/{attribute}/{limit}/{time_window}` | RUM application metrics |
+| read | `GET /reports/alarms` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/alarms` | Alarm |
+| read | `GET /reports/alarm/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/alarm/group/{group_id}` | Alarm |
+| read | `GET /apminsight/agent_config_profiles` | 2.0 | Site24x7.Admin.Read | `s247cli api apminsight/agent_config_profiles` | APM agent configuration profile |
+| read | `GET /apminsight/agent_config_profiles/{agent_type}` | 2.0 | Site24x7.Admin.Read | `s247cli api apminsight/agent_config_profiles/{agent_type}` | APM agent configuration profile |
+| read | `GET /reports/comments/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/comments/{monitor_id}` | Outage comment |
+| read | `GET /applog/logtype/{logtype_id}` | 2.0 | Site24x7.Operations.Read | `s247cli api applog/logtype/{logtype_id}` | Log type |
+| read | `GET /apminsight/default_agent_config_profile/{agent_type}` | 2.0 | Site24x7.Admin.Read | `s247cli api apminsight/default_agent_config_profile/{agent_type}` | APM agent configuration profile |
+| read | `GET /applog/log_profiles/{profile_id}` | 2.0 | Site24x7.Operations.Read | `s247cli api applog/log_profiles/{profile_id}` | Log profile |
+| read | `GET /reports/comments/{monitor_id}/{outage_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/comments/{monitor_id}/{outage_id}` | Outage comment |
+| read | `GET /reports/outage` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/outage` | Outage |
+| read | `GET /reports/outage/cloud/{parent_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/outage/cloud/{parent_id}` | Outage |
+| read | `GET /reports/outage/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/outage/group/{group_id}` | Outage |
+| read | `GET /reports/outage/tag/{tag_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/outage/tag/{tag_id}` | Outage |
+| read | `GET /scheduled_reports/{report_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api scheduled_reports/{report_id}` | Scheduled report |
+| read | `GET /sla_settings/{sla_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api sla_settings/{sla_id}` | SLA setting |
 | read | `GET /monitor_groups/{id}` | 2.1 | Site24x7.Admin.Read | `monitors groups get` | Monitor group |
 | read | `GET /monitor_group_view/{id}` | 2.0 | Site24x7.Admin.Read | `monitors groups view` | Monitor group |
 | read | `GET /monitor_groups` | 2.1 | Site24x7.Admin.Read | `monitors groups list` | Monitor group |
+| read | `GET /reports/trend/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/trend/{monitor_id}` | Health trend report |
+| read | `GET /reports/trend/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/trend/group/{group_id}` | Health trend report |
+| read | `GET /reports/trend/type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/trend/type/{monitor_type}` | Health trend report |
+| read | `GET /reports/trend` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/trend` | Health trend report |
+| read | `GET /apminsight/{resource_type}/{resource_id}/iis/details/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/iis/details/{time_window}` | JVM and IIS metrics |
+| read | `GET /reports/inventory/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/inventory/{monitor_type}` | Azure inventory |
+| read | `GET /rum/web/view/{application_id}/error/filter/list/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/error/filter/list/{time_window}` | RUM JavaScript error |
+| read | `GET /rum/web/view/{application_id}/error/filter/info/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/error/filter/info/{time_window}` | RUM JavaScript error |
+| read | `GET /apminsight/{resource_type}/{resource_id}/jvm/config` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/jvm/config` | JVM and IIS metrics |
+| read | `GET /apminsight/{resource_type}/{resource_id}/jvm/gc/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/jvm/gc/{time_window}` | JVM and IIS metrics |
+| read | `GET /apminsight/{resource_type}/{resource_id}/jvm/summary/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/jvm/summary/{time_window}` | JVM and IIS metrics |
+| read | `GET /apminsight/{resource_type}/{resource_id}/jvm/threads/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/jvm/threads/{time_window}` | JVM and IIS metrics |
+| read | `GET /apminsight/{resource_type}/{resource_id}/bgtxn/list/{limit}/{attribute_type}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/bgtxn/list/{limit}/{attribute_type}/{time_window}` | APM transaction |
+| read | `GET /apminsight/{resource_type}/{resource_id}/db/list/{limit}/{attribute_type}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/db/list/{limit}/{attribute_type}/{time_window}` | APM database operation |
+| read | `GET /apminsight/{resource_type}/{resource_id}/error/list/{limit}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/error/list/{limit}/{time_window}` | APM error |
+| read | `GET /milestone` | 2.0 | Site24x7.Admin.Read | `s247cli api milestone` | Milestone marker |
+| read | `GET /apminsight/{resource_type}/{resource_id}/tr/list/{limit}/{attr_trc_constant}/{threshold_level}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/tr/list/{limit}/{attr_trc_constant}/{threshold_level}/{time_window}` | APM trace |
+| read | `GET /apminsight/{resource_type}/{resource_id}/txn/list/{limit}/{attribute_type}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/txn/list/{limit}/{attribute_type}/{time_window}` | APM transaction |
+| read | `GET /attribute_groups` | 2.0 | Site24x7.Admin.Read | `s247cli api attribute_groups` | Attribute alert group |
+| read | `GET /business_hours` | 2.0 | Site24x7.Admin.Read | `s247cli api business_hours` | Business hours |
+| read | `GET /rules` | 2.0 | Site24x7.Admin.Read | `s247cli api rules` | Configuration rule |
+| read | `GET /email_templates` | 2.0 | Site24x7.Admin.Read | `s247cli api email_templates` | Email template |
+| read | `GET /global_parameters` | 2.0 | Site24x7.Admin.Read | `s247cli api global_parameters` | Global parameter |
+| read | `GET /third_party_services` | 2.0 | Site24x7.Admin.Read | `s247cli api third_party_services` | Third-party integration |
+| read | `GET /applog/log_profiles` | 2.0 | Site24x7.Operations.Read | `s247cli api applog/log_profiles` | Log profile |
+| read | `GET /applog/logtypes` | 2.0 | Site24x7.Operations.Read | `s247cli api applog/logtypes` | Log type |
+| read | `GET /oauth2_providers` | 2.0 | Site24x7.Admin.Read | refused by `api` | OAuth provider |
+| read | `GET /credential_profiles` | 2.0 | Site24x7.Admin.Read | `s247cli api credential_profiles` | Credential profile |
+| read | `GET /scheduled_reports` | 2.0 | Site24x7.Reports.Read | `s247cli api scheduled_reports` | Scheduled report |
+| read | `GET /sla_settings` | 2.0 | Site24x7.Admin.Read | `s247cli api sla_settings` | SLA setting |
+| read | `GET /uptime_buttons` | 2.0 | Site24x7.Reports.Read | `s247cli api uptime_buttons` | Uptime button |
+| read | `GET /jwt` | 2.0 | Site24x7.Admin.Read | refused by `api` | Web token |
 | read | `GET /location_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles location get` | Location profile |
 | read | `GET /location_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles location list` | Location profile |
 | read | `GET /location_template` | 2.0 | Site24x7.Reports.Read | `logs monitor` | Monitoring location |
@@ -2018,39 +2931,346 @@ Mistakes that give a wrong reading of a number. Each entry names the metric it b
 | read | `GET /maintenance` | 2.0 | Site24x7.Operations.Read | `maintenance list` | Scheduled maintenance |
 | read | `GET /monitors/{id}` | 2.1 | Site24x7.Admin.Read | `monitors get` | Monitor |
 | read | `GET /monitors` | 2.0 | Site24x7.Admin.Read | `monitors list` | Monitor |
+| read | `GET /msp/audit_logs` | 2.0 | Site24x7.Operations.Read | `s247cli api msp/audit_logs` | Audit log entry |
 | read | `GET /msp/customers/monitors/status/count` | 2.1 | Site24x7.Msp.Read | `msp counts` | MSP monitor counts |
 | read | `GET /short/msp/customers` | 2.0 | Site24x7.Msp.Read | `msp customers` | MSP customer account |
+| read | `GET /msp/email_templates/{template_id}` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/email_templates/{template_id}` | MSP profile |
+| read | `GET /msp/email_templates` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/email_templates` | MSP profile |
+| read | `GET /msp/location_profiles/{profile_id}` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/location_profiles/{profile_id}` | MSP profile |
+| read | `GET /msp/location_profiles` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/location_profiles` | MSP profile |
 | read | `GET /msp/monitors/status` | 2.0 | Site24x7.Msp.Read | `msp monitors` | MSP monitor status |
+| read | `GET /msp/notification_profiles/{profile_id}` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/notification_profiles/{profile_id}` | MSP profile |
+| read | `GET /msp/notification_profiles` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/notification_profiles` | MSP profile |
 | read | `GET /msp/customers/monitors/status` | 2.0 | Site24x7.Msp.Read | `msp status` | MSP monitor status |
+| read | `GET /msp/integration/connectwise/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/integration/fresh_service/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/integration/opsgenie/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/integration/pager_duty/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/integration/service_now/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/integration/slack/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/integration/telegram/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/third_party_services` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/third_party_services` | MSP third-party integration |
+| read | `GET /msp/integration/webhooks/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/integration/zen_desk/{service_id}` | 2.0 | Site24x7.Msp.Read | refused by `api` | MSP third-party integration |
+| read | `GET /msp/threshold_profiles/{profile_id}` | 2.1 | Site24x7.Msp.Read | `s247cli api msp/threshold_profiles/{profile_id}` | MSP profile |
+| read | `GET /msp/threshold_profiles` | 2.1 | Site24x7.Msp.Read | `s247cli api msp/threshold_profiles` | MSP profile |
+| read | `GET /mute_alerts` | 2.0 | Site24x7.Operations.Read | `s247cli api mute_alerts` | Muted alerts |
 | read | `GET /notification_profiles/{id}` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification get` | Notification profile |
 | read | `GET /notification_profiles` | 2.0 | Site24x7.Admin.Read | `monitor-profiles notification list` | Notification profile |
 | read | `GET /on_call_schedules/{id}` | 2.0 | Site24x7.Admin.Read | `oncall get` | On-call schedule |
 | read | `GET /on_call_schedules` | 2.0 | Site24x7.Admin.Read | `oncall list` | On-call schedule |
 | read | `GET /reports/outage/{id}` | 2.0 | Site24x7.Reports.Read | `reports outages` | Outage |
+| read | `GET /rum/web/view/{application_id}/resources/overview/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/resources/overview/{time_window}` | RUM resource |
 | read | `GET /reports/performance/{id}` | 2.0 | Site24x7.Reports.Read | `reports performance` | Performance report |
+| read | `GET /rum/web/view/{application_id}/performance/list/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/performance/list/{time_window}` | RUM filterable performance |
+| read | `GET /reports/performance/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/performance/group/{group_id}` | Performance report |
+| read | `GET /reports/performance/type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/performance/type/{monitor_type}` | Performance report |
+| read | `GET /reports/performance` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/performance` | Performance report |
+| read | `GET /monitor/poll_now/{monitor_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Poll now |
+| read | `GET /monitor/status_poll_now/{monitor_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api monitor/status_poll_now/{monitor_id}` | Poll now |
+| read | `GET /reports/rbl/all` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/rbl/all` | Security report |
+| read | `GET /monitors/rca/{monitor_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api monitors/rca/{monitor_id}` | Root cause analysis |
+| read | `GET /rum/web/view/{application_id}/wt/graph/rtandthroughput/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/wt/graph/rtandthroughput/{time_window}` | RUM transaction graph |
+| read | `GET /rum/web/view/{application_id}/wt/graph/responsetime/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/wt/graph/responsetime/{time_window}` | RUM transaction graph |
+| read | `GET /rum/web/view/{application_id}/graph/responsetime/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/graph/responsetime/{time_window}` | RUM graph data |
+| read | `GET /rum/web/view/{application_id}/wt/graph/rtStacked/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/wt/graph/rtStacked/{time_window}` | RUM transaction graph |
+| read | `GET /monitors/steps/{monitor_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api monitors/steps/{monitor_id}` | Transaction step |
+| read | `GET /announcement` | 2.0 | Site24x7.Reports.Read | `s247cli api announcement` | Status page announcement |
+| read | `GET /integration/bigpanda/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /business_hours/{business_hours_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api business_hours/{business_hours_id}` | Business hours |
+| read | `GET /rules/{rule_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api rules/{rule_id}` | Configuration rule |
+| read | `GET /integration/connectwise/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /email_templates/{template_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api email_templates/{template_id}` | Email template |
+| read | `GET /integration/event_bridge/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /integration/fresh_desk/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /integration/fresh_service/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /integration/hipchat/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /monitors/name/{name}` | 2.1 | Site24x7.Admin.Read | `monitors get` | Monitor |
+| read | `GET /monitor_groups/status/count/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api monitor_groups/status/count/{group_id}` | Status count |
+| read | `GET /monitors/{monitor_id}/monitor_groups` | 2.0 | Site24x7.Admin.Read | `s247cli api monitors/{monitor_id}/monitor_groups` | Monitor group |
+| read | `GET /monitor_types/status/count` | 2.0 | Site24x7.Reports.Read | `s247cli api monitor_types/status/count` | Status count |
+| read | `GET /monitors/notes/{monitor_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api monitors/notes/{monitor_id}` | Monitor note |
+| read | `GET /oauth2_providers/{provider_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | OAuth provider |
+| read | `GET /dashboard_views/{id}` | 2.0 | Site24x7.Reports.Read | `dashboards get` | Operations dashboard |
+| read | `GET /integration/opsgenie/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /integration/pager_duty/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /resource_profile/{profile_id}` | 2.1 | Site24x7.Admin.Read | `s247cli api resource_profile/{profile_id}` | Resource check profile |
+| read | `GET /integration/service_now/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /integration/slack/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /integration/stride/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /subgroups/{group_id}` | 2.0 | Site24x7.Admin.Read | `s247cli api subgroups/{group_id}` | Subgroup |
+| read | `GET /integration/telegram/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /threshold_profiles/{id}` | 2.1 | Site24x7.Admin.Read | `monitor-profiles threshold get` | Time-based threshold profile |
+| read | `GET /uptime_buttons/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api uptime_buttons/{monitor_id}` | Uptime button |
+| read | `GET /integration/webhooks/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
+| read | `GET /integration/zen_desk/{service_id}` | 2.0 | Site24x7.Admin.Read | refused by `api` | Third-party integration |
 | read | `GET /rum/web/view/{id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `rum app` | RUM application |
 | read | `GET /rum/web/view/userapps/{time_window}` | 2.0 | Site24x7.Reports.Read | `rum apps` | RUM application |
+| read | `GET /apminsight/{resource_type}/{resource_id}/bgtxn/{txn_id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/bgtxn/{txn_id}/{time_window}` | APM transaction |
+| read | `GET /apminsight/{resource_type}/{resource_id}/db/{operation_id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/db/{operation_id}/{time_window}` | APM database operation |
+| read | `GET /apminsight/ins/{instance_id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/ins/{instance_id}/{time_window}` | APM Insight instance |
+| read | `GET /apminsight/{resource_type}/{resource_id}/tr/{trace_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/tr/{trace_id}` | APM trace |
+| read | `GET /apminsight/{resource_type}/{resource_id}/{txn_type}/{txn_id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/{txn_type}/{txn_id}/{time_window}` | APM transaction |
 | read | `GET /reports/sla_reports/availability` | 2.0 | Site24x7.Reports.Read | `reports sla availability` | SLA report |
 | read | `GET /reports/sla_reports/composite` | 2.0 | Site24x7.Reports.Read | `reports sla composite` | SLA report |
 | read | `GET /reports/sla_reports/response` | 2.0 | Site24x7.Reports.Read | `reports sla response` | SLA report |
 | read | `GET /reports/sla_reports/executive_summary/{group_id}` | 2.0 | Site24x7.Reports.Read | `reports sla summary` | SLA executive summary |
+| read | `GET /reports/fqdn/ssl_domain_reports` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/fqdn/ssl_domain_reports` | SSL and domain expiry report |
+| read | `GET /reports/ssl_cert/all` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/ssl_cert/all` | Security report |
 | read | `GET /monitors/status/count` | 2.0 | Site24x7.Reports.Read | `status` | Status count |
 | read | `GET /announcement/{status_viewid}` | 2.0 | Site24x7.Operations.Read | `status-pages announcements` | Status page announcement |
 | read | `GET /status_dashboards/{id}` | 2.0 | Site24x7.Reports.Read | `status-pages get` | Status page |
 | read | `GET /status_dashboards` | 2.0 | Site24x7.Reports.Read | `status-pages list` | Status page |
+| read | `GET /reports/step_summary/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/step_summary/group/{group_id}` | Step summary report |
+| read | `GET /reports/step_summary/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/step_summary/{monitor_id}` | Step summary report |
+| read | `GET /bu/business_units/subscriptions` | 2.0 | Site24x7.Bu.Read | `s247cli api bu/business_units/subscriptions` | Business unit |
+| read | `GET /subscriptions` | 2.0 | Site24x7.Account.Read | `s247cli api subscriptions` | Subscription |
+| read | `GET /msp/customers/subscriptions` | 2.0 | Site24x7.Msp.Read | `s247cli api msp/customers/subscriptions` | MSP customer subscription |
+| read | `GET /reports/summary/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/summary/{monitor_id}` | Summary report |
+| read | `GET /reports/summary/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/summary/group/{group_id}` | Summary report |
+| read | `GET /reports/summary/type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/summary/type/{monitor_type}` | Summary report |
+| read | `GET /reports/summary` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/summary` | Summary report |
 | read | `GET /tags/{id}` | 2.0 | Site24x7.Admin.Read | `tags get` | Tag |
 | read | `GET /tags/{id}/monitors` | 2.0 | Site24x7.Admin.Read | `tags monitors` | Tag |
 | read | `GET /tags` | 2.0 | Site24x7.Admin.Read | `tags list` | Tag |
 | read | `GET /threshold_profiles/{id}` | 2.1 | Site24x7.Admin.Read | `monitor-profiles threshold get` | Threshold profile |
 | read | `GET /threshold_profiles` | 2.1 | Site24x7.Admin.Read | `monitor-profiles threshold list` | Threshold profile |
+| read | `GET /rum/web/view/{application_id}/graph/throughput/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/graph/throughput/{time_window}` | RUM graph data |
+| read | `GET /rum/web/view/{application_id}/wt/graph/throughput/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/wt/graph/throughput/{time_window}` | RUM transaction graph |
+| read | `GET /rum/web/view/{application_id}/geographic/{attribute}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/geographic/{attribute}/{time_window}` | RUM top report |
+| read | `GET /rum/web/view/{application_id}/geographic/{attribute}/{country}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/geographic/{attribute}/{country}/{time_window}` | RUM top report |
+| read | `GET /rum/web/view/{application_id}/isp/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/isp/{time_window}` | RUM top report |
+| read | `GET /reports/availability/top_n/group/{group_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/availability/top_n/group/{group_id}` | Top N availability report |
+| read | `GET /reports/availability/top_n/type/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/availability/top_n/type/{monitor_type}` | Top N availability report |
+| read | `GET /reports/availability/top_n` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/availability/top_n` | Top N availability report |
+| read | `GET /rum/web/view/{application_id}/geographic/{attribute}/{limit}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/geographic/{attribute}/{limit}/{time_window}` | RUM top report |
+| read | `GET /rum/web/view/{application_id}/geographic/{country}/{attribute}/{limit}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/geographic/{country}/{attribute}/{limit}/{time_window}` | RUM top report |
+| read | `GET /rum/web/view/{application_id}/isp/{limit}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/isp/{limit}/{time_window}` | RUM top report |
+| read | `GET /reports/top_n/{monitor_type}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/top_n/{monitor_type}` | Top N report |
+| read | `GET /reports/top_n/{monitor_type}/{attribute_name}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/top_n/{monitor_type}/{attribute_name}` | Top N report |
+| read | `GET /rum/web/view/{id}/{time_window}` | 2.0 | Site24x7.Reports.Read | `rum app` | RUM transaction |
+| read | `GET /rum/web/view/{application_id}/wt/list/avgRT/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api rum/web/view/{application_id}/wt/list/avgRT/{time_window}` | RUM application metrics |
 | read | `GET /users/{id}` | 2.0 | Site24x7.Account.Read | `users get` | User |
 | read | `GET /user_groups/{id}` | 2.0 | Site24x7.Admin.Read | `users groups get` | User group |
 | read | `GET /user_groups` | 2.0 | Site24x7.Admin.Read | `users groups list` | User group |
 | read | `GET /users` | 2.0 | Site24x7.Account.Read | `users list` | User |
+| read | `GET /esx_server_details/{esx_server_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api esx_server_details/{esx_server_id}` | VMware ESX/ESXi server metrics |
+| read | `GET /apminsight/{resource_type}/{resource_id}/{txn_type}/{txn_id}/graph/{graph_constant}/{time_window}` | 2.0 | Site24x7.Reports.Read | `s247cli api apminsight/{resource_type}/{resource_id}/{txn_type}/{txn_id}/graph/{graph_constant}/{time_window}` | APM graph data |
+| read | `GET /reports/website_defacement/{monitor_id}` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/website_defacement/{monitor_id}` | Security report |
+| read | `GET /reports/website_defacement/all` | 2.0 | Site24x7.Reports.Read | `s247cli api reports/website_defacement/all` | Security report |
+| write | `PUT /integration/thirdparty_service/activate/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /monitors/activate/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | Monitor |
+| write | `POST /milestone` | 2.0 | Site24x7.Admin.Create | not implemented | Milestone marker |
+| write | `PUT /pollergroup/updatesettings` | 2.0 | Site24x7.Admin.Update | not implemented | On-premise poller group |
+| write | `PUT /monitors/notes/{monitor_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Monitor note |
+| write | `POST /reports/comments/{monitor_id}/{outage_id}` | 2.0 | Site24x7.Reports.Create | not implemented | Outage comment |
+| write | `PUT /anomaly_settings/{attribute_group_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Anomaly setting |
+| write | `PUT /msp/alarms/technician` | 2.0 | Site24x7.Msp.Update | not implemented | Alarm technician |
+| write | `PUT /alarms/technician` | 2.0 | Site24x7.Operations.Update | not implemented | Alarm technician |
 | write | `POST /it_automation` | 2.0 | Site24x7.Operations.Create | `automations create` | IT automation |
 | write | `PUT /monitors/{monitor_id}` | 2.1 | Site24x7.Admin.Update | `automations map` | IT automation |
 | write | `PUT /it_automation/{action_id}` | 2.0 | Site24x7.Operations.Update | `automations update` | IT automation |
+| write | `PUT /aws/management_actions/analytics/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | AWS management action |
+| write | `PUT /aws/management_actions/ec2/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | AWS management action |
+| write | `PUT /aws/management_actions/lightsail_database/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | AWS management action |
+| write | `PUT /aws/management_actions/lightsail_instance/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | AWS management action |
+| write | `PUT /aws/management_actions/ec2/name/{instance_id}` | 2.0 | Site24x7.Operations.Update | not implemented | AWS management action |
+| write | `PUT /aws/management_actions/rds/name/{instance_id}` | 2.0 | Site24x7.Operations.Update | not implemented | AWS management action |
+| write | `PUT /aws/management_actions/rds/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | AWS management action |
+| write | `PUT /poller/{primary_poller_id}/configure_ha_poller/{failover_poller_id}` | 2.0 | Site24x7.Admin.Update | not implemented | On-premise poller |
+| write | `PUT /monitors/bulk_action` | 2.0 | Site24x7.Admin.Update | not implemented | Bulk action |
+| write | `POST /applog/logtype` | 2.0 | Site24x7.Operations.Create | not implemented | Log type |
+| write | `POST /applog/log_profiles` | 2.0 | Site24x7.Operations.Create | not implemented | Log profile |
+| write | `POST /reports/custom` | 2.0 | Site24x7.Reports.Create | not implemented | Custom report |
+| write | `POST /reports/custom/global_benchmark_report` | 2.0 | Site24x7.Reports.Create | not implemented | Custom report |
+| write | `POST /status_dashboards` | 2.0 | Site24x7.Reports.Create | not implemented | Status page |
+| write | `POST /apminsight/agent_config_profile` | 2.0 | Site24x7.Admin.Create | not implemented | APM agent configuration profile |
+| write | `POST /announcement/{status_viewid}` | 2.0 | Site24x7.Operations.Create | not implemented | Status page announcement |
+| write | `POST /attribute_groups` | 2.0 | Site24x7.Admin.Create | not implemented | Attribute alert group |
+| write | `POST /integration/bigpanda` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /business_hours` | 2.0 | Site24x7.Admin.Create | not implemented | Business hours |
+| write | `POST /integration/connectwise` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /credential_profile` | 2.0 | Site24x7.Admin.Create | not implemented | Credential profile |
+| write | `POST /email_templates` | 2.0 | Site24x7.Admin.Create | not implemented | Email template |
+| write | `POST /integration/event_bridge` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /integration/fresh_desk` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /integration/fresh_service` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /global_parameters` | 2.0 | Site24x7.Admin.Create | not implemented | Global parameter |
+| write | `POST /integration/hipchat` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /location_profiles` | 2.0 | Site24x7.Admin.Create | not implemented | Location profile |
+| write | `POST /monitors` | 2.1 | Site24x7.Admin.Create | not implemented | Monitor |
+| write | `POST /monitor_groups` | 2.1 | Site24x7.Admin.Create | not implemented | Monitor group |
+| write | `POST /users` | 2.0 | Site24x7.Account.Create | not implemented | User |
+| write | `POST /notification_profiles` | 2.0 | Site24x7.Admin.Create | not implemented | Notification profile |
+| write | `POST /oauth2_providers` | 2.0 | Site24x7.Admin.Create | not implemented | OAuth provider |
+| write | `POST /on_call_schedules` | 2.0 | Site24x7.Admin.Create | not implemented | On-call schedule |
+| write | `POST /monitors` | 2.0 | Site24x7.Admin.Create | not implemented | On-premise poller group |
+| write | `POST /dashboard_views` | 2.0 | Site24x7.Reports.Create | not implemented | Operations dashboard |
+| write | `POST /integration/opsgenie` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `PUT /reports/outage/name/{display_name}` | 2.0 | Site24x7.Reports.Update | not implemented | Outage |
+| write | `PUT /reports/outage/{monitor_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Outage |
+| write | `POST /integration/pager_duty` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /resource_profile` | 2.1 | Site24x7.Admin.Create | not implemented | Resource check profile |
+| write | `POST /integration/service_now` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /sla_settings` | 2.0 | Site24x7.Admin.Create | not implemented | SLA setting |
+| write | `POST /integration/slack` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /integration/stride` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /subgroups` | 2.0 | Site24x7.Admin.Create | not implemented | Subgroup |
+| write | `POST /tags` | 2.0 | Site24x7.Admin.Create | not implemented | Tag |
+| write | `POST /integration/telegram` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /threshold_profiles` | 2.1 | Site24x7.Admin.Create | not implemented | Threshold profile |
+| write | `POST /threshold_profiles` | 2.0 | Site24x7.Admin.Create | not implemented | Time-based threshold profile |
+| write | `POST /uptime_buttons` | 2.0 | Site24x7.Reports.Create | not implemented | Uptime button |
+| write | `POST /user_groups` | 2.0 | Site24x7.Admin.Create | not implemented | User group |
+| write | `POST /jwt` | 2.0 | Site24x7.Admin.Create | not implemented | Web token |
+| write | `POST /integration/webhooks` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `POST /integration/zen_desk` | 2.0 | Site24x7.Admin.Create | not implemented | Third-party integration |
+| write | `DELETE /milestone` | 2.0 | Site24x7.Admin.Delete | not implemented | Milestone marker |
+| write | `DELETE /status_dashboards/{status_viewid}` | 2.0 | Site24x7.Reports.Delete | not implemented | Status page |
+| write | `DELETE /threshold_profiles/{profile_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Threshold profile |
+| write | `DELETE /threshold_profiles/{profile_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Time-based threshold profile |
+| write | `DELETE /apminsight/app/{application_id}/tr` | 2.0 | Site24x7.Admin.Delete | not implemented | APM trace |
+| write | `DELETE /announcement/{status_viewid}/{announcement_id}` | 2.0 | Site24x7.Operations.Delete | not implemented | Status page announcement |
+| write | `DELETE /credential_profile/{profile_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Credential profile |
+| write | `DELETE /location_profiles/{profile_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Location profile |
+| write | `DELETE /apminsight/app/{application_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | APM Insight application |
+| write | `DELETE /attribute_groups/{group_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Attribute alert group |
+| write | `DELETE /it_automation/{action_id}` | 2.0 | Site24x7.Operations.Delete | not implemented | IT automation |
+| write | `DELETE /business_hours/{business_hours_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Business hours |
+| write | `DELETE /reports/comments/{monitor_id}/{outage_id}` | 2.0 | Site24x7.Reports.Delete | not implemented | Outage comment |
+| write | `DELETE /apminsight/agent_config_profile/{profile_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | APM agent configuration profile |
+| write | `DELETE /rules/{rule_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Configuration rule |
+| write | `DELETE /reports/custom/{report_id}` | 2.0 | Site24x7.Reports.Delete | not implemented | Custom report |
+| write | `DELETE /email_templates/{template_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Email template |
+| write | `DELETE /global_parameters/{parameter_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Global parameter |
+| write | `DELETE /apminsight/ins/{instance_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | APM Insight instance |
+| write | `DELETE /integration/thirdparty_service/{service_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Third-party integration |
+| write | `DELETE /applog/log_profiles/{profile_id}` | 2.0 | Site24x7.Operations.Delete | not implemented | Log profile |
+| write | `DELETE /applog/logtype/{logtype_id}` | 2.0 | Site24x7.Operations.Delete | not implemented | Log type |
+| write | `DELETE /monitors/{monitor_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Monitor |
+| write | `DELETE /monitors/name/{display_name}` | 2.0 | Site24x7.Admin.Delete | not implemented | Monitor |
+| write | `DELETE /monitor_groups/{group_id}` | 2.1 | Site24x7.Admin.Delete | not implemented | Monitor group |
+| write | `DELETE /monitors` | 2.0 | Site24x7.Admin.Delete | not implemented | Monitor |
+| write | `DELETE /monitors/notes/{monitor_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Monitor note |
+| write | `DELETE /notification_profiles/{profile_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Notification profile |
+| write | `DELETE /oauth2_providers/{provider_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | OAuth provider |
+| write | `DELETE /on_call_schedules/{on_call_schedule_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | On-call schedule |
+| write | `DELETE /dashboard_views/{dashboard_viewid}` | 2.0 | Site24x7.Reports.Delete | not implemented | Operations dashboard |
+| write | `DELETE /reports/outage/{monitor_id}/{outage_id}` | 2.0 | Site24x7.Reports.Delete | not implemented | Outage |
+| write | `DELETE /scheduled_reports/{report_id}` | 2.0 | Site24x7.Reports.Delete | not implemented | Scheduled report |
+| write | `DELETE /apminsight/{resource_type}/{resource_id}/tr/{instance_id}_{txn_id}_{collection_time}` | 2.0 | Site24x7.Admin.Delete | not implemented | APM trace |
+| write | `DELETE /sla_settings/{sla_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | SLA setting |
+| write | `DELETE /subgroups/{group_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Subgroup |
+| write | `DELETE /tags/{tag_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Tag |
+| write | `DELETE /uptime_buttons/{monitor_id}` | 2.0 | Site24x7.Reports.Delete | not implemented | Uptime button |
+| write | `DELETE /users/{user_id}` | 2.0 | Site24x7.Account.Delete | not implemented | User |
+| write | `DELETE /user_groups/{user_group_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | User group |
+| write | `DELETE /jwt/{token_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Web token |
+| write | `DELETE /monitors/client_certificate/{monitor_id}` | 2.0 | Site24x7.Admin.Delete | not implemented | Monitor |
+| write | `PUT /monitors/uptime_check/disable/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | Monitor |
+| write | `PUT /monitors/client_certificate/{monitor_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Monitor |
+| write | `PUT /monitors/uptime_check/enable/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | Monitor |
+| write | `PUT /end_maintenance` | 2.0 | Site24x7.Operations.Update | not implemented | Scheduled maintenance |
+| write | `PUT /end_maintenance/name` | 2.0 | Site24x7.Operations.Update | not implemented | Scheduled maintenance |
+| write | `PUT /it_automation/execute` | 2.0 | Site24x7.Operations.Update | not implemented | IT automation |
 | write | `POST /maintenance` | 2.0 | Site24x7.Operations.Create | `maintenance create` | Scheduled maintenance |
 | write | `DELETE /maintenance/{maintenance_id}` | 2.0 | Site24x7.Operations.Delete | `maintenance delete` | Scheduled maintenance |
 | write | `PUT /maintenance/{maintenance_id}` | 2.0 | Site24x7.Operations.Update | `maintenance update` | Scheduled maintenance |
+| write | `POST /apminsight/app/{application_id}/manage` | 2.0 | Site24x7.Admin.Create | not implemented | APM Insight application |
+| write | `POST /apminsight/ins/{instance_id}/manage` | 2.0 | Site24x7.Admin.Create | not implemented | APM Insight instance |
+| write | `PUT /reports/mark_downtime/{monitor_id}/{outage_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Outage |
+| write | `PUT /reports/mark_maintenance/{monitor_id}/{outage_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Outage |
+| write | `PUT /reports/custom/{report_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Custom report |
+| write | `PUT /reports/custom/global_benchmark_report/{report_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Custom report |
+| write | `POST /msp/email_templates` | 2.0 | Site24x7.Msp.Create | not implemented | MSP profile |
+| write | `DELETE /msp/email_templates/{template_id}` | 2.0 | Site24x7.Msp.Delete | not implemented | MSP profile |
+| write | `PUT /msp/email_templates/{template_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP profile |
+| write | `POST /msp/location_profiles` | 2.0 | Site24x7.Msp.Create | not implemented | MSP profile |
+| write | `DELETE /msp/location_profiles/{profile_id}` | 2.0 | Site24x7.Msp.Delete | not implemented | MSP profile |
+| write | `PUT /msp/location_profiles/{profile_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP profile |
+| write | `POST /msp/notification_profiles` | 2.0 | Site24x7.Msp.Create | not implemented | MSP profile |
+| write | `DELETE /msp/notification_profiles/{profile_id}` | 2.0 | Site24x7.Msp.Delete | not implemented | MSP profile |
+| write | `PUT /msp/notification_profiles/{profile_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP profile |
+| write | `POST /msp/integration/connectwise` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/connectwise/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/fresh_service` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/fresh_service/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/opsgenie` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/opsgenie/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/pager_duty` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/pager_duty/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/service_now` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/service_now/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/slack` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/slack/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/telegram` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/telegram/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `DELETE /msp/integration/thirdparty_service/{service_id}` | 2.0 | Site24x7.Msp.Delete | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/webhooks` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/webhooks/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/integration/zen_desk` | 2.0 | Site24x7.Msp.Create | not implemented | MSP third-party integration |
+| write | `PUT /msp/integration/zen_desk/{service_id}` | 2.0 | Site24x7.Msp.Update | not implemented | MSP third-party integration |
+| write | `POST /msp/threshold_profiles` | 2.1 | Site24x7.Msp.Create | not implemented | MSP profile |
+| write | `DELETE /msp/threshold_profiles/{profile_id}` | 2.1 | Site24x7.Msp.Delete | not implemented | MSP profile |
+| write | `PUT /msp/threshold_profiles/{profile_id}` | 2.1 | Site24x7.Msp.Update | not implemented | MSP profile |
+| write | `PUT /mute_alerts` | 2.0 | Site24x7.Operations.Update | not implemented | Muted alerts |
+| write | `DELETE /unmute_alerts` | 2.0 | Site24x7.Operations.Delete | not implemented | Muted alerts |
+| write | `PUT /monitors/pollergroup/redistribute/{poller_group_id}` | 2.0 | Site24x7.Admin.Update | not implemented | On-premise poller group |
+| write | `PUT /rules/run_rule/{rule_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Configuration rule |
+| write | `POST /scheduled_reports` | 2.0 | Site24x7.Reports.Create | not implemented | Scheduled report |
+| write | `POST /start_maintenance` | 2.0 | Site24x7.Operations.Create | not implemented | Scheduled maintenance |
+| write | `POST /start_maintenance/name` | 2.0 | Site24x7.Operations.Create | not implemented | Scheduled maintenance |
+| write | `PUT /integration/thirdparty_service/suspend/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /monitors/suspend/{monitor_id}` | 2.0 | Site24x7.Operations.Update | not implemented | Monitor |
+| write | `POST /apminsight/app/{application_id}/unmanage` | 2.0 | Site24x7.Admin.Create | not implemented | APM Insight application |
+| write | `POST /apminsight/ins/{instance_id}/unmanage` | 2.0 | Site24x7.Admin.Create | not implemented | APM Insight instance |
+| write | `PUT /unmute_specific_alerts` | 2.0 | Site24x7.Operations.Update | not implemented | Muted alerts |
+| write | `PUT /credential_profile/{profile_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Credential profile |
+| write | `PUT /location_profiles/{profile_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Location profile |
+| write | `PUT /status_dashboards/{status_viewid}` | 2.0 | Site24x7.Reports.Update | not implemented | Status page |
+| write | `PUT /apminsight/agent_config_profile/{profile_id}` | 2.0 | Site24x7.Admin.Update | not implemented | APM agent configuration profile |
+| write | `PUT /announcement/{status_viewid}/{announcement_id}` | 2.0 | Site24x7.Operations.Update | not implemented | Status page announcement |
+| write | `PUT /attribute_groups/{group_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Attribute alert group |
+| write | `PUT /integration/bigpanda/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /business_hours/{business_hours_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Business hours |
+| write | `PUT /integration/connectwise/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /applog/logtype/{logtype_id}` | 2.0 | Site24x7.Operations.Update | not implemented | Log type |
+| write | `PUT /email_templates/{template_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Email template |
+| write | `PUT /integration/event_bridge/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /integration/fresh_desk/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /integration/fresh_service/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /global_parameters/{parameter_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Global parameter |
+| write | `PUT /integration/hipchat/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /bu/business_units/license/{user_id}` | 2.0 | Site24x7.Bu.Update | not implemented | Business unit |
+| write | `PUT /applog/log_profiles/{profile_id}` | 2.0 | Site24x7.Operations.Update | not implemented | Log profile |
+| write | `PUT /milestone` | 2.0 | Site24x7.Admin.Update | not implemented | Milestone marker |
+| write | `PUT /monitor_groups/{group_id}` | 2.1 | Site24x7.Admin.Update | not implemented | Monitor group |
+| write | `PUT /monitor_groups/add_monitors` | 2.0 | Site24x7.Admin.Update | not implemented | Monitor group |
+| write | `PUT /monitor_groups/add_monitors/name` | 2.0 | Site24x7.Admin.Update | not implemented | Monitor group |
+| write | `PUT /monitors/{monitor_id}/monitor_groups` | 2.0 | Site24x7.Admin.Update | not implemented | Monitor group |
+| write | `PUT /notification_profiles/{profile_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Notification profile |
+| write | `PUT /oauth2_providers/{provider_id}` | 2.0 | Site24x7.Admin.Update | not implemented | OAuth provider |
+| write | `PUT /on_call_schedules/{on_call_schedule_id}` | 2.0 | Site24x7.Admin.Update | not implemented | On-call schedule |
+| write | `PUT /dashboard_views/{dashboard_viewid}` | 2.0 | Site24x7.Reports.Update | not implemented | Operations dashboard |
+| write | `PUT /integration/opsgenie/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /reports/comments/{monitor_id}/{outage_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Outage comment |
+| write | `PUT /reports/comments/{monitor_id}/{outage_id}/{comment_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Outage comment |
+| write | `PUT /integration/pager_duty/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /resource_profile/{profile_id}` | 2.1 | Site24x7.Admin.Update | not implemented | Resource check profile |
+| write | `PUT /scheduled_reports/{report_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Scheduled report |
+| write | `PUT /integration/service_now/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /sla_settings/{sla_id}` | 2.0 | Site24x7.Admin.Update | not implemented | SLA setting |
+| write | `PUT /integration/slack/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /subgroups/{group_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Subgroup |
+| write | `PUT /tags/{tag_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Tag |
+| write | `PUT /integration/telegram/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /threshold_profiles/{profile_id}` | 2.1 | Site24x7.Admin.Update | not implemented | Threshold profile |
+| write | `PUT /threshold_profiles/{profile_id}` | 2.1 | Site24x7.Admin.Update | not implemented | Time-based threshold profile |
+| write | `PUT /uptime_buttons/{monitor_id}` | 2.0 | Site24x7.Reports.Update | not implemented | Uptime button |
+| write | `PUT /users/{user_id}` | 2.0 | Site24x7.Account.Update | not implemented | User |
+| write | `PUT /user_groups/{user_group_id}` | 2.0 | Site24x7.Admin.Update | not implemented | User group |
+| write | `PUT /jwt/{token_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Web token |
+| write | `PUT /integration/webhooks/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /integration/stride/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
+| write | `PUT /integration/zen_desk/{service_id}` | 2.0 | Site24x7.Admin.Update | not implemented | Third-party integration |
 

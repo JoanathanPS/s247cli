@@ -38,6 +38,38 @@ concepts:
     lineage: [api.msp_counts, fx.docs.msp_customers_count, code.t8]
     certification: {status: draft}
 
+  - id: msp_subscription
+    name: "MSP customer subscription"
+    definition: "The plan, monitor and add-on limits and usage of each customer account of an MSP."
+    synonyms: ["customer subscriptions"]
+    not_to_confuse:
+      - {term: subscription, difference: "subscription is the account the token belongs to; this lists every customer account of an MSP."}
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: msp_profile
+    name: "MSP profile"
+    definition: "A location, threshold or notification profile, or an email template, that an MSP defines once at MSP level for its customer accounts."
+    synonyms: ["msp location profile", "msp threshold profile", "msp notification profile", "msp email template"]
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: msp_integration
+    name: "MSP third-party integration"
+    definition: "A third-party integration (webhook, PagerDuty, Slack, ServiceNow and others) defined at MSP level. Its settings hold service keys and tokens, so s247cli api refuses msp/integration."
+    synonyms: ["msp integrations"]
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: business_unit
+    name: "Business unit"
+    definition: "A sub-account of a Business Units (BU) account, with its own monitors and license share. The BU endpoints need the Site24x7.Bu scopes."
+    synonyms: ["business units", "bu"]
+    not_to_confuse:
+      - {term: msp_customer, difference: "An MSP customer is a separate customer account; a business unit is part of one organisation."}
+    lineage: [api.group.09]
+    certification: {status: draft}
+
 mappings:
   - id: map.msp_customers
     kind: read
@@ -45,6 +77,7 @@ mappings:
     endpoint: GET /short/msp/customers
     api_version: "2.0"
     scope: Site24x7.Msp.Read
+    group: 2
     command: msp customers
     fixture: docs/msp_customers.json
     flags: [not_recorded]
@@ -60,6 +93,7 @@ mappings:
     endpoint: GET /msp/monitors/status
     api_version: "2.0"
     scope: Site24x7.Msp.Read
+    group: 8
     command: msp monitors
     fixture: docs/msp_monitors_status.json
     flags: [not_recorded]
@@ -80,6 +114,7 @@ mappings:
     endpoint: GET /msp/customers/monitors/status
     api_version: "2.0"
     scope: Site24x7.Msp.Read
+    group: 8
     command: msp status
     fixture: docs/msp_customers_status.json
     flags: [not_recorded]
@@ -101,6 +136,7 @@ mappings:
     endpoint: GET /msp/customers/monitors/status/count
     api_version: "2.1"
     scope: Site24x7.Msp.Read
+    group: 8
     command: msp counts
     fixture: docs/msp_customers_count.json
     flags: [not_recorded]
@@ -117,6 +153,1038 @@ mappings:
       - {path: "data.customers[].discovery.count", type: Integer, cli: discovery}
       - {path: "data.customers[].configuration_error.count", type: Integer, cli: configuration_error}
     lineage: [api.msp_counts, fx.docs.msp_customers_count, code.t8]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.msp_audit_logs
+    name: "MSP Audit Logs"
+    kind: read
+    concept: audit_log
+    endpoint: "GET /msp/audit_logs"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_email_templates_email_templates_get
+    name: "MSP Email Templates (GET /msp/email_templates/{template_id})"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/email_templates/{template_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_email_templates_email_templates_list
+    name: "MSP Email Templates (GET /msp/email_templates)"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/email_templates"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_location_profiles_location_profiles_get
+    name: "MSP Location Profiles (GET /msp/location_profiles/{profile_id})"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/location_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_location_profiles_location_profiles_list
+    name: "MSP Location Profiles (GET /msp/location_profiles)"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/location_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_notification_profiles_notification_profiles_get
+    name: "MSP Notification Profiles (GET /msp/notification_profiles/{profile_id})"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/notification_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_notification_profiles_notification_profiles_list
+    name: "MSP Notification Profiles (GET /msp/notification_profiles)"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/notification_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_connectwise_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/connectwise/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/connectwise/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_fresh_service_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/fresh_service/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/fresh_service/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_opsgenie_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/opsgenie/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/opsgenie/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_pager_duty_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/pager_duty/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/pager_duty/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_service_now_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/service_now/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/service_now/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_slack_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/slack/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/slack/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_telegram_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/telegram/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/telegram/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_third_party_services_list
+    name: "MSP ThirdParty Integrations (GET /msp/third_party_services)"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/third_party_services"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_webhooks_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/webhooks/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/webhooks/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_thirdparty_integrations_zen_desk_get
+    name: "MSP ThirdParty Integrations (GET /msp/integration/zen_desk/{service_id})"
+    kind: read
+    concept: msp_integration
+    endpoint: "GET /msp/integration/zen_desk/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: refused
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_threshold_profiles_threshold_profiles_get
+    name: "MSP Threshold Profiles (GET /msp/threshold_profiles/{profile_id})"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/threshold_profiles/{profile_id}"
+    api_version: "2.1"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.msp_threshold_profiles_threshold_profiles_list
+    name: "MSP Threshold Profiles (GET /msp/threshold_profiles)"
+    kind: read
+    concept: msp_profile
+    endpoint: "GET /msp/threshold_profiles"
+    api_version: "2.1"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.subscriptions_across_customer_accounts
+    name: "Subscriptions across Customer Accounts"
+    kind: read
+    concept: msp_subscription
+    endpoint: "GET /msp/customers/subscriptions"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Read
+    group: 8
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: map.subscription
+    name: "Subscription"
+    kind: read
+    concept: business_unit
+    endpoint: "GET /bu/business_units/subscriptions"
+    api_version: "2.0"
+    scope: Site24x7.Bu.Read
+    group: 9
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.09]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.assign_technician
+    name: "Assign Technician"
+    kind: write
+    write:
+      effect: "Assigns Technician."
+      reversible: "partly"
+    concept: alarm_technician
+    endpoint: "PUT /msp/alarms/technician"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_email_templates_email_templates_create
+    name: "MSP Email Templates (POST /msp/email_templates)"
+    kind: write
+    write:
+      effect: "MSP Email Templates: creates one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "POST /msp/email_templates"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_email_templates_email_templates_delete
+    name: "MSP Email Templates (DELETE /msp/email_templates/{template_id})"
+    kind: write
+    write:
+      effect: "MSP Email Templates: deletes one."
+      reversible: "no"
+    concept: msp_profile
+    endpoint: "DELETE /msp/email_templates/{template_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Delete
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_email_templates_email_templates_update
+    name: "MSP Email Templates (PUT /msp/email_templates/{template_id})"
+    kind: write
+    write:
+      effect: "MSP Email Templates: changes one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "PUT /msp/email_templates/{template_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_location_profiles_location_profiles_create
+    name: "MSP Location Profiles (POST /msp/location_profiles)"
+    kind: write
+    write:
+      effect: "MSP Location Profiles: creates one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "POST /msp/location_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_location_profiles_location_profiles_delete
+    name: "MSP Location Profiles (DELETE /msp/location_profiles/{profile_id})"
+    kind: write
+    write:
+      effect: "MSP Location Profiles: deletes one."
+      reversible: "no"
+    concept: msp_profile
+    endpoint: "DELETE /msp/location_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Delete
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_location_profiles_location_profiles_update
+    name: "MSP Location Profiles (PUT /msp/location_profiles/{profile_id})"
+    kind: write
+    write:
+      effect: "MSP Location Profiles: changes one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "PUT /msp/location_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_notification_profiles_notification_profiles_create
+    name: "MSP Notification Profiles (POST /msp/notification_profiles)"
+    kind: write
+    write:
+      effect: "MSP Notification Profiles: creates one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "POST /msp/notification_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_notification_profiles_notification_profiles_delete
+    name: "MSP Notification Profiles (DELETE /msp/notification_profiles/{profile_id})"
+    kind: write
+    write:
+      effect: "MSP Notification Profiles: deletes one."
+      reversible: "no"
+    concept: msp_profile
+    endpoint: "DELETE /msp/notification_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Delete
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_notification_profiles_notification_profiles_update
+    name: "MSP Notification Profiles (PUT /msp/notification_profiles/{profile_id})"
+    kind: write
+    write:
+      effect: "MSP Notification Profiles: changes one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "PUT /msp/notification_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_connectwise_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/connectwise)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/connectwise"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_connectwise_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/connectwise/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/connectwise/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_fresh_service_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/fresh_service)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/fresh_service"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_fresh_service_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/fresh_service/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/fresh_service/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_opsgenie_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/opsgenie)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/opsgenie"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_opsgenie_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/opsgenie/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/opsgenie/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_pager_duty_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/pager_duty)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/pager_duty"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_pager_duty_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/pager_duty/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/pager_duty/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_service_now_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/service_now)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/service_now"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_service_now_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/service_now/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/service_now/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_slack_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/slack)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/slack"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_slack_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/slack/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/slack/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_telegram_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/telegram)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/telegram"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_telegram_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/telegram/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/telegram/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_thirdparty_service_delete
+    name: "MSP ThirdParty Integrations (DELETE /msp/integration/thirdparty_service/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: deletes one."
+      reversible: "no"
+    concept: msp_integration
+    endpoint: "DELETE /msp/integration/thirdparty_service/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Delete
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_webhooks_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/webhooks)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/webhooks"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_webhooks_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/webhooks/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/webhooks/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_zen_desk_create
+    name: "MSP ThirdParty Integrations (POST /msp/integration/zen_desk)"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: creates one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "POST /msp/integration/zen_desk"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_thirdparty_integrations_zen_desk_update
+    name: "MSP ThirdParty Integrations (PUT /msp/integration/zen_desk/{service_id})"
+    kind: write
+    write:
+      effect: "MSP ThirdParty Integrations: changes one."
+      reversible: "partly"
+    concept: msp_integration
+    endpoint: "PUT /msp/integration/zen_desk/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_threshold_profiles_threshold_profiles_create
+    name: "MSP Threshold Profiles (POST /msp/threshold_profiles)"
+    kind: write
+    write:
+      effect: "MSP Threshold Profiles: creates one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "POST /msp/threshold_profiles"
+    api_version: "2.1"
+    scope: Site24x7.Msp.Create
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_threshold_profiles_threshold_profiles_delete
+    name: "MSP Threshold Profiles (DELETE /msp/threshold_profiles/{profile_id})"
+    kind: write
+    write:
+      effect: "MSP Threshold Profiles: deletes one."
+      reversible: "no"
+    concept: msp_profile
+    endpoint: "DELETE /msp/threshold_profiles/{profile_id}"
+    api_version: "2.1"
+    scope: Site24x7.Msp.Delete
+    group: 8
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.msp_threshold_profiles_threshold_profiles_update
+    name: "MSP Threshold Profiles (PUT /msp/threshold_profiles/{profile_id})"
+    kind: write
+    write:
+      effect: "MSP Threshold Profiles: changes one."
+      reversible: "partly"
+    concept: msp_profile
+    endpoint: "PUT /msp/threshold_profiles/{profile_id}"
+    api_version: "2.1"
+    scope: Site24x7.Msp.Update
+    group: 8
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.08]
+    certification: {status: draft}
+
+  - id: write.update_licence
+    name: "Update Licence"
+    kind: write
+    write:
+      effect: "Updates Licence."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: business_unit
+    endpoint: "PUT /bu/business_units/license/{user_id}"
+    api_version: "2.0"
+    scope: Site24x7.Bu.Update
+    group: 9
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.09]
     certification: {status: draft}
 
 relationships:

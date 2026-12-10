@@ -118,3 +118,227 @@ concepts:
     flags: [ui_only]
     lineage: [ui.zia, doc.crawl_gaps]
     certification: {status: draft}
+
+  - id: apm_business_transaction_rule
+    name: "APM business transaction rule"
+    definition: "Rules that name and group APM business transactions, and request attributes. No API section."
+    synonyms: ["business transaction rules", "request attributes"]
+    flags: [ui_only]
+    lineage: [ui.apm_business_transaction_rule, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: apm_process_rule
+    name: "APM process monitoring rule"
+    definition: "Auto-profiler rules that decide which processes APM Insight instruments. No API section."
+    synonyms: ["auto profiler", "process monitoring rules"]
+    flags: [ui_only]
+    lineage: [ui.apm_process_rule, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: downloads_page
+    name: "Downloads"
+    definition: "The console page to download agents and pollers. No API."
+    synonyms: ["agent download", "poller download"]
+    flags: [ui_only]
+    lineage: [ui.downloads_page, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: addm_flow_map
+    name: "ADDM flow map"
+    definition: "The application discovery and dependency map. No API."
+    synonyms: ["addm", "flow map"]
+    flags: [ui_only]
+    lineage: [ui.addm_flow_map, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: monitor_export
+    name: "Monitor import and export"
+    definition: "Exporting monitors to CSV and importing them. Console only."
+    synonyms: ["export monitors", "import monitors", "csv export"]
+    flags: [ui_only]
+    lineage: [ui.monitor_export, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: scheduled_it_automation
+    name: "Scheduled IT automation"
+    definition: "IT automations run on a schedule. The list and form have no API section of their own."
+    synonyms: ["schedule it automation"]
+    flags: [ui_only]
+    lineage: [ui.scheduled_it_automation, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: account_settings
+    name: "Account settings"
+    definition: "The My Account page (profile, time zone, preferences). No read API in /help/api."
+    synonyms: ["my account"]
+    flags: [ui_only]
+    lineage: [ui.account_settings, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: poller_health_dashboard
+    name: "On-premise poller dashboards"
+    definition: "Latency, high availability, health and inventory dashboards of on-premise pollers. No API."
+    synonyms: ["poller health dashboard"]
+    flags: [ui_only]
+    lineage: [ui.poller_health_dashboard, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: ai_integration
+    name: "AI integrations"
+    definition: "AI integrations and log forwarding settings. No API section."
+    synonyms: ["ai integrations", "log forwarding"]
+    flags: [ui_only]
+    lineage: [ui.ai_integration, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: apm_custom_attribute
+    name: "APM custom attributes and flow map"
+    definition: "APM flow map, custom attributes and host license views. No API."
+    synonyms: ["custom attributes", "apm flow map"]
+    flags: [ui_only]
+    lineage: [ui.apm_custom_attribute, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: llm_observability
+    name: "LLM observability"
+    definition: "LLM observability (beta) dashboards. No API section."
+    synonyms: ["llm", "opentelemetry llm"]
+    flags: [ui_only]
+    lineage: [ui.llm_observability, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: mobile_apm
+    name: "Mobile APM"
+    definition: "Mobile application performance monitoring. No API section."
+    synonyms: ["mobileapm", "mobile apm"]
+    flags: [ui_only]
+    lineage: [ui.mobile_apm, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: anomaly_confirmation
+    name: "Confirmed anomaly toggle"
+    definition: "The console switch between detected and confirmed anomalies. Not documented in the anomaly API."
+    synonyms: ["confirmed anomalies", "detected anomalies"]
+    flags: [ui_only]
+    lineage: [ui.anomaly_confirmation, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: custom_dashboard
+    name: "Custom dashboard"
+    definition: "Custom dashboards and their widgets. No documented read API; s247cli dashboards reads operations dashboards only."
+    synonyms: ["custom dashboards", "widgets"]
+    flags: [ui_only]
+    lineage: [ui.custom_dashboard, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: noc_view
+    name: "NOC view"
+    definition: "The full-screen network operations center layout of monitor status. The layout is console only; the data is current status."
+    synonyms: ["noc"]
+    flags: [ui_only]
+    lineage: [ui.noc_view, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: web_performance_tile
+    name: "Web performance tiles"
+    definition: "Lighthouse, CDN report, Web Vitals, Apdex and industry rank tiles of a monitor summary. No documented API."
+    synonyms: ["lighthouse", "web vitals", "apdex tile", "industry rank"]
+    flags: [ui_only]
+    lineage: [ui.web_performance_tile, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: license_usage
+    name: "License usage tiles"
+    definition: "Basic, host and advanced license usage tiles and the confirmed anomalies counter of the monitor status page. Not in current_status."
+    synonyms: ["license tiles"]
+    flags: [ui_only]
+    lineage: [ui.license_usage, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: kubernetes_dashboard
+    name: "Kubernetes dashboards"
+    definition: "Kubernetes infrastructure dashboards. No API section."
+    synonyms: ["kubernetes"]
+    flags: [ui_only]
+    lineage: [ui.kubernetes_dashboard, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: meraki_discovery
+    name: "Meraki discovery"
+    definition: "The Meraki organisation discovery wizard. Console only; discovered devices read back as monitors."
+    synonyms: ["meraki"]
+    flags: [ui_only]
+    lineage: [ui.meraki_discovery, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: netflow
+    name: "NetFlow"
+    definition: "Flow export configuration and NetFlow traffic views. No API section."
+    synonyms: ["flow export", "netflow traffic"]
+    flags: [ui_only]
+    lineage: [ui.netflow, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: network_discovery
+    name: "Network discovery"
+    definition: "Network device discovery and inventory. No API section."
+    synonyms: ["agentless discovery", "device discovery"]
+    flags: [ui_only]
+    lineage: [ui.network_discovery, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: plugin_catalogue
+    name: "Plugin catalogue"
+    definition: "The catalogue of plugin integrations. No API."
+    synonyms: ["plugins"]
+    flags: [ui_only]
+    lineage: [ui.plugin_catalogue, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: cdn_report
+    name: "CDN report"
+    definition: "CDN performance reports. No API section."
+    synonyms: ["cdn reports"]
+    flags: [ui_only]
+    lineage: [ui.cdn_report, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: advanced_analytics
+    name: "Advanced analytics"
+    definition: "Zoho Analytics reports on Site24x7 data. No API."
+    synonyms: ["zoho analytics"]
+    flags: [ui_only]
+    lineage: [ui.advanced_analytics, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: sdn_integration
+    name: "SDN integrations"
+    definition: "Software-defined network integrations such as Arista CloudVision. No API section."
+    synonyms: ["sdn", "cloudvision"]
+    flags: [ui_only]
+    lineage: [ui.sdn_integration, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: vmware_health_dashboard
+    name: "VMware health dashboard"
+    definition: "The VMware health dashboard and child-type lists (datastores, resource pools and so on). Not documented as APIs."
+    synonyms: ["vmware dashboard", "datastore list"]
+    flags: [ui_only]
+    lineage: [ui.vmware_health_dashboard, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: discovered_resources
+    name: "Discovered resources"
+    definition: "Resources found by discovery but not yet monitored. No API."
+    synonyms: ["discovery"]
+    flags: [ui_only]
+    lineage: [ui.discovered_resources, doc.crawl_gaps]
+    certification: {status: draft}
+
+  - id: help_assistant
+    name: "Help assistant"
+    definition: "The in-app help assistant and onboarding checklist. No API."
+    synonyms: ["onboarding", "quick links"]
+    flags: [ui_only]
+    lineage: [ui.help_assistant, doc.crawl_gaps]
+    certification: {status: draft}

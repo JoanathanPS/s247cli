@@ -34,6 +34,7 @@ mappings:
     endpoint: GET /tags
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 50
     command: tags list
     fixture: docs/tags.json
     flags: [not_recorded]
@@ -52,6 +53,7 @@ mappings:
     endpoint: GET /tags/{id}
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 50
     command: tags get
     fixture: docs/tag.json
     flags: [not_recorded]
@@ -69,6 +71,7 @@ mappings:
     endpoint: GET /tags/{id}/monitors
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 50
     command: tags monitors
     fixture: docs/tag_monitors.json
     flags: [not_recorded]
@@ -78,6 +81,63 @@ mappings:
       - {path: data.value, type: String, cli: value}
       - {path: "data.monitors[]", term: monitor_id, type: String, cli: monitor_ids, meaning: "IDs of the monitors that carry the tag"}
     lineage: [api.tags_monitors, fx.docs.tag_monitors]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_tags
+    name: "Create Tags"
+    kind: write
+    write:
+      effect: "Creates Tags."
+      reversible: "yes"
+      undo: "DELETE /tags/{tag_id}"
+    concept: tag
+    endpoint: "POST /tags"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 50
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.50]
+    certification: {status: draft}
+
+  - id: write.delete_tag
+    name: "Delete Tag"
+    kind: write
+    write:
+      effect: "Deletes Tag."
+      reversible: "no"
+    concept: tag
+    endpoint: "DELETE /tags/{tag_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 50
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.50]
+    certification: {status: draft}
+
+  - id: write.update_tag
+    name: "Update Tag"
+    kind: write
+    write:
+      effect: "Updates Tag."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: tag
+    endpoint: "PUT /tags/{tag_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 50
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.50]
     certification: {status: draft}
 
 relationships:

@@ -60,6 +60,7 @@ mappings:
     endpoint: POST /maintenance
     api_version: "2.0"
     scope: Site24x7.Operations.Create
+    group: 53
     command: maintenance create
     fixture: none
     flags: [not_recorded]
@@ -79,6 +80,7 @@ mappings:
     endpoint: PUT /maintenance/{maintenance_id}
     api_version: "2.0"
     scope: Site24x7.Operations.Update
+    group: 53
     command: maintenance update
     fixture: none
     flags: [not_recorded]
@@ -98,6 +100,7 @@ mappings:
     endpoint: DELETE /maintenance/{maintenance_id}
     api_version: "2.0"
     scope: Site24x7.Operations.Delete
+    group: 53
     command: maintenance delete
     fixture: none
     flags: [not_recorded]
@@ -111,6 +114,7 @@ mappings:
     endpoint: GET /maintenance
     api_version: "2.0"
     scope: Site24x7.Operations.Read
+    group: 53
     command: maintenance list
     fixture: docs/maintenance.json
     flags: [not_recorded]
@@ -132,6 +136,7 @@ mappings:
     endpoint: GET /maintenance/{id}
     api_version: "2.0"
     scope: Site24x7.Operations.Read
+    group: 53
     command: maintenance get
     fixture: docs/maintenance_one.json
     flags: [not_recorded]
@@ -142,6 +147,83 @@ mappings:
       - {path: data.maintenance_status, term: maintenance_status_code, type: String, cli: status}
       - {path: "data.monitors[]", term: monitor_id, type: String, cli: monitor_ids}
     lineage: [api.maintenance_get, fx.docs.maintenance_one, code.t8]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.end_resource_maintenance_by_id
+    name: "End Resource Maintenance By Id"
+    kind: write
+    write:
+      effect: "Ends Resource Maintenance By Id."
+      reversible: "yes"
+      undo: "POST /start_maintenance"
+    concept: scheduled_maintenance
+    endpoint: "PUT /end_maintenance"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 53
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.53]
+    certification: {status: draft}
+
+  - id: write.end_resource_maintenance_by_name
+    name: "End Resource Maintenance By Name"
+    kind: write
+    write:
+      effect: "Ends Resource Maintenance By Name."
+      reversible: "yes"
+      undo: "POST /start_maintenance"
+    concept: scheduled_maintenance
+    endpoint: "PUT /end_maintenance/name"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 53
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.53]
+    certification: {status: draft}
+
+  - id: write.start_ad_hoc_maintenance_by_id
+    name: "Start Ad hoc Maintenance By Id"
+    kind: write
+    write:
+      effect: "Starts Ad hoc Maintenance By Id."
+      reversible: "yes"
+      undo: "PUT /end_maintenance"
+    concept: scheduled_maintenance
+    endpoint: "POST /start_maintenance"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Create
+    group: 53
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.53]
+    certification: {status: draft}
+
+  - id: write.start_ad_hoc_maintenance_by_name
+    name: "Start Ad hoc Maintenance By Name"
+    kind: write
+    write:
+      effect: "Starts Ad hoc Maintenance By Name."
+      reversible: "yes"
+      undo: "PUT /end_maintenance"
+    concept: scheduled_maintenance
+    endpoint: "POST /start_maintenance/name"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Create
+    group: 53
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.53]
     certification: {status: draft}
 
 relationships:

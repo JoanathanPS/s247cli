@@ -46,6 +46,7 @@ mappings:
     endpoint: GET /dashboard_views
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 59
     command: dashboards list
     fixture: recorded/dashboard_views.json
     fields:
@@ -55,6 +56,79 @@ mappings:
       - {path: "data[].selection_type", term: dashboard_selection, type: Integer, cli: selection}
       - {path: "data[].permalink", type: String, meaning: "public share link; dropped from compact output"}
     lineage: [api.dashboards, fx.rec.dashboard_views, doc.m4]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.retrieve_operations_dashboard
+    name: "Retrieve Operations Dashboard"
+    kind: read
+    concept: operations_dashboard
+    endpoint: "GET /dashboard_views/{id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 59
+    command: dashboards get
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.59]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_operations_dashboard
+    name: "Create Operations Dashboard"
+    kind: write
+    write:
+      effect: "Creates Operations Dashboard."
+      reversible: "yes"
+      undo: "DELETE /dashboard_views/{dashboard_viewid}"
+    concept: operations_dashboard
+    endpoint: "POST /dashboard_views"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Create
+    group: 59
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.59]
+    certification: {status: draft}
+
+  - id: write.delete_operations_dashboard
+    name: "Delete Operations Dashboard"
+    kind: write
+    write:
+      effect: "Deletes Operations Dashboard."
+      reversible: "no"
+    concept: operations_dashboard
+    endpoint: "DELETE /dashboard_views/{dashboard_viewid}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Delete
+    group: 59
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.59]
+    certification: {status: draft}
+
+  - id: write.update_operations_dashboard
+    name: "Update Operations Dashboard"
+    kind: write
+    write:
+      effect: "Updates Operations Dashboard."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: operations_dashboard
+    endpoint: "PUT /dashboard_views/{dashboard_viewid}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 59
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.59]
     certification: {status: draft}
 
 relationships:

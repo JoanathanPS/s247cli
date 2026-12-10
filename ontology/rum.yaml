@@ -20,6 +20,62 @@ concepts:
     lineage: [api.rum_apps, api.rum_app, fx.docs.rum_apps, code.t8]
     certification: {status: draft}
 
+  - id: rum_metrics
+    name: "RUM application metrics"
+    definition: "Geography, transaction, browser and device break-ups of a RUM application for a time window."
+    synonyms: ["rum geographic", "rum browser", "rum device"]
+    lineage: [api.group.71]
+    certification: {status: draft}
+
+  - id: rum_filterable_performance
+    name: "RUM filterable performance"
+    definition: "Performance of a RUM application for one metric type, optionally filtered by one or two dimensions (browser, device, country, connection)."
+    synonyms: ["rum performance list"]
+    lineage: [api.group.72]
+    certification: {status: draft}
+
+  - id: rum_top_report
+    name: "RUM top report"
+    definition: "The top 10 or top N countries, regions or internet service providers of a RUM application by an attribute."
+    synonyms: ["rum top 10", "rum top n", "isp report"]
+    lineage: [api.group.73]
+    certification: {status: draft}
+
+  - id: rum_graph
+    name: "RUM graph data"
+    definition: "Time series of a RUM application: response time split-up, throughput and the development summary."
+    synonyms: ["rum graph"]
+    lineage: [api.group.75]
+    certification: {status: draft}
+
+  - id: rum_transaction
+    name: "RUM transaction"
+    definition: "One page or transaction of a RUM application as measured in real browsers, read by its name."
+    synonyms: ["rum transaction details", "individual transaction"]
+    lineage: [api.group.76]
+    certification: {status: draft}
+
+  - id: rum_transaction_graph
+    name: "RUM transaction graph"
+    definition: "Time series of one RUM transaction: response time split-up, throughput and response time."
+    synonyms: ["rum transaction graphs"]
+    lineage: [api.group.77]
+    certification: {status: draft}
+
+  - id: rum_js_error
+    name: "RUM JavaScript error"
+    definition: "JavaScript errors seen by RUM in real browsers, as a summary and a list."
+    synonyms: ["js errors", "javascript errors"]
+    lineage: [api.group.78]
+    certification: {status: draft}
+
+  - id: rum_resource
+    name: "RUM resource"
+    definition: "Performance of the resources (scripts, images, styles) a RUM application loads, overall and per domain."
+    synonyms: ["rum resources"]
+    lineage: [api.group.79]
+    certification: {status: draft}
+
 mappings:
   - id: map.rum_apps
     kind: read
@@ -27,6 +83,7 @@ mappings:
     endpoint: GET /rum/web/view/userapps/{time_window}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 70
     command: rum apps
     fixture: docs/rum_apps.json
     flags: [not_recorded]
@@ -54,6 +111,7 @@ mappings:
     endpoint: GET /rum/web/view/{id}/{time_window}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 70
     command: rum app
     fixture: docs/rum_app.json
     flags: [not_recorded]
@@ -72,4 +130,352 @@ mappings:
       - {path: data.app_data.tolerated_users, type: String, cli: tolerated}
       - {path: data.app_data.frustrated_users, type: String, cli: frustrated}
     lineage: [api.rum_app, fx.docs.rum_app, code.t8]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.browser_details_of_rum_application
+    name: "Browser details of RUM application"
+    kind: read
+    concept: rum_metrics
+    endpoint: "GET /rum/web/view/{application_id}/browser/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 71
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.71]
+    certification: {status: draft}
+
+  - id: map.device_details_of_rum_application
+    name: "Device details of RUM application"
+    kind: read
+    concept: rum_metrics
+    endpoint: "GET /rum/web/view/{application_id}/device/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 71
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.71]
+    certification: {status: draft}
+
+  - id: map.geographic_details_of_rum_application
+    name: "Geographic details of RUM application"
+    kind: read
+    concept: rum_metrics
+    endpoint: "GET /rum/web/view/{application_id}/geographic/{attribute}/{limit}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 71
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.71]
+    certification: {status: draft}
+
+  - id: map.transaction_details_of_rum_application
+    name: "Transaction details of RUM application"
+    kind: read
+    concept: rum_metrics
+    endpoint: "GET /rum/web/view/{application_id}/wt/list/avgRT/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 71
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.71]
+    certification: {status: draft}
+
+  - id: map.performance_details_based_on_metric_type
+    name: "Performance details based on metric type"
+    kind: read
+    concept: rum_filterable_performance
+    endpoint: "GET /rum/web/view/{application_id}/performance/list/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 72
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Performance details based on metric type; Performance details for a metric with applied filter; Performance details of a metric with multiple filters applied."
+    lineage: [api.group.72]
+    certification: {status: draft}
+
+  - id: map.top_10_geographic_details_of_rum_application
+    name: "Top 10 geographic details of RUM application"
+    kind: read
+    concept: rum_top_report
+    endpoint: "GET /rum/web/view/{application_id}/geographic/{attribute}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 73
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.73]
+    certification: {status: draft}
+
+  - id: map.top_10_geographic_details_of_rum_application_g73
+    name: "Top 10 geographic details of RUM application in US"
+    kind: read
+    concept: rum_top_report
+    endpoint: "GET /rum/web/view/{application_id}/geographic/{attribute}/{country}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 73
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.73]
+    certification: {status: draft}
+
+  - id: map.top_10_internet_service_provider_details_of
+    name: "Top 10 Internet Service Provider details of RUM application"
+    kind: read
+    concept: rum_top_report
+    endpoint: "GET /rum/web/view/{application_id}/isp/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 73
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.73]
+    certification: {status: draft}
+
+  - id: map.top_n_geographic_details_of_rum_application
+    name: "Top N geographic details of RUM application"
+    kind: read
+    concept: rum_top_report
+    endpoint: "GET /rum/web/view/{application_id}/geographic/{attribute}/{limit}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 74
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.74]
+    certification: {status: draft}
+
+  - id: map.top_n_geographic_details_of_rum_application_g74
+    name: "Top N geographic details of RUM application in US"
+    kind: read
+    concept: rum_top_report
+    endpoint: "GET /rum/web/view/{application_id}/geographic/{country}/{attribute}/{limit}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 74
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.74]
+    certification: {status: draft}
+
+  - id: map.top_n_internet_service_provider_details_of
+    name: "Top N Internet Service Provider details of RUM application"
+    kind: read
+    concept: rum_top_report
+    endpoint: "GET /rum/web/view/{application_id}/isp/{limit}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 74
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.74]
+    certification: {status: draft}
+
+  - id: map.development_summary_graph
+    name: "Development summary graph"
+    kind: read
+    concept: rum_graph
+    endpoint: "GET /rum/web/view/{application_id}/developer/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 75
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.75]
+    certification: {status: draft}
+
+  - id: map.response_time_split_up_graph
+    name: "Response time split-up graph"
+    kind: read
+    concept: rum_graph
+    endpoint: "GET /rum/web/view/{application_id}/graph/responsetime/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 75
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.75]
+    certification: {status: draft}
+
+  - id: map.throughput_graph
+    name: "Throughput graph"
+    kind: read
+    concept: rum_graph
+    endpoint: "GET /rum/web/view/{application_id}/graph/throughput/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 75
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.75]
+    certification: {status: draft}
+
+  - id: map.transaction_details_of_individual_rum_application
+    name: "Transaction details of individual RUM application"
+    kind: read
+    concept: rum_transaction
+    endpoint: "GET /rum/web/view/{id}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 76
+    command: rum app
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.76]
+    certification: {status: draft}
+
+  - id: map.response_time_and_throughput_graph_of_individual
+    name: "Response time and throughput graph of individual RUM application transactions"
+    kind: read
+    concept: rum_transaction_graph
+    endpoint: "GET /rum/web/view/{application_id}/wt/graph/rtandthroughput/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 77
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.77]
+    certification: {status: draft}
+
+  - id: map.response_time_graph_of_individual_rum_application
+    name: "Response time graph of individual RUM application transactions"
+    kind: read
+    concept: rum_transaction_graph
+    endpoint: "GET /rum/web/view/{application_id}/wt/graph/responsetime/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 77
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.77]
+    certification: {status: draft}
+
+  - id: map.response_time_split_up_graph_of_individual
+    name: "Response time split up graph of individual transaction of RUM application"
+    kind: read
+    concept: rum_transaction_graph
+    endpoint: "GET /rum/web/view/{application_id}/wt/graph/rtStacked/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 77
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.77]
+    certification: {status: draft}
+
+  - id: map.throughput_graph_of_individual_rum_application_transactions
+    name: "Throughput graph of individual RUM application transactions"
+    kind: read
+    concept: rum_transaction_graph
+    endpoint: "GET /rum/web/view/{application_id}/wt/graph/throughput/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 77
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.77]
+    certification: {status: draft}
+
+  - id: map.javascript_error_list_details
+    name: "JavaScript error list details"
+    kind: read
+    concept: rum_js_error
+    endpoint: "GET /rum/web/view/{application_id}/error/filter/list/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 78
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.78]
+    certification: {status: draft}
+
+  - id: map.javascript_error_summary
+    name: "JavaScript error summary"
+    kind: read
+    concept: rum_js_error
+    endpoint: "GET /rum/web/view/{application_id}/error/filter/info/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 78
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.78]
+    certification: {status: draft}
+
+  - id: map.domain_specific_details_of_application_resources
+    name: "Domain specific details of application resources"
+    kind: read
+    concept: rum_resource
+    endpoint: "GET /rum/web/view/{application_id}/domain/info/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 79
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.79]
+    certification: {status: draft}
+
+  - id: map.overview_details_of_resources_performance
+    name: "Overview details of resources performance"
+    kind: read
+    concept: rum_resource
+    endpoint: "GET /rum/web/view/{application_id}/resources/overview/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 79
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.79]
     certification: {status: draft}

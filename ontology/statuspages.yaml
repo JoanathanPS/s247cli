@@ -37,6 +37,7 @@ mappings:
     endpoint: GET /status_dashboards
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 58
     command: status-pages list
     fixture: docs/status_dashboards.json
     flags: [not_recorded]
@@ -60,6 +61,7 @@ mappings:
     endpoint: GET /status_dashboards/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 58
     command: status-pages get
     fixture: docs/status_dashboard.json
     flags: [not_recorded]
@@ -76,6 +78,7 @@ mappings:
     endpoint: GET /announcement/{status_viewid}
     api_version: "2.0"
     scope: Site24x7.Operations.Read
+    group: 58
     command: status-pages announcements
     fixture: docs/announcements.json
     flags: [not_recorded]
@@ -87,6 +90,137 @@ mappings:
       - {path: "data.announcements[].expiry_time", type: String, cli: expiry_time}
       - {path: "data.announcements[].show_on_top", type: Boolean, cli: show_on_top}
     lineage: [api.status_pages_announcements, fx.docs.announcements, code.t8]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.retrieve_announcements_using_public_view_id
+    name: "Retrieve Announcements Using Public View ID"
+    kind: read
+    concept: status_announcement
+    endpoint: "GET /announcement"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 58
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no scope for this endpoint; Site24x7.Reports.Read is assumed from the rest of the group."
+    lineage: [api.group.58]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_a_status_page
+    name: "Create a Status Page"
+    kind: write
+    write:
+      effect: "Creates a Status Page."
+      reversible: "yes"
+      undo: "DELETE /status_dashboards/{status_viewid}"
+    concept: status_page
+    endpoint: "POST /status_dashboards"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Create
+    group: 58
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.58]
+    certification: {status: draft}
+
+  - id: write.create_an_announcement
+    name: "Create an Announcement"
+    kind: write
+    write:
+      effect: "Creates an Announcement."
+      reversible: "yes"
+      undo: "DELETE /announcement/{status_viewid}/{announcement_id}"
+    concept: status_announcement
+    endpoint: "POST /announcement/{status_viewid}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Create
+    group: 58
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.58]
+    certification: {status: draft}
+
+  - id: write.delete_a_status_page
+    name: "Delete a Status Page"
+    kind: write
+    write:
+      effect: "Deletes a Status Page."
+      reversible: "no"
+    concept: status_page
+    endpoint: "DELETE /status_dashboards/{status_viewid}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Delete
+    group: 58
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.58]
+    certification: {status: draft}
+
+  - id: write.delete_an_announcement
+    name: "Delete an Announcement"
+    kind: write
+    write:
+      effect: "Deletes an Announcement."
+      reversible: "no"
+    concept: status_announcement
+    endpoint: "DELETE /announcement/{status_viewid}/{announcement_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Delete
+    group: 58
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.58]
+    certification: {status: draft}
+
+  - id: write.update_a_status_page
+    name: "Update a Status Page"
+    kind: write
+    write:
+      effect: "Updates a Status Page."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: status_page
+    endpoint: "PUT /status_dashboards/{status_viewid}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 58
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.58]
+    certification: {status: draft}
+
+  - id: write.update_an_announcement
+    name: "Update an Announcement"
+    kind: write
+    write:
+      effect: "Updates an Announcement."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: status_announcement
+    endpoint: "PUT /announcement/{status_viewid}/{announcement_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 58
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.58]
     certification: {status: draft}
 
 relationships:

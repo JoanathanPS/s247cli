@@ -30,6 +30,13 @@ concepts:
     lineage: [api.constants.anomaly, code.t8]
     certification: {status: draft}
 
+  - id: anomaly_setting
+    name: "Anomaly setting"
+    definition: "Whether anomaly detection is on, and its scoring, per attribute group. Read with GET /anomaly_settings and changed with a PUT."
+    synonyms: ["anomaly settings"]
+    lineage: [api.group.62]
+    certification: {status: draft}
+
 enums:
   - id: anomaly_severity_code
     name: Anomaly severity constants
@@ -51,6 +58,7 @@ mappings:
     endpoint: GET /reports/anomaly
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 62
     command: anomalies list
     fixture: docs/anomaly_dashboard.json
     flags: [not_recorded]
@@ -72,6 +80,7 @@ mappings:
     endpoint: GET /reports/anomaly/monitors/type
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 62
     command: anomalies monitor
     fixture: docs/anomaly_monitor.json
     flags: [not_recorded]
@@ -96,6 +105,7 @@ mappings:
     endpoint: GET /reports/anomaly/monitor_groups
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 62
     command: anomalies group
     fixture: docs/anomaly_group.json
     flags: [not_recorded]
@@ -106,6 +116,61 @@ mappings:
       - {path: "data.anomaly_table_data[].display_name", type: String, cli: monitor}
       - {path: "data.anomaly_table_data[].anomaly_data.monitor_type", type: String, cli: type}
     lineage: [api.anomaly_group, fx.docs.anomaly_group, code.t8]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.anomaly_settings_form_anomaly_settings_list
+    name: "Anomaly Settings Form (GET /anomaly_settings)"
+    kind: read
+    concept: anomaly_setting
+    endpoint: "GET /anomaly_settings"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 62
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+    lineage: [api.group.62]
+    certification: {status: draft}
+
+  - id: map.cloud_anomaly_dashboard
+    name: "Cloud Anomaly Dashboard"
+    kind: read
+    concept: anomaly
+    endpoint: "GET /reports/anomaly/cloud/{parent_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 62
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.62]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.anomaly_settings_form_anomaly_settings_update
+    name: "Anomaly Settings Form (PUT /anomaly_settings/{attribute_group_id})"
+    kind: write
+    write:
+      effect: "Changes the anomaly detection settings of one attribute group."
+      reversible: "partly"
+    concept: anomaly_setting
+    endpoint: "PUT /anomaly_settings/{attribute_group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 62
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no version header for this endpoint; 2.0 is assumed."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.62]
     certification: {status: draft}
 
 relationships:

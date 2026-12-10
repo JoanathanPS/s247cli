@@ -244,13 +244,26 @@ func (o *Ontology) ExportKB() ([]byte, error) {
 	sort.SliceStable(maps, func(i, j int) bool { return maps[i].ID < maps[j].ID })
 	if len(maps) > 0 {
 		w("## Endpoints\n\n")
-		w("| Kind | Endpoint | API version | Scope | s247cli command | Concept |\n|---|---|---|---|---|---|\n")
+		w("| Kind | Endpoint | API version | Scope | s247cli | Concept |\n|---|---|---|---|---|---|\n")
 		for _, m := range maps {
-			w("| %s | `%s` | %s | %s | `%s` | %s |\n", m.Kind, mdCell(m.Endpoint), m.APIVersion, m.Scope, m.Command, mdCell(name(m.Concept)))
+			w("| %s | `%s` | %s | %s | %s | %s |\n", m.Kind, mdCell(m.Endpoint), m.APIVersion, m.Scope, mdCell(cliCell(m)), mdCell(name(m.Concept)))
 		}
 		w("\n")
 	}
 	return []byte(b.String()), nil
+}
+
+// cliCell is the command in backticks, or how else s247cli reaches the endpoint.
+func cliCell(m *Mapping) string {
+	switch m.CLIAccess() {
+	case AccessCommand:
+		return "`" + m.Command + "`"
+	case AccessAPI:
+		return "`" + m.CLIText() + "`"
+	case AccessRefused:
+		return "refused by `api`"
+	}
+	return "not implemented"
 }
 
 func mdCell(s string) string { return strings.ReplaceAll(s, "|", "\\|") }

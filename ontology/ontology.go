@@ -160,6 +160,18 @@ const ConfirmFlag = "--yes"
 // Reversibilities a write may have.
 var Reversibilities = []string{"yes", "no", "partly"}
 
+// Ways s247cli can reach a mapping's endpoint. A mapping with a command is
+// AccessCommand; one without names how else it can (or cannot) be reached.
+const (
+	AccessCommand = "command" // an s247cli command calls it
+	AccessAPI     = "api"     // no command; "s247cli api <path>" reads it
+	AccessRefused = "refused" // no command; "s247cli api" refuses it (secret or side effect)
+	AccessNone    = "none"    // no command and no way: a write s247cli does not implement
+)
+
+// Accesses lists the values Mapping.Access may take when there is no command.
+var Accesses = []string{AccessAPI, AccessRefused, AccessNone}
+
 // Mapping ties a concept to an endpoint, its response fields and the CLI
 // command that calls it.
 type Mapping struct {
@@ -170,9 +182,41 @@ type Mapping struct {
 	Endpoint   string     `yaml:"endpoint" json:"endpoint"`
 	APIVersion string     `yaml:"api_version" json:"api_version"`
 	Scope      string     `yaml:"scope" json:"scope"`
-	Command    string     `yaml:"command" json:"command"`
-	Fixture    string     `yaml:"fixture" json:"fixture"` // relative to testdata/fixtures, or "none"
-	Fields     []Field    `yaml:"fields" json:"fields"`
+	// Group is the number (1-86) of the API reference group the endpoint is
+	// documented in, as in coverage.yaml; 0 for an undocumented endpoint.
+	Group int `yaml:"group,omitempty" json:"group,omitempty"`
+	// Command is the s247cli command that calls the endpoint. When there is
+	// none, Access says how else it can be reached (api, refused or none).
+	Command string  `yaml:"command,omitempty" json:"command,omitempty"`
+	Access  string  `yaml:"access,omitempty" json:"access,omitempty"`
+	Fixture string  `yaml:"fixture" json:"fixture"` // relative to testdata/fixtures, or "none"
+	Fields  []Field `yaml:"fields" json:"fields"`
+}
+
+// CLIAccess is AccessCommand when a command calls the endpoint, else Access.
+func (m *Mapping) CLIAccess() string {
+	if m.Command != "" {
+		return AccessCommand
+	}
+	return m.Access
+}
+
+// CLIText says in a few words how s247cli reaches the endpoint: the command,
+// "s247cli api <path>", or why it cannot.
+func (m *Mapping) CLIText() string {
+	switch m.CLIAccess() {
+	case AccessCommand:
+		return "s247cli " + m.Command
+	case AccessAPI:
+		_, p, _ := strings.Cut(m.Endpoint, " ")
+		p, _, _ = strings.Cut(p, "?")
+		return "s247cli api " + strings.TrimPrefix(p, "/")
+	case AccessRefused:
+		return "refused by s247cli api (secret or side effect)"
+	case AccessNone:
+		return "not implemented (s247cli does not send this write)"
+	}
+	return ""
 }
 
 // FieldRef points at one field of one mapping.
@@ -248,6 +292,39 @@ type Source struct {
 // SourceKinds lists the valid lineage kinds.
 var SourceKinds = []string{"api_doc", "help_doc", "kb", "ui", "recorded_fixture", "docs_fixture", "repo_doc", "code", "live"}
 
+// Coverage statuses of an API reference group (see docs/coverage.md).
+const (
+	CoverageCommand = "command"  // s247cli has a command for it
+	CoverageAPIOnly = "api_only" // no command; s247cli api reads it
+	CoverageRefused = "refused"  // s247cli api refuses its GETs
+	CoverageSkipped = "skipped"  // no GET endpoint, or only a request-body reference
+)
+
+// CoverageStatuses lists the valid statuses, in display order.
+var CoverageStatuses = []string{CoverageCommand, CoverageAPIOnly, CoverageRefused, CoverageSkipped}
+
+// CoverageGroups is the number of groups in the Site24x7 API reference.
+const CoverageGroups = 86
+
+// CoverageGroup is one group of the Site24x7 API reference and how s247cli
+// covers it. coverage.yaml holds all of them; docs/coverage.md and the
+// catalogs are generated from it.
+type CoverageGroup struct {
+	Number   int      `yaml:"number" json:"number"`
+	Name     string   `yaml:"name" json:"name"`
+	Status   string   `yaml:"status" json:"status"`
+	Commands []string `yaml:"commands,omitempty" json:"commands,omitempty"`
+	// Detail is the "Command(s) or reason" text of docs/coverage.md (markdown).
+	Detail   string   `yaml:"detail" json:"detail"`
+	Concepts []string `yaml:"concepts" json:"concepts"`
+	// NotLive is true when the commands were built from docs samples only.
+	NotLive bool     `yaml:"not_live,omitempty" json:"not_live,omitempty"`
+	Lineage []string `yaml:"lineage" json:"lineage"`
+}
+
+// StatusLabel is the status as docs/coverage.md writes it.
+func (g CoverageGroup) StatusLabel() string { return strings.ReplaceAll(g.Status, "_", " ") }
+
 // Domain is one YAML file.
 type Domain struct {
 	Domain        string         `yaml:"domain"`
@@ -261,8 +338,9 @@ type Domain struct {
 
 // Ontology is the whole model.
 type Ontology struct {
-	Domains []Domain
-	Sources []Source
+	Domains  []Domain
+	Sources  []Source
+	Coverage []CoverageGroup
 
 	ids     map[string]string // id -> kind
 	byID    map[string]any    // id -> *Concept, *Enum, ...
@@ -307,6 +385,16 @@ func parse(fsys fs.FS) (*Ontology, error) {
 				return nil, fmt.Errorf("%s: %w", n, err)
 			}
 			o.Sources = s.Sources
+			continue
+		}
+		if n == "coverage.yaml" {
+			var c struct {
+				Groups []CoverageGroup `yaml:"groups"`
+			}
+			if err := strictUnmarshal(data, &c); err != nil {
+				return nil, fmt.Errorf("%s: %w", n, err)
+			}
+			o.Coverage = c.Groups
 			continue
 		}
 		var d Domain
@@ -369,6 +457,16 @@ func (o *Ontology) index() error {
 			if err := add(d.Metrics[i].ID, KindMetric, &d.Metrics[i]); err != nil {
 				return err
 			}
+		}
+	}
+	return nil
+}
+
+// Group returns the coverage entry for an API reference group, or nil.
+func (o *Ontology) Group(n int) *CoverageGroup {
+	for i := range o.Coverage {
+		if o.Coverage[i].Number == n {
+			return &o.Coverage[i]
 		}
 	}
 	return nil

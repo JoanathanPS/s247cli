@@ -153,6 +153,13 @@ concepts:
     lineage: [live.network_timeouts, doc.status]
     certification: {status: draft}
 
+  - id: device_key
+    name: "Device key"
+    definition: "A secret key of the account that agents (server, APM, poller) use to register with Site24x7. The API reference documents a GET that returns it; s247cli api refuses that path and never prints it."
+    synonyms: ["device_key"]
+    lineage: [api.group.02]
+    certification: {status: draft}
+
 enums:
   - id: data_center_code
     name: Data center codes
@@ -224,4 +231,36 @@ enums:
       - {code: "4", name: not_found, meaning: "the resource or command does not exist"}
       - {code: "5", name: retry, meaning: "rate limited, network timeout or temporary Site24x7 failure; retry later"}
     lineage: [code.errors]
+    certification: {status: draft}
+
+mappings:
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.constants
+    name: "Constants"
+    kind: read
+    concept: monitor_type
+    endpoint: "GET /monitor_type_constants"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 2
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.02]
+    certification: {status: draft}
+
+  - id: map.device_key
+    name: "Device Key"
+    kind: read
+    concept: device_key
+    endpoint: "GET /device_key"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 2
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.02]
     certification: {status: draft}

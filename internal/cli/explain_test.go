@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -31,6 +32,9 @@ func TestOntologyMatchesCommands(t *testing.T) {
 		return strings.Contains(c.Output, `"`+leaf+`"`)
 	}
 	for _, m := range o.Mappings() {
+		if m.Command == "" {
+			continue // TestOntologyAccessMatchesAPI checks these
+		}
 		c, ok := cmds[m.Command]
 		if !ok {
 			t.Errorf("mapping %s: no command %q", m.ID, m.Command)
@@ -64,6 +68,61 @@ func TestOntologyMatchesCommands(t *testing.T) {
 			}
 			if !leafInOutput(c, ref.Field) {
 				t.Errorf("metric %s: cli %q not in %q output", mt.ID, ref.Field, ref.Command)
+			}
+		}
+	}
+}
+
+// TestOntologyAccessMatchesAPI keeps the mappings with no command honest: an
+// "api" read is a path that "s247cli api" sends, a "refused" read one that it
+// refuses, and no command-less endpoint is one a command already calls. The
+// commands named in coverage.yaml must exist.
+func TestOntologyAccessMatchesAPI(t *testing.T) {
+	o, err := ontology.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newHarness(t)
+	cmds := map[string]schemaCmd{}
+	for _, c := range schemaOf(t, h).Commands {
+		cmds[c.Command] = c
+	}
+	params := regexp.MustCompile(`\{[^}]*\}`)
+	for _, m := range o.Mappings() {
+		if m.Command != "" {
+			continue
+		}
+		method, p, _ := strings.Cut(m.Endpoint, " ")
+		p, _, _ = strings.Cut(p, "?")
+		path := params.ReplaceAllString(strings.TrimPrefix(p, "/"), "1")
+		switch m.Access {
+		case ontology.AccessAPI:
+			if r := refused(path); r != nil {
+				t.Errorf("mapping %s: access api, but s247cli api refuses %s (%s)", m.ID, path, r.code)
+			}
+		case ontology.AccessRefused:
+			if refused(path) == nil {
+				t.Errorf("mapping %s: access refused, but s247cli api sends %s", m.ID, path)
+			}
+		}
+		if method != "GET" {
+			continue
+		}
+		for _, c := range cmds {
+			if c.API == nil || c.Command == "investigate" || c.Command == "watch" {
+				continue
+			}
+			for _, ep := range c.API.Endpoints {
+				if params.ReplaceAllString(ep, "{}") == params.ReplaceAllString(method+" "+p, "{}") {
+					t.Errorf("mapping %s: %s is called by %q; name the command", m.ID, m.Endpoint, c.Command)
+				}
+			}
+		}
+	}
+	for _, g := range o.Coverage {
+		for _, c := range g.Commands {
+			if _, ok := cmds[c]; !ok {
+				t.Errorf("coverage group %d: no command %q", g.Number, c)
 			}
 		}
 	}

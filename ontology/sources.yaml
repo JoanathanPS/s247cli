@@ -219,3 +219,121 @@ sources:
   - {id: doc.t8, kind: repo_doc, ref: testdata/docs/t8_endpoints.md}
   - {id: doc.coverage, kind: repo_doc, ref: docs/coverage.md}
   - {id: code.t8, kind: code, ref: internal/site24x7/t8_enums.go}
+
+  # T12: one source per API reference group (the crawl folder of the group)
+  - {id: api.group.01, kind: api_doc, ref: "https://www.site24x7.com/help/api/#introduction", section: "Introduction", crawl_file: "api/01-introduction", checked: "2026-12-10"}
+  - {id: api.group.02, kind: api_doc, ref: "https://www.site24x7.com/help/api/#getting-started", section: "Getting Started", crawl_file: "api/02-getting-started", checked: "2026-12-10"}
+  - {id: api.group.03, kind: api_doc, ref: "https://www.site24x7.com/help/api/#monitor-parameters", section: "Monitor Parameters", crawl_file: "api/03-monitor-parameters", checked: "2026-12-10"}
+  - {id: api.group.04, kind: api_doc, ref: "https://www.site24x7.com/help/api/#monitors", section: "Monitors", crawl_file: "api/04-monitors", checked: "2026-12-10"}
+  - {id: api.group.05, kind: api_doc, ref: "https://www.site24x7.com/help/api/#vmware-esx/esxi-server-metric-details", section: "VMware ESX/ESXi Server Metric Details", crawl_file: "api/05-vmware-esx-esxi-server-metric-details", checked: "2026-12-10"}
+  - {id: api.group.06, kind: api_doc, ref: "https://www.site24x7.com/help/api/#current-status", section: "Current Status", crawl_file: "api/06-current-status", checked: "2026-12-10"}
+  - {id: api.group.07, kind: api_doc, ref: "https://www.site24x7.com/help/api/#basic-availability", section: "Basic Availability", crawl_file: "api/07-basic-availability", checked: "2026-12-10"}
+  - {id: api.group.08, kind: api_doc, ref: "https://www.site24x7.com/help/api/#msp", section: "MSP", crawl_file: "api/08-msp", checked: "2026-12-10"}
+  - {id: api.group.09, kind: api_doc, ref: "https://www.site24x7.com/help/api/#business-units", section: "Business Units", crawl_file: "api/09-business-units", checked: "2026-12-10"}
+  - {id: api.group.10, kind: api_doc, ref: "https://www.site24x7.com/help/api/#summary-reports", section: "Summary Reports", crawl_file: "api/10-summary-reports", checked: "2026-12-10"}
+  - {id: api.group.11, kind: api_doc, ref: "https://www.site24x7.com/help/api/#availability-summary-reports", section: "Availability Summary Reports", crawl_file: "api/11-availability-summary-reports", checked: "2026-12-10"}
+  - {id: api.group.12, kind: api_doc, ref: "https://www.site24x7.com/help/api/#step-summary-reports", section: "Step Summary Reports", crawl_file: "api/12-step-summary-reports", checked: "2026-12-10"}
+  - {id: api.group.13, kind: api_doc, ref: "https://www.site24x7.com/help/api/#busy-hours-report", section: "Busy Hours Report", crawl_file: "api/13-busy-hours-report", checked: "2026-12-10"}
+  - {id: api.group.14, kind: api_doc, ref: "https://www.site24x7.com/help/api/#health-trend-report", section: "Health Trend Report", crawl_file: "api/14-health-trend-report", checked: "2026-12-10"}
+  - {id: api.group.15, kind: api_doc, ref: "https://www.site24x7.com/help/api/#forecast-reports", section: "Forecast Reports", crawl_file: "api/15-forecast-reports", checked: "2026-12-10"}
+  - {id: api.group.16, kind: api_doc, ref: "https://www.site24x7.com/help/api/#top-n-reports", section: "Top N Reports", crawl_file: "api/16-top-n-reports", checked: "2026-12-10"}
+  - {id: api.group.17, kind: api_doc, ref: "https://www.site24x7.com/help/api/#top-n-availability-reports", section: "Top N Availability Reports", crawl_file: "api/17-top-n-availability-reports", checked: "2026-12-10"}
+  - {id: api.group.18, kind: api_doc, ref: "https://www.site24x7.com/help/api/#bottom-n-reports", section: "Bottom N Reports", crawl_file: "api/18-bottom-n-reports", checked: "2026-12-10"}
+  - {id: api.group.19, kind: api_doc, ref: "https://www.site24x7.com/help/api/#performance-reports", section: "Performance Reports", crawl_file: "api/19-performance-reports", checked: "2026-12-10"}
+  - {id: api.group.20, kind: api_doc, ref: "https://www.site24x7.com/help/api/#custom-reports", section: "Custom Reports", crawl_file: "api/20-custom-reports", checked: "2026-12-10"}
+  - {id: api.group.21, kind: api_doc, ref: "https://www.site24x7.com/help/api/#fqdn-report", section: "FQDN Report", crawl_file: "api/21-fqdn-report", checked: "2026-12-10"}
+  - {id: api.group.22, kind: api_doc, ref: "https://www.site24x7.com/help/api/#outage-and-alarms", section: "Outage and Alarms", crawl_file: "api/22-outage-and-alarms", checked: "2026-12-10"}
+  - {id: api.group.23, kind: api_doc, ref: "https://www.site24x7.com/help/api/#sla-reports", section: "SLA Reports", crawl_file: "api/23-sla-reports", checked: "2026-12-10"}
+  - {id: api.group.24, kind: api_doc, ref: "https://www.site24x7.com/help/api/#security-reports", section: "Security Reports", crawl_file: "api/24-security-reports", checked: "2026-12-10"}
+  - {id: api.group.25, kind: api_doc, ref: "https://www.site24x7.com/help/api/#log-report", section: "Log Report", crawl_file: "api/25-log-report", checked: "2026-12-10"}
+  - {id: api.group.26, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rca-report", section: "RCA Report", crawl_file: "api/26-rca-report", checked: "2026-12-10"}
+  - {id: api.group.27, kind: api_doc, ref: "https://www.site24x7.com/help/api/#monitor-groups", section: "Monitor Groups", crawl_file: "api/27-monitor-groups", checked: "2026-12-10"}
+  - {id: api.group.28, kind: api_doc, ref: "https://www.site24x7.com/help/api/#subgroups", section: "Subgroups", crawl_file: "api/28-subgroups", checked: "2026-12-10"}
+  - {id: api.group.29, kind: api_doc, ref: "https://www.site24x7.com/help/api/#business-view", section: "Business View", crawl_file: "api/29-business-view", checked: "2026-12-10"}
+  - {id: api.group.30, kind: api_doc, ref: "https://www.site24x7.com/help/api/#users", section: "Users", crawl_file: "api/30-users", checked: "2026-12-10"}
+  - {id: api.group.31, kind: api_doc, ref: "https://www.site24x7.com/help/api/#user-groups", section: "User Groups", crawl_file: "api/31-user-groups", checked: "2026-12-10"}
+  - {id: api.group.32, kind: api_doc, ref: "https://www.site24x7.com/help/api/#attribute-alert-groups", section: "Attribute Alert Groups", crawl_file: "api/32-attribute-alert-groups", checked: "2026-12-10"}
+  - {id: api.group.33, kind: api_doc, ref: "https://www.site24x7.com/help/api/#on-call-schedules", section: "On-Call Schedules", crawl_file: "api/33-on-call-schedules", checked: "2026-12-10"}
+  - {id: api.group.34, kind: api_doc, ref: "https://www.site24x7.com/help/api/#location-profiles", section: "Location Profiles", crawl_file: "api/34-location-profiles", checked: "2026-12-10"}
+  - {id: api.group.35, kind: api_doc, ref: "https://www.site24x7.com/help/api/#threshold-parameters", section: "Threshold Parameters", crawl_file: "api/35-threshold-parameters", checked: "2026-12-10"}
+  - {id: api.group.36, kind: api_doc, ref: "https://www.site24x7.com/help/api/#threshold-profiles", section: "Threshold Profiles", crawl_file: "api/36-threshold-profiles", checked: "2026-12-10"}
+  - {id: api.group.37, kind: api_doc, ref: "https://www.site24x7.com/help/api/#time-based-threshold-profiles", section: "Time-based Threshold Profiles", crawl_file: "api/37-time-based-threshold-profiles", checked: "2026-12-10"}
+  - {id: api.group.38, kind: api_doc, ref: "https://www.site24x7.com/help/api/#enhanced-notification-profiles", section: "Enhanced Notification Profiles", crawl_file: "api/38-enhanced-notification-profiles", checked: "2026-12-10"}
+  - {id: api.group.39, kind: api_doc, ref: "https://www.site24x7.com/help/api/#resource-checks-profiles", section: "Resource Checks Profiles", crawl_file: "api/39-resource-checks-profiles", checked: "2026-12-10"}
+  - {id: api.group.40, kind: api_doc, ref: "https://www.site24x7.com/help/api/#resource-checks-parameters", section: "Resource Checks Parameters", crawl_file: "api/40-resource-checks-parameters", checked: "2026-12-10"}
+  - {id: api.group.41, kind: api_doc, ref: "https://www.site24x7.com/help/api/#oauth-providers", section: "OAuth Providers", crawl_file: "api/41-oauth-providers", checked: "2026-12-10"}
+  - {id: api.group.42, kind: api_doc, ref: "https://www.site24x7.com/help/api/#web-tokens", section: "Web Tokens", crawl_file: "api/42-web-tokens", checked: "2026-12-10"}
+  - {id: api.group.43, kind: api_doc, ref: "https://www.site24x7.com/help/api/#email-templates", section: "Email Templates", crawl_file: "api/43-email-templates", checked: "2026-12-10"}
+  - {id: api.group.44, kind: api_doc, ref: "https://www.site24x7.com/help/api/#global-parameters", section: "Global Parameters", crawl_file: "api/44-global-parameters", checked: "2026-12-10"}
+  - {id: api.group.45, kind: api_doc, ref: "https://www.site24x7.com/help/api/#audit-logs", section: "Audit Logs", crawl_file: "api/45-audit-logs", checked: "2026-12-10"}
+  - {id: api.group.46, kind: api_doc, ref: "https://www.site24x7.com/help/api/#it-automation-parameters", section: "IT Automation Parameters", crawl_file: "api/46-it-automation-parameters", checked: "2026-12-10"}
+  - {id: api.group.47, kind: api_doc, ref: "https://www.site24x7.com/help/api/#it-automation", section: "IT Automation", crawl_file: "api/47-it-automation", checked: "2026-12-10"}
+  - {id: api.group.48, kind: api_doc, ref: "https://www.site24x7.com/help/api/#it-automation-logs", section: "IT Automation Logs", crawl_file: "api/48-it-automation-logs", checked: "2026-12-10"}
+  - {id: api.group.49, kind: api_doc, ref: "https://www.site24x7.com/help/api/#third-party-integrations", section: "Third-Party Integrations", crawl_file: "api/49-third-party-integrations", checked: "2026-12-10"}
+  - {id: api.group.50, kind: api_doc, ref: "https://www.site24x7.com/help/api/#tags", section: "Tags", crawl_file: "api/50-tags", checked: "2026-12-10"}
+  - {id: api.group.51, kind: api_doc, ref: "https://www.site24x7.com/help/api/#configuration-rules", section: "Configuration Rules", crawl_file: "api/51-configuration-rules", checked: "2026-12-10"}
+  - {id: api.group.52, kind: api_doc, ref: "https://www.site24x7.com/help/api/#bulk-action", section: "Bulk Action", crawl_file: "api/52-bulk-action", checked: "2026-12-10"}
+  - {id: api.group.53, kind: api_doc, ref: "https://www.site24x7.com/help/api/#schedule-maintenances", section: "Schedule Maintenances", crawl_file: "api/53-schedule-maintenances", checked: "2026-12-10"}
+  - {id: api.group.54, kind: api_doc, ref: "https://www.site24x7.com/help/api/#business-hours", section: "Business Hours", crawl_file: "api/54-business-hours", checked: "2026-12-10"}
+  - {id: api.group.55, kind: api_doc, ref: "https://www.site24x7.com/help/api/#schedule-reports", section: "Scheduled Reports", crawl_file: "api/55-schedule-reports", checked: "2026-12-10"}
+  - {id: api.group.56, kind: api_doc, ref: "https://www.site24x7.com/help/api/#milestone-markers", section: "Milestone Markers", crawl_file: "api/56-milestone-markers", checked: "2026-12-10"}
+  - {id: api.group.57, kind: api_doc, ref: "https://www.site24x7.com/help/api/#sla-settings", section: "SLA Settings", crawl_file: "api/57-sla-settings", checked: "2026-12-10"}
+  - {id: api.group.58, kind: api_doc, ref: "https://www.site24x7.com/help/api/#status-pages", section: "Status Pages", crawl_file: "api/58-status-pages", checked: "2026-12-10"}
+  - {id: api.group.59, kind: api_doc, ref: "https://www.site24x7.com/help/api/#operations-dashboards", section: "Operations Dashboards", crawl_file: "api/59-operations-dashboards", checked: "2026-12-10"}
+  - {id: api.group.60, kind: api_doc, ref: "https://www.site24x7.com/help/api/#uptime-buttons", section: "Uptime Buttons", crawl_file: "api/60-uptime-buttons", checked: "2026-12-10"}
+  - {id: api.group.61, kind: api_doc, ref: "https://www.site24x7.com/help/api/#subscriptions", section: "Subscriptions", crawl_file: "api/61-subscriptions", checked: "2026-12-10"}
+  - {id: api.group.62, kind: api_doc, ref: "https://www.site24x7.com/help/api/#anomaly", section: "Anomaly", crawl_file: "api/62-anomaly", checked: "2026-12-10"}
+  - {id: api.group.63, kind: api_doc, ref: "https://www.site24x7.com/help/api/#apm-insight-applications", section: "APM Insight Applications", crawl_file: "api/63-apm-insight-applications", checked: "2026-12-10"}
+  - {id: api.group.64, kind: api_doc, ref: "https://www.site24x7.com/help/api/#apm-insight-instances", section: "APM Insight Instances", crawl_file: "api/64-apm-insight-instances", checked: "2026-12-10"}
+  - {id: api.group.65, kind: api_doc, ref: "https://www.site24x7.com/help/api/#apm-insight-metrics", section: "APM Insight Metrics", crawl_file: "api/65-apm-insight-metrics", checked: "2026-12-10"}
+  - {id: api.group.66, kind: api_doc, ref: "https://www.site24x7.com/help/api/#apm-insight-traces", section: "APM Insight Traces", crawl_file: "api/66-apm-insight-traces", checked: "2026-12-10"}
+  - {id: api.group.67, kind: api_doc, ref: "https://www.site24x7.com/help/api/#apm-insight-reports", section: "APM Insight Reports", crawl_file: "api/67-apm-insight-reports", checked: "2026-12-10"}
+  - {id: api.group.68, kind: api_doc, ref: "https://www.site24x7.com/help/api/#apm-insight-jvm-/-iis-metrics", section: "APM Insight JVM and IIS Metrics", crawl_file: "api/68-apm-insight-jvm-iis-metrics", checked: "2026-12-10"}
+  - {id: api.group.69, kind: api_doc, ref: "https://www.site24x7.com/help/api/#apm-insight-agent-configurations", section: "APM Insight Agent Configurations", crawl_file: "api/69-apm-insight-agent-configurations", checked: "2026-12-10"}
+  - {id: api.group.70, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-applications", section: "RUM Applications", crawl_file: "api/70-rum-applications", checked: "2026-12-10"}
+  - {id: api.group.71, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-application-metrics", section: "RUM Application Metrics", crawl_file: "api/71-rum-application-metrics", checked: "2026-12-10"}
+  - {id: api.group.72, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-application---filterable-performance", section: "RUM Application Filterable Performance", crawl_file: "api/72-rum-application-filterable-performance", checked: "2026-12-10"}
+  - {id: api.group.73, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-application---top-10-report", section: "RUM Application Top 10 Report", crawl_file: "api/73-rum-application-top-10-report", checked: "2026-12-10"}
+  - {id: api.group.74, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-application---top-n-report", section: "RUM Application Top N Report", crawl_file: "api/74-rum-application-top-n-report", checked: "2026-12-10"}
+  - {id: api.group.75, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-application-graph-data", section: "RUM Application Graph Data", crawl_file: "api/75-rum-application-graph-data", checked: "2026-12-10"}
+  - {id: api.group.76, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-application---individual-transaction-details", section: "RUM Individual Transaction Details", crawl_file: "api/76-rum-application-individual-transaction-d", checked: "2026-12-10"}
+  - {id: api.group.77, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-application---individual-transaction-graph-data", section: "RUM Individual Transaction Graphs", crawl_file: "api/77-rum-application-individual-transaction-g", checked: "2026-12-10"}
+  - {id: api.group.78, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-js-errors", section: "RUM JS Errors", crawl_file: "api/78-rum-js-errors", checked: "2026-12-10"}
+  - {id: api.group.79, kind: api_doc, ref: "https://www.site24x7.com/help/api/#rum-resources", section: "RUM Resources", crawl_file: "api/79-rum-resources", checked: "2026-12-10"}
+  - {id: api.group.80, kind: api_doc, ref: "https://www.site24x7.com/help/api/#azure", section: "Azure", crawl_file: "api/80-azure", checked: "2026-12-10"}
+  - {id: api.group.81, kind: api_doc, ref: "https://www.site24x7.com/help/api/#note", section: "Note", crawl_file: "api/81-note", checked: "2026-12-10"}
+  - {id: api.group.82, kind: api_doc, ref: "https://www.site24x7.com/help/api/#applog-log-types", section: "AppLog Log Types", crawl_file: "api/82-applog-log-types", checked: "2026-12-10"}
+  - {id: api.group.83, kind: api_doc, ref: "https://www.site24x7.com/help/api/#applog-log-profiles", section: "AppLog Log Profiles", crawl_file: "api/83-applog-log-profiles", checked: "2026-12-10"}
+  - {id: api.group.84, kind: api_doc, ref: "https://www.site24x7.com/help/api/#credential-profiles", section: "Credential Profiles", crawl_file: "api/84-credential-profiles", checked: "2026-12-10"}
+  - {id: api.group.85, kind: api_doc, ref: "https://www.site24x7.com/help/api/#on-premise-poller", section: "On-Premise Poller", crawl_file: "api/85-on-premise-poller", checked: "2026-12-10"}
+  - {id: api.group.86, kind: api_doc, ref: "https://www.site24x7.com/help/api/#on-premise-poller-group", section: "On-Premise Poller Group", crawl_file: "api/86-on-premise-poller-group", checked: "2026-12-10"}
+
+  # T12: console screens with no API (from docs/ontology/CRAWL-GAPS.md; not re-checked in the console)
+  - {id: ui.apm_business_transaction_rule, kind: ui, ref: "#/admin/apm-insight/apm-business-txn-rules-configuration", crawl_file: "ui/admin-apm-insight-apm-business-txn-rules-configuration.md"}
+  - {id: ui.apm_process_rule, kind: ui, ref: "#/admin/apm-insight/auto-profiler-rule", crawl_file: "ui/admin-apm-insight-auto-profiler-rule.md"}
+  - {id: ui.downloads_page, kind: ui, ref: "#/admin/downloads/downloads", crawl_file: "ui/admin-downloads-downloads.md"}
+  - {id: ui.addm_flow_map, kind: ui, ref: "#/admin/inventory/addm-flow-map", crawl_file: "ui/admin-inventory-addm-flow-map.md"}
+  - {id: ui.monitor_export, kind: ui, ref: "#/admin/inventory/export-monitors", crawl_file: "ui/admin-inventory-export-monitors.md"}
+  - {id: ui.scheduled_it_automation, kind: ui, ref: "#/admin/it-automation/schedule-it-automations", crawl_file: "ui/admin-it-automation-schedule-it-automations.md"}
+  - {id: ui.account_settings, kind: ui, ref: "#/admin/my-account/my-account", crawl_file: "ui/admin-my-account-my-account.md"}
+  - {id: ui.poller_health_dashboard, kind: ui, ref: "#/admin/onpremise-poller/healthdashboard", crawl_file: "ui/admin-onpremise-poller-healthdashboard.md"}
+  - {id: ui.ai_integration, kind: ui, ref: "#/admin/third-party-integration/ai-integration", crawl_file: "ui/admin-third-party-integration-ai-integration.md"}
+  - {id: ui.apm_custom_attribute, kind: ui, ref: "#/apm/apm-custom-attributes", crawl_file: "ui/apm-apm-custom-attributes.md"}
+  - {id: ui.llm_observability, kind: ui, ref: "#/apm/llm/details/dashboard/D", crawl_file: "ui/apm-llm-details-dashboard-d.md"}
+  - {id: ui.mobile_apm, kind: ui, ref: "#/apm/mobile/list", crawl_file: "ui/apm-mobile-list.md"}
+  - {id: ui.anomaly_confirmation, kind: ui, ref: "#/home/anomaly-summary", crawl_file: "ui/home-anomaly-summary.md"}
+  - {id: ui.custom_dashboard, kind: ui, ref: "#/home/dashboards", crawl_file: "ui/home-dashboards.md"}
+  - {id: ui.noc_view, kind: ui, ref: "#/home/noc-view", crawl_file: "ui/home-noc-view.md"}
+  - {id: ui.web_performance_tile, kind: ui, ref: "#/home/monitors/<id>/Summary", crawl_file: "ui/home-monitors-id-summary.md"}
+  - {id: ui.license_usage, kind: ui, ref: "#/home/monitors", crawl_file: "ui/home-monitors.md"}
+  - {id: ui.kubernetes_dashboard, kind: ui, ref: "#/kubernetes/kubernetes-infrastructure-dashboard", crawl_file: "ui/kubernetes-kubernetes-infrastructure-dashboard.md"}
+  - {id: ui.meraki_discovery, kind: ui, ref: "#/meraki/meraki-discovery/MERAKIORG", crawl_file: "ui/meraki-meraki-discovery-merakiorg.md"}
+  - {id: ui.netflow, kind: ui, ref: "#/netflow/flow-export-form", crawl_file: "ui/netflow-flow-export-form.md"}
+  - {id: ui.network_discovery, kind: ui, ref: "#/network/agentless-discovery/HP", crawl_file: "ui/network-agentless-discovery-hp.md"}
+  - {id: ui.plugin_catalogue, kind: ui, ref: "#/plugins/PLUGIN/-/-", crawl_file: "ui/plugins-plugin.md"}
+  - {id: ui.cdn_report, kind: ui, ref: "#/reports/cdn/reports-list", crawl_file: "ui/reports-cdn-reports-list.md"}
+  - {id: ui.advanced_analytics, kind: ui, ref: "#/reports/zanalytics/reports-list", crawl_file: "ui/reports-zanalytics-reports-list.md"}
+  - {id: ui.sdn_integration, kind: ui, ref: "#/sdn/arista-cloudvision/cloudvision", crawl_file: "ui/sdn-arista-cloudvision-cloudvision.md"}
+  - {id: ui.vmware_health_dashboard, kind: ui, ref: "#/vmware/bulk-update", crawl_file: "ui/vmware-bulk-update.md"}
+  - {id: ui.discovered_resources, kind: ui, ref: "#/web/discovered-resources", crawl_file: "ui/web-discovered-resources.md"}
+  - {id: ui.help_assistant, kind: ui, ref: "#/home/help-assistant", crawl_file: "ui/home-help-assistant.md"}

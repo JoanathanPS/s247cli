@@ -30,6 +30,13 @@ concepts:
     lineage: [api.it_automation_logs, fx.docs.it_automation_log_report, code.t8]
     certification: {status: draft}
 
+  - id: it_automation_parameters
+    name: "IT automation parameters"
+    definition: "The request-body reference of an IT automation, one table per action type (URL, email, script, AWS, server commands and so on). It has no endpoints of its own."
+    synonyms: ["automation parameters"]
+    lineage: [api.group.46]
+    certification: {status: draft}
+
 enums:
   - id: automation_action_type_code
     name: IT automation action types
@@ -103,6 +110,7 @@ mappings:
     endpoint: POST /it_automation
     api_version: "2.0"
     scope: Site24x7.Operations.Create
+    group: 47
     command: automations create
     fixture: none
     flags: [not_recorded]
@@ -122,6 +130,7 @@ mappings:
     endpoint: PUT /it_automation/{action_id}
     api_version: "2.0"
     scope: Site24x7.Operations.Update
+    group: 47
     command: automations update
     fixture: none
     flags: [not_recorded]
@@ -141,6 +150,7 @@ mappings:
     endpoint: PUT /monitors/{monitor_id}
     api_version: "2.1"
     scope: Site24x7.Admin.Update
+    group: 4
     command: automations map
     fixture: none
     flags: [not_recorded]
@@ -154,6 +164,7 @@ mappings:
     endpoint: GET /it_automation
     api_version: "2.0"
     scope: Site24x7.Operations.Read
+    group: 47
     command: automations list
     fixture: docs/it_automation.json
     flags: [not_recorded]
@@ -175,6 +186,7 @@ mappings:
     endpoint: GET /it_automation/{id}
     api_version: "2.0"
     scope: Site24x7.Operations.Read
+    group: 47
     command: automations get
     fixture: docs/it_automation_one.json
     flags: [not_recorded]
@@ -191,6 +203,7 @@ mappings:
     endpoint: GET /it_automation/log_report
     api_version: "2.0"
     scope: Site24x7.Operations.Read
+    group: 48
     command: automations logs
     fixture: docs/it_automation_log_report.json
     flags: [not_recorded]
@@ -204,6 +217,45 @@ mappings:
       - {path: "data[].incident_reason", type: String, cli: reason}
       - {path: "data[].action_reason", type: String, cli: response}
     lineage: [api.it_automation_logs, fx.docs.it_automation_log_report, code.t8]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.delete_automation
+    name: "Delete Automation"
+    kind: write
+    write:
+      effect: "Deletes Automation."
+      reversible: "no"
+    concept: it_automation
+    endpoint: "DELETE /it_automation/{action_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Delete
+    group: 47
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.47]
+    certification: {status: draft}
+
+  - id: write.execute_automation
+    name: "Execute Automation"
+    kind: write
+    write:
+      effect: "Runs Automation."
+      reversible: "partly"
+    concept: it_automation
+    endpoint: "PUT /it_automation/execute"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 47
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.47]
     certification: {status: draft}
 
 relationships:

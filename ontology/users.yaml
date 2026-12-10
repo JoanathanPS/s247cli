@@ -61,6 +61,7 @@ mappings:
     endpoint: GET /users
     api_version: "2.0"
     scope: Site24x7.Account.Read
+    group: 30
     command: users list
     fixture: docs/users.json
     flags: [not_recorded]
@@ -83,6 +84,7 @@ mappings:
     endpoint: GET /users/{id}
     api_version: "2.0"
     scope: Site24x7.Account.Read
+    group: 30
     command: users get
     fixture: docs/user.json
     flags: [not_recorded]
@@ -99,6 +101,7 @@ mappings:
     endpoint: GET /user_groups
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 31
     command: users groups list
     fixture: docs/user_groups.json
     flags: [not_recorded]
@@ -117,6 +120,7 @@ mappings:
     endpoint: GET /user_groups/{id}
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 31
     command: users groups get
     fixture: docs/user_group.json
     flags: [not_recorded]
@@ -126,6 +130,119 @@ mappings:
       - {path: data.product_id, term: product_code, type: Integer, cli: product}
       - {path: "data.users[]", term: user, type: String, cli: user_ids}
     lineage: [api.user_groups_get, fx.docs.user_group, code.t8]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_new_user
+    name: "Create new user"
+    kind: write
+    write:
+      effect: "Creates new user."
+      reversible: "yes"
+      undo: "DELETE /users/{user_id}"
+    concept: user
+    endpoint: "POST /users"
+    api_version: "2.0"
+    scope: Site24x7.Account.Create
+    group: 30
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.30]
+    certification: {status: draft}
+
+  - id: write.delete_user
+    name: "Delete User"
+    kind: write
+    write:
+      effect: "Deletes User."
+      reversible: "no"
+    concept: user
+    endpoint: "DELETE /users/{user_id}"
+    api_version: "2.0"
+    scope: Site24x7.Account.Delete
+    group: 30
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.30]
+    certification: {status: draft}
+
+  - id: write.update_user
+    name: "Update User"
+    kind: write
+    write:
+      effect: "Updates User."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: user
+    endpoint: "PUT /users/{user_id}"
+    api_version: "2.0"
+    scope: Site24x7.Account.Update
+    group: 30
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.30]
+    certification: {status: draft}
+
+  - id: write.create_user_group
+    name: "Create User Group"
+    kind: write
+    write:
+      effect: "Creates User Group."
+      reversible: "yes"
+      undo: "DELETE /user_groups/{user_group_id}"
+    concept: user_group
+    endpoint: "POST /user_groups"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 31
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.31]
+    certification: {status: draft}
+
+  - id: write.delete_user_group
+    name: "Delete User Group"
+    kind: write
+    write:
+      effect: "Deletes User Group."
+      reversible: "no"
+    concept: user_group
+    endpoint: "DELETE /user_groups/{user_group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 31
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.31]
+    certification: {status: draft}
+
+  - id: write.update_user_group
+    name: "Update User Group"
+    kind: write
+    write:
+      effect: "Updates User Group."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: user_group
+    endpoint: "PUT /user_groups/{user_group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 31
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.31]
     certification: {status: draft}
 
 relationships:

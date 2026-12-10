@@ -37,6 +37,57 @@ concepts:
     lineage: [api.apm_apps, code.t8]
     certification: {status: draft}
 
+  - id: apm_transaction
+    name: "APM transaction"
+    definition: "A web or background transaction of an APM Insight application or instance, with its response time, throughput, Apdex and errors."
+    synonyms: ["web transaction", "background transaction", "txn"]
+    not_to_confuse:
+      - {term: rum_transaction, difference: "A RUM transaction is measured in the browser; an APM transaction on the server."}
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: apm_database_operation
+    name: "APM database operation"
+    definition: "A database call made by an APM Insight application, with its count and response time."
+    synonyms: ["db operation", "database operations"]
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: apm_error
+    name: "APM error"
+    definition: "An error or exception recorded by an APM Insight agent."
+    synonyms: ["apm errors", "exceptions"]
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: apm_trace
+    name: "APM trace"
+    definition: "A recorded slow or failed transaction with its component break-up, kept by APM Insight."
+    synonyms: ["traces", "transaction trace"]
+    lineage: [api.group.66]
+    certification: {status: draft}
+
+  - id: apm_graph
+    name: "APM graph data"
+    definition: "Time series behind the APM Insight graphs: response time, throughput and Apdex of an application, instance, transaction or database operation."
+    synonyms: ["apm reports", "apm graph"]
+    lineage: [api.group.67]
+    certification: {status: draft}
+
+  - id: apm_runtime_metrics
+    name: "JVM and IIS metrics"
+    definition: "Runtime metrics of an APM Insight Java instance (JVM summary, garbage collection, threads, configuration) or an IIS application."
+    synonyms: ["jvm metrics", "iis metrics", "garbage collector"]
+    lineage: [api.group.68]
+    certification: {status: draft}
+
+  - id: apm_agent_config_profile
+    name: "APM agent configuration profile"
+    definition: "Settings pushed to APM Insight agents of one agent type, with one default profile per type."
+    synonyms: ["agent configuration", "agent config profile"]
+    lineage: [api.group.69]
+    certification: {status: draft}
+
 enums:
   - id: apm_time_window_code
     name: APM and RUM time windows
@@ -58,6 +109,7 @@ mappings:
     endpoint: GET /apminsight/app/{time_window}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 63
     command: apm apps
     fixture: docs/apm_apps.json
     flags: [not_recorded]
@@ -82,6 +134,7 @@ mappings:
     endpoint: GET /apminsight/app/{id}/{time_window}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 63
     command: apm app
     fixture: docs/apm_app.json
     flags: [not_recorded]
@@ -98,6 +151,7 @@ mappings:
     endpoint: GET /apminsight/ins/{time_window}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 64
     command: apm instances
     fixture: docs/apm_instances.json
     flags: [not_recorded]
@@ -114,6 +168,542 @@ mappings:
       - {path: "data[].response_time_data.error_count", type: Integer, cli: errors}
       - {path: "data[].cpu_time", type: Number, cli: cpu_time}
     lineage: [api.apm_instances, fx.docs.apm_instances, code.t8]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.agent_version_details
+    name: "Agent version details"
+    kind: read
+    concept: apm_instance
+    endpoint: "GET /apminsight/ins/agent_info"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 64
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.64]
+    certification: {status: draft}
+
+  - id: map.single_instance_details
+    name: "Single Instance Details"
+    kind: read
+    concept: apm_instance
+    endpoint: "GET /apminsight/ins/{instance_id}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 64
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.64]
+    certification: {status: draft}
+
+  - id: map.list_all_background_transactions
+    name: "List all Background transactions"
+    kind: read
+    concept: apm_transaction
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/bgtxn/list/{limit}/{attribute_type}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 65
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: map.list_all_database_operations
+    name: "List all database operations"
+    kind: read
+    concept: apm_database_operation
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/db/list/{limit}/{attribute_type}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 65
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: map.list_all_errors
+    name: "List all Errors"
+    kind: read
+    concept: apm_error
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/error/list/{limit}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 65
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: map.list_all_web_transactions
+    name: "List all web transactions"
+    kind: read
+    concept: apm_transaction
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/txn/list/{limit}/{attribute_type}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 65
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: map.single_background_transaction_details
+    name: "Single Background transaction details"
+    kind: read
+    concept: apm_transaction
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/bgtxn/{txn_id}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 65
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: map.single_database_operations
+    name: "Single Database Operations"
+    kind: read
+    concept: apm_database_operation
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/db/{operation_id}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 65
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: map.single_transaction_details
+    name: "Single transaction details"
+    kind: read
+    concept: apm_transaction
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/{txn_type}/{txn_id}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 65
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.65]
+    certification: {status: draft}
+
+  - id: map.list_all_traces
+    name: "List all traces"
+    kind: read
+    concept: apm_trace
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/tr/list/{limit}/{attr_trc_constant}/{threshold_level}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 66
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.66]
+    certification: {status: draft}
+
+  - id: map.single_trace_details
+    name: "Single trace details"
+    kind: read
+    concept: apm_trace
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/tr/{trace_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 66
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.66]
+    certification: {status: draft}
+
+  - id: map.application_instance_graph_data
+    name: "Application / Instance graph data"
+    kind: read
+    concept: apm_graph
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/graph/{attribute_type}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 67
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.67]
+    certification: {status: draft}
+
+  - id: map.database_operation_graph
+    name: "Database Operation Graph"
+    kind: read
+    concept: apm_graph
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/db/graph/{graph_constant}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 67
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.67]
+    certification: {status: draft}
+
+  - id: map.web_transaction_graph
+    name: "Web Transaction graph"
+    kind: read
+    concept: apm_graph
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/{txn_type}/{txn_id}/graph/{graph_constant}/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 67
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.67]
+    certification: {status: draft}
+
+  - id: map.iis_application_details
+    name: "IIS application details"
+    kind: read
+    concept: apm_runtime_metrics
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/iis/details/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 68
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.68]
+    certification: {status: draft}
+
+  - id: map.jvm_configuration
+    name: "JVM configuration"
+    kind: read
+    concept: apm_runtime_metrics
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/jvm/config"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 68
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.68]
+    certification: {status: draft}
+
+  - id: map.jvm_garbage_collector
+    name: "JVM garbage collector"
+    kind: read
+    concept: apm_runtime_metrics
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/jvm/gc/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 68
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.68]
+    certification: {status: draft}
+
+  - id: map.jvm_summary
+    name: "JVM Summary"
+    kind: read
+    concept: apm_runtime_metrics
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/jvm/summary/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 68
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.68]
+    certification: {status: draft}
+
+  - id: map.jvm_thread
+    name: "JVM thread"
+    kind: read
+    concept: apm_runtime_metrics
+    endpoint: "GET /apminsight/{resource_type}/{resource_id}/jvm/threads/{time_window}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 68
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.68]
+    certification: {status: draft}
+
+  - id: map.get_all_apm_agent_configuration_profiles
+    name: "Get all APM agent configuration profiles"
+    kind: read
+    concept: apm_agent_config_profile
+    endpoint: "GET /apminsight/agent_config_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 69
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.69]
+    certification: {status: draft}
+
+  - id: map.get_all_apm_agent_configuration_profiles_for
+    name: "Get all APM agent configuration profiles for agent type"
+    kind: read
+    concept: apm_agent_config_profile
+    endpoint: "GET /apminsight/agent_config_profiles/{agent_type}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 69
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.69]
+    certification: {status: draft}
+
+  - id: map.get_default_agent_configuration_profile
+    name: "Get default agent configuration profile"
+    kind: read
+    concept: apm_agent_config_profile
+    endpoint: "GET /apminsight/default_agent_config_profile/{agent_type}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 69
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.69]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.delete_application
+    name: "Delete Application"
+    kind: write
+    write:
+      effect: "Deletes Application."
+      reversible: "no"
+    concept: apm_application
+    endpoint: "DELETE /apminsight/app/{application_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 63
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.63]
+    certification: {status: draft}
+
+  - id: write.manage_application
+    name: "Manage Application"
+    kind: write
+    write:
+      effect: "Resumes monitoring of Application."
+      reversible: "yes"
+      undo: "POST /apminsight/app/{application_id}/unmanage"
+    concept: apm_application
+    endpoint: "POST /apminsight/app/{application_id}/manage"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 63
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.63]
+    certification: {status: draft}
+
+  - id: write.unmanage_application
+    name: "Unmanage Application"
+    kind: write
+    write:
+      effect: "Stops monitoring of Application."
+      reversible: "yes"
+      undo: "POST /apminsight/app/{application_id}/manage"
+    concept: apm_application
+    endpoint: "POST /apminsight/app/{application_id}/unmanage"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 63
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.63]
+    certification: {status: draft}
+
+  - id: write.delete_instance
+    name: "Delete Instance"
+    kind: write
+    write:
+      effect: "Deletes Instance."
+      reversible: "no"
+    concept: apm_instance
+    endpoint: "DELETE /apminsight/ins/{instance_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 64
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.64]
+    certification: {status: draft}
+
+  - id: write.manage_instance
+    name: "Manage Instance"
+    kind: write
+    write:
+      effect: "Resumes monitoring of Instance."
+      reversible: "yes"
+      undo: "POST /apminsight/ins/{instance_id}/unmanage"
+    concept: apm_instance
+    endpoint: "POST /apminsight/ins/{instance_id}/manage"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 64
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.64]
+    certification: {status: draft}
+
+  - id: write.unmanage_instance
+    name: "Unmanage Instance"
+    kind: write
+    write:
+      effect: "Stops monitoring of Instance."
+      reversible: "yes"
+      undo: "POST /apminsight/ins/{instance_id}/manage"
+    concept: apm_instance
+    endpoint: "POST /apminsight/ins/{instance_id}/unmanage"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 64
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.64]
+    certification: {status: draft}
+
+  - id: write.delete_all_traces
+    name: "Delete all traces"
+    kind: write
+    write:
+      effect: "Deletes all traces."
+      reversible: "no"
+    concept: apm_trace
+    endpoint: "DELETE /apminsight/app/{application_id}/tr"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 66
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.66]
+    certification: {status: draft}
+
+  - id: write.delete_single_trace
+    name: "Delete single trace"
+    kind: write
+    write:
+      effect: "Deletes single trace."
+      reversible: "no"
+    concept: apm_trace
+    endpoint: "DELETE /apminsight/{resource_type}/{resource_id}/tr/{instance_id}_{txn_id}_{collection_time}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 66
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.66]
+    certification: {status: draft}
+
+  - id: write.create_agent_configuration_profile
+    name: "Create agent configuration profile"
+    kind: write
+    write:
+      effect: "Creates agent configuration profile."
+      reversible: "yes"
+      undo: "DELETE /apminsight/agent_config_profile/{profile_id}"
+    concept: apm_agent_config_profile
+    endpoint: "POST /apminsight/agent_config_profile"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 69
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.69]
+    certification: {status: draft}
+
+  - id: write.delete_configuration_profile
+    name: "Delete configuration profile"
+    kind: write
+    write:
+      effect: "Deletes configuration profile."
+      reversible: "no"
+    concept: apm_agent_config_profile
+    endpoint: "DELETE /apminsight/agent_config_profile/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 69
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.69]
+    certification: {status: draft}
+
+  - id: write.update_agent_configuration_profile
+    name: "Update agent configuration profile"
+    kind: write
+    write:
+      effect: "Updates agent configuration profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: apm_agent_config_profile
+    endpoint: "PUT /apminsight/agent_config_profile/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 69
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.69]
     certification: {status: draft}
 
 relationships:

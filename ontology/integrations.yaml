@@ -1,0 +1,988 @@
+domain: integrations
+description: "OAuth providers, web tokens and third-party alert integrations. Their settings hold secrets, so s247cli api refuses most of their GETs."
+
+concepts:
+
+  - id: oauth_provider
+    name: "OAuth provider"
+    definition: "An OAuth 2.0 provider configured so that REST API monitors can fetch tokens (client credentials or password grant). Its settings include client secrets, so s247cli api refuses oauth2_providers."
+    synonyms: ["oauth providers", "oauth2 provider"]
+    not_to_confuse:
+      - {term: oauth_client, difference: "oauth_client is the Zoho client s247cli logs in with; an OAuth provider is used by monitors."}
+    lineage: [api.group.41]
+    certification: {status: draft}
+
+  - id: web_token
+    name: "Web token"
+    definition: "A token definition (JWT or similar) that REST API monitors fetch and send. It holds credentials, so s247cli api refuses jwt."
+    synonyms: ["jwt", "web tokens"]
+    lineage: [api.group.42]
+    certification: {status: draft}
+
+  - id: third_party_integration
+    name: "Third-party integration"
+    definition: "An alert integration with another service (webhook, PagerDuty, Slack, OpsGenie, ServiceNow, ConnectWise, EventBridge, Zendesk and others). GET /third_party_services lists them; the per-service GETs return keys and tokens and are refused by s247cli api."
+    synonyms: ["integrations", "third party services", "webhook", "pagerduty", "slack"]
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+mappings:
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.list_oauth_providers
+    name: "List OAuth Providers"
+    kind: read
+    concept: oauth_provider
+    endpoint: "GET /oauth2_providers"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 41
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.41]
+    certification: {status: draft}
+
+  - id: map.retrieve_oauth_provider_configuration
+    name: "Retrieve OAuth Provider Configuration"
+    kind: read
+    concept: oauth_provider
+    endpoint: "GET /oauth2_providers/{provider_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 41
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.41]
+    certification: {status: draft}
+
+  - id: map.list_web_tokens
+    name: "List Web Tokens"
+    kind: read
+    concept: web_token
+    endpoint: "GET /jwt"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 42
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.42]
+    certification: {status: draft}
+
+  - id: map.list_integrations
+    name: "List Integrations"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /third_party_services"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_bigpanda
+    name: "Retrieve Bigpanda"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/bigpanda/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_connectwise
+    name: "Retrieve ConnectWise"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/connectwise/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_eventbridge
+    name: "Retrieve EventBridge"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/event_bridge/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_freshdesk
+    name: "Retrieve Freshdesk"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/fresh_desk/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_freshservice
+    name: "Retrieve Freshservice"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/fresh_service/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_hipchat
+    name: "Retrieve Hipchat"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/hipchat/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_opsgenie
+    name: "Retrieve OpsGenie"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/opsgenie/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_pagerduty
+    name: "Retrieve PagerDuty"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/pager_duty/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_servicenow_integration
+    name: "Retrieve ServiceNow Integration"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/service_now/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_slack
+    name: "Retrieve slack"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/slack/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_stride
+    name: "Retrieve Stride"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/stride/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_telegram
+    name: "Retrieve Telegram"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/telegram/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_webhook
+    name: "Retrieve Webhook"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/webhooks/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: map.retrieve_zendesk
+    name: "Retrieve Zendesk"
+    kind: read
+    concept: third_party_integration
+    endpoint: "GET /integration/zen_desk/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 49
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_oauth_provider_client_credentials
+    name: "Create OAuth Provider - Client Credentials"
+    kind: write
+    write:
+      effect: "Creates OAuth Provider - Client Credentials."
+      reversible: "yes"
+      undo: "DELETE /oauth2_providers/{provider_id}"
+    concept: oauth_provider
+    endpoint: "POST /oauth2_providers"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 41
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Create OAuth Provider - Client Credentials; Create OAuth Provider - Resource Owner Password Credentials."
+    lineage: [api.group.41]
+    certification: {status: draft}
+
+  - id: write.delete_oauth_provider
+    name: "Delete OAuth Provider"
+    kind: write
+    write:
+      effect: "Deletes OAuth Provider."
+      reversible: "no"
+    concept: oauth_provider
+    endpoint: "DELETE /oauth2_providers/{provider_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 41
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.41]
+    certification: {status: draft}
+
+  - id: write.update_oauth_provider
+    name: "Update OAuth Provider"
+    kind: write
+    write:
+      effect: "Updates OAuth Provider."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: oauth_provider
+    endpoint: "PUT /oauth2_providers/{provider_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 41
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.41]
+    certification: {status: draft}
+
+  - id: write.create_web_token
+    name: "Create Web Token"
+    kind: write
+    write:
+      effect: "Creates Web Token."
+      reversible: "yes"
+      undo: "DELETE /jwt/{token_id}"
+    concept: web_token
+    endpoint: "POST /jwt"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 42
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.42]
+    certification: {status: draft}
+
+  - id: write.delete_web_token
+    name: "Delete Web Token"
+    kind: write
+    write:
+      effect: "Deletes Web Token."
+      reversible: "no"
+    concept: web_token
+    endpoint: "DELETE /jwt/{token_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 42
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.42]
+    certification: {status: draft}
+
+  - id: write.update_web_token
+    name: "Update Web Token"
+    kind: write
+    write:
+      effect: "Updates Web Token."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: web_token
+    endpoint: "PUT /jwt/{token_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 42
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.42]
+    certification: {status: draft}
+
+  - id: write.activate_integration
+    name: "Activate Integration"
+    kind: write
+    write:
+      effect: "Activates Integration."
+      reversible: "yes"
+      undo: "PUT /integration/thirdparty_service/suspend/{service_id}"
+    concept: third_party_integration
+    endpoint: "PUT /integration/thirdparty_service/activate/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_bigpanda
+    name: "Create Bigpanda"
+    kind: write
+    write:
+      effect: "Creates Bigpanda."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/bigpanda"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_connectwise
+    name: "Create ConnectWise"
+    kind: write
+    write:
+      effect: "Creates ConnectWise."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/connectwise"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_eventbridge
+    name: "Create EventBridge"
+    kind: write
+    write:
+      effect: "Creates EventBridge."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/event_bridge"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_freshdesk
+    name: "Create Freshdesk"
+    kind: write
+    write:
+      effect: "Creates Freshdesk."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/fresh_desk"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_freshservice
+    name: "Create Freshservice"
+    kind: write
+    write:
+      effect: "Creates Freshservice."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/fresh_service"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_hipchat
+    name: "Create Hipchat"
+    kind: write
+    write:
+      effect: "Creates Hipchat."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/hipchat"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_opsgenie
+    name: "Create OpsGenie"
+    kind: write
+    write:
+      effect: "Creates OpsGenie."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/opsgenie"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_pagerduty
+    name: "Create PagerDuty"
+    kind: write
+    write:
+      effect: "Creates PagerDuty."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/pager_duty"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_servicenow
+    name: "Create ServiceNow"
+    kind: write
+    write:
+      effect: "Creates ServiceNow."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/service_now"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_slack
+    name: "Create Slack"
+    kind: write
+    write:
+      effect: "Creates Slack."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/slack"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_stride_integration
+    name: "Create Stride Integration"
+    kind: write
+    write:
+      effect: "Creates Stride Integration."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/stride"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_telegram
+    name: "Create Telegram"
+    kind: write
+    write:
+      effect: "Creates Telegram."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/telegram"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_webhook
+    name: "Create WebHook"
+    kind: write
+    write:
+      effect: "Creates WebHook."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/webhooks"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.create_zendesk
+    name: "Create Zendesk"
+    kind: write
+    write:
+      effect: "Creates Zendesk."
+      reversible: "partly"
+    concept: third_party_integration
+    endpoint: "POST /integration/zen_desk"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.delete_integration
+    name: "Delete Integration"
+    kind: write
+    write:
+      effect: "Deletes Integration."
+      reversible: "no"
+    concept: third_party_integration
+    endpoint: "DELETE /integration/thirdparty_service/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.suspend_integration
+    name: "Suspend Integration"
+    kind: write
+    write:
+      effect: "Suspends Integration."
+      reversible: "yes"
+      undo: "PUT /integration/thirdparty_service/activate/{service_id}"
+    concept: third_party_integration
+    endpoint: "PUT /integration/thirdparty_service/suspend/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_bigpanda
+    name: "Update BigPanda"
+    kind: write
+    write:
+      effect: "Updates BigPanda."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/bigpanda/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_connectwise
+    name: "Update ConnectWise"
+    kind: write
+    write:
+      effect: "Updates ConnectWise."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/connectwise/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_eventbridge
+    name: "Update EventBridge"
+    kind: write
+    write:
+      effect: "Updates EventBridge."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/event_bridge/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_freshdesk
+    name: "Update Freshdesk"
+    kind: write
+    write:
+      effect: "Updates Freshdesk."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/fresh_desk/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_freshservice
+    name: "Update Freshservice"
+    kind: write
+    write:
+      effect: "Updates Freshservice."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/fresh_service/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_hipchat
+    name: "Update Hipchat"
+    kind: write
+    write:
+      effect: "Updates Hipchat."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/hipchat/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_opsgenie
+    name: "Update OpsGenie"
+    kind: write
+    write:
+      effect: "Updates OpsGenie."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/opsgenie/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_pagerduty
+    name: "Update PagerDuty"
+    kind: write
+    write:
+      effect: "Updates PagerDuty."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/pager_duty/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_servicenow
+    name: "Update ServiceNow"
+    kind: write
+    write:
+      effect: "Updates ServiceNow."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/service_now/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_slack
+    name: "Update Slack"
+    kind: write
+    write:
+      effect: "Updates Slack."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/slack/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_telegram
+    name: "Update Telegram"
+    kind: write
+    write:
+      effect: "Updates Telegram."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/telegram/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_webhook
+    name: "Update WebHook"
+    kind: write
+    write:
+      effect: "Updates WebHook."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/webhooks/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_your_existing_stride_configuration
+    name: "Update your existing Stride configuration"
+    kind: write
+    write:
+      effect: "Updates your existing Stride configuration."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/stride/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}
+
+  - id: write.update_zendesk
+    name: "Update Zendesk"
+    kind: write
+    write:
+      effect: "Updates Zendesk."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: third_party_integration
+    endpoint: "PUT /integration/zen_desk/{service_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 49
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.49]
+    certification: {status: draft}

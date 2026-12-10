@@ -187,6 +187,7 @@ mappings:
     endpoint: GET /reports/availability_summary/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 11
     command: reports availability
     fixture: recorded/report_availability_7d.json
     fields:
@@ -227,13 +228,13 @@ mappings:
     lineage: [api.reports.availability, api.reports.availability_summary, fx.rec.report_availability, fx.rec.report_availability_7d, fx.rec.report_availability_basic_7d, fx.docs.report_availability_summary, code.reports, doc.m3, live.m3]
     certification: {status: draft}
 
-
   - id: map.performance
     kind: read
     concept: performance_report
     endpoint: GET /reports/performance/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 19
     command: reports performance
     fixture: recorded/report_performance.json
     fields:
@@ -248,6 +249,112 @@ mappings:
       - {path: "data.table_data.*.*.95_percentile", term: perf_p95, type: Float, cli: p95}
       - {path: "data.table_data.*.*.chart_data[]", term: performance_metric, type: Opaque, cli: points, meaning: "[time, value] pairs"}
     lineage: [api.reports.performance, fx.rec.report_performance, code.reports, live.m3]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.availability_summary_by_monitor_group
+    name: "Availability Summary by monitor group"
+    kind: read
+    concept: availability_report
+    endpoint: "GET /reports/availability_summary/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 11
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.11]
+    certification: {status: draft}
+
+  - id: map.availability_summary_by_monitor_type
+    name: "Availability Summary by monitor type"
+    kind: read
+    concept: availability_report
+    endpoint: "GET /reports/availability_summary/type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 11
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.11]
+    certification: {status: draft}
+
+  - id: map.availability_summary_by_monitor_type_and_tag
+    name: "Availability Summary by monitor type and Tag"
+    kind: read
+    concept: availability_report
+    endpoint: "GET /reports/availability_summary/tag/{monitor_type}/{tag_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 11
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.11]
+    certification: {status: draft}
+
+  - id: map.availability_summary_for_all_monitors
+    name: "Availability Summary for all monitors"
+    kind: read
+    concept: availability_report
+    endpoint: "GET /reports/availability_summary"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 11
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.11]
+    certification: {status: draft}
+
+  - id: map.performance_report_by_monitor_group
+    name: "Performance Report by Monitor group"
+    kind: read
+    concept: performance_report
+    endpoint: "GET /reports/performance/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 19
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.19]
+    certification: {status: draft}
+
+  - id: map.performance_report_by_monitor_type
+    name: "Performance Report by Monitor type"
+    kind: read
+    concept: performance_report
+    endpoint: "GET /reports/performance/type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 19
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.19]
+    certification: {status: draft}
+
+  - id: map.performance_report_of_all_monitors
+    name: "Performance Report of all monitors"
+    kind: read
+    concept: performance_report
+    endpoint: "GET /reports/performance"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 19
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.19]
     certification: {status: draft}
 
 relationships:

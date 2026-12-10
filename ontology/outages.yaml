@@ -79,6 +79,15 @@ concepts:
     lineage: [doc.m3, code.reports]
     certification: {status: draft}
 
+  - id: alarm_technician
+    name: "Alarm technician"
+    definition: "The user an alarm is assigned to, set with Assign Technician (also at MSP level). The assignment is a write; the read APIs do not return it."
+    synonyms: ["assign technician", "technician"]
+    not_to_confuse:
+      - {term: alarm_acknowledge, difference: "alarm_acknowledge is the console state; this is the write that assigns a user."}
+    lineage: [api.group.08]
+    certification: {status: draft}
+
 enums:
   - id: outage_type_code
     name: Outage and alarm type constants
@@ -99,6 +108,7 @@ mappings:
     endpoint: GET /reports/outage/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 22
     command: reports outages
     fixture: recorded/report_outage.json
     fields:
@@ -126,6 +136,7 @@ mappings:
     endpoint: GET /reports/alarm
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 22
     command: reports alarms
     fixture: recorded/report_alarms.json
     fields:
@@ -156,6 +167,7 @@ mappings:
     endpoint: GET /reports/alarm/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 22
     command: reports alarms
     fixture: recorded/report_alarm_monitor.json
     fields:
@@ -165,6 +177,333 @@ mappings:
       - {path: "data.location_availability[].name", term: location, type: String}
       - {path: "data.location_availability[].availability_percentage", term: availability_pct, type: Float}
     lineage: [api.reports.alarms, fx.rec.report_alarm_monitor]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.get_alarms
+    name: "Get Alarms"
+    kind: read
+    concept: alarm
+    endpoint: "GET /reports/alarms"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.get_alarms_of_monitor_groups
+    name: "Get Alarms of Monitor Groups"
+    kind: read
+    concept: alarm
+    endpoint: "GET /reports/alarm/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.get_comments_for_a_monitor
+    name: "Get comments for a monitor"
+    kind: read
+    concept: outage_comment
+    endpoint: "GET /reports/comments/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.get_outage_comments
+    name: "Get outage comments"
+    kind: read
+    concept: outage_comment
+    endpoint: "GET /reports/comments/{monitor_id}/{outage_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.get_outage_details
+    name: "Get Outage Details"
+    kind: read
+    concept: outage
+    endpoint: "GET /reports/outage"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.get_outage_details_of_aws_monitors
+    name: "Get Outage Details of AWS Monitors"
+    kind: read
+    concept: outage
+    endpoint: "GET /reports/outage/cloud/{parent_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.get_outage_details_of_monitor_groups
+    name: "Get Outage Details of Monitor Groups"
+    kind: read
+    concept: outage
+    endpoint: "GET /reports/outage/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.get_outage_details_of_monitors_associated_with
+    name: "Get Outage Details of Monitors associated with a Tag"
+    kind: read
+    concept: outage
+    endpoint: "GET /reports/outage/tag/{tag_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 22
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: map.rca_report
+    name: "RCA Report"
+    kind: read
+    concept: rca
+    endpoint: "GET /monitors/rca/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 26
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.26]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.add_outage_comments
+    name: "Add outage comments"
+    kind: write
+    write:
+      effect: "Adds outage comments."
+      reversible: "partly"
+    concept: outage_comment
+    endpoint: "POST /reports/comments/{monitor_id}/{outage_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Create
+    group: 22
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.assign_technician_g22
+    name: "Assign Technician"
+    kind: write
+    write:
+      effect: "Assigns Technician."
+      reversible: "partly"
+    concept: alarm_technician
+    endpoint: "PUT /alarms/technician"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 22
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.create_outage_by_monitor_display_name
+    name: "Create Outage by Monitor Display Name"
+    kind: write
+    write:
+      effect: "Creates Outage by Monitor Display Name."
+      reversible: "partly"
+    concept: outage
+    endpoint: "PUT /reports/outage/name/{display_name}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 22
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.create_outage_by_monitor_id
+    name: "Create Outage by Monitor ID"
+    kind: write
+    write:
+      effect: "Creates Outage by Monitor ID."
+      reversible: "partly"
+    concept: outage
+    endpoint: "PUT /reports/outage/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 22
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.delete_comment
+    name: "Delete comment"
+    kind: write
+    write:
+      effect: "Deletes comment."
+      reversible: "no"
+    concept: outage_comment
+    endpoint: "DELETE /reports/comments/{monitor_id}/{outage_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Delete
+    group: 22
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.delete_outage
+    name: "Delete Outage"
+    kind: write
+    write:
+      effect: "Deletes Outage."
+      reversible: "no"
+    concept: outage
+    endpoint: "DELETE /reports/outage/{monitor_id}/{outage_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Delete
+    group: 22
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.mark_maintenance_as_outage
+    name: "Mark Maintenance as Outage"
+    kind: write
+    write:
+      effect: "Marks Maintenance as Outage."
+      reversible: "yes"
+      undo: "PUT /reports/mark_maintenance/{monitor_id}/{outage_id}"
+    concept: outage
+    endpoint: "PUT /reports/mark_downtime/{monitor_id}/{outage_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 22
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.mark_outage_as_maintenance
+    name: "Mark Outage as maintenance"
+    kind: write
+    write:
+      effect: "Marks Outage as maintenance."
+      reversible: "yes"
+      undo: "PUT /reports/mark_downtime/{monitor_id}/{outage_id}"
+    concept: outage
+    endpoint: "PUT /reports/mark_maintenance/{monitor_id}/{outage_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 22
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.update_outage_comments
+    name: "Update outage comments"
+    kind: write
+    write:
+      effect: "Updates outage comments."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: outage_comment
+    endpoint: "PUT /reports/comments/{monitor_id}/{outage_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 22
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
+    certification: {status: draft}
+
+  - id: write.update_outage_comments_by_comment_id
+    name: "Update outage comments by comment Id"
+    kind: write
+    write:
+      effect: "Updates outage comments by comment Id."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: outage_comment
+    endpoint: "PUT /reports/comments/{monitor_id}/{outage_id}/{comment_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 22
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.22]
     certification: {status: draft}
 
 relationships:

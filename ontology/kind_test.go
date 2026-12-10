@@ -35,6 +35,7 @@ const readMapping = `  - id: map.monitors_list
     endpoint: GET /monitors
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 4
     command: monitors list
     fixture: none
     flags: [not_recorded]
@@ -55,6 +56,7 @@ const writeMapping = `  - id: write.monitor_suspend
     endpoint: PUT /monitors/suspend/{id}
     api_version: "2.0"
     scope: Site24x7.Operations.Update
+    group: 4
     command: monitors suspend
     fixture: none
     flags: [not_recorded]
@@ -99,4 +101,85 @@ func checkRejected(t *testing.T, name, mapping, want string) {
 		}
 	}
 	t.Errorf("%s: no error containing %q", name, want)
+}
+
+const notImplementedWrite = `  - id: write.business_hour_create
+    kind: write
+    write:
+      effect: Creates a business hour.
+      reversible: "yes"
+      undo: DELETE /business_hours/{business_hours_id}
+    concept: monitor
+    endpoint: POST /business_hours
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 54
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [src]
+    certification: {status: draft}
+`
+
+const apiOnlyRead = `  - id: map.business_hours
+    kind: read
+    concept: monitor
+    endpoint: GET /business_hours
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 54
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [src]
+    certification: {status: draft}
+`
+
+// Mappings with no command say how s247cli reaches them instead.
+func TestMappingAccess(t *testing.T) {
+	for _, m := range []string{notImplementedWrite, apiOnlyRead, strings.Replace(apiOnlyRead, "access: api", "access: refused", 1)} {
+		if errs := tinyOntology(t, m); len(errs) != 0 {
+			t.Errorf("valid mapping rejected: %v\n%s", errs, m)
+		}
+	}
+	for name, tc := range map[string]struct{ m, from, to, want string }{
+		"read none":          {apiOnlyRead, "access: api", "access: none", "a read without a command is access api or refused"},
+		"no access":          {apiOnlyRead, "    access: api\n", "", "needs a command, or access"},
+		"command and access": {apiOnlyRead, "access: api", "access: api\n    command: monitors list", "has a command, so no access"},
+		"write api":          {notImplementedWrite, "access: none", "access: api", "a write without a command is access none"},
+		"write dry run":      {notImplementedWrite, "      reversible:", "      dry_run: Prints it.\n      reversible:", "no dry_run or confirm"},
+		"no group":           {apiOnlyRead, "    group: 54\n", "", "needs group"},
+	} {
+		checkRejected(t, name, strings.Replace(tc.m, tc.from, tc.to, 1), tc.want)
+	}
+	// An undocumented endpoint needs no group.
+	m := strings.Replace(strings.Replace(apiOnlyRead, "    group: 54\n", "", 1), "[not_recorded]", "[not_recorded, undocumented]", 1)
+	if errs := tinyOntology(t, m); len(errs) != 0 {
+		t.Errorf("undocumented mapping rejected: %v", errs)
+	}
+}
+
+func TestCoverageValidation(t *testing.T) {
+	fsys := fstest.MapFS{
+		"sources.yaml": {Data: []byte("sources:\n  - {id: src, kind: api_doc, ref: \"https://www.site24x7.com/help/api/\"}\n")},
+		"coverage.yaml": {Data: []byte(`groups:
+  - {number: 4, name: Monitors, status: command, detail: x, concepts: [nope], lineage: [src]}
+`)},
+		"x.yaml": {Data: []byte("domain: x\ndescription: t\nconcepts:\n  - {id: monitor, name: Monitor, definition: A monitor., lineage: [src], certification: {status: draft}}\n")},
+	}
+	o, err := parse(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all string
+	for _, e := range o.Validate() {
+		all += e.Error() + "\n"
+	}
+	for _, want := range []string{"1 groups, want 86", "out of order", "commands are listed exactly when", `concept "nope" unknown`, "no mapping with a command"} {
+		if !strings.Contains(all, want) {
+			t.Errorf("no error %q in:\n%s", want, all)
+		}
+	}
 }

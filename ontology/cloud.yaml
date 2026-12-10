@@ -1,0 +1,52 @@
+domain: cloud
+description: "VMware ESX/ESXi server metrics and Azure inventory, read from their own API sections."
+
+concepts:
+
+  - id: esx_server_metrics
+    name: "VMware ESX/ESXi server metrics"
+    definition: "Metric details of one VMware ESX or ESXi server monitor, read by its server ID."
+    synonyms: ["esx server details", "esxi metrics", "vmware host metrics"]
+    lineage: [api.group.05]
+    certification: {status: draft}
+
+  - id: azure_inventory
+    name: "Azure inventory"
+    definition: "Inventory details of Azure resources discovered by an Azure monitor, by monitor type and optionally by monitor ID."
+    synonyms: ["azure", "inventory details"]
+    lineage: [api.group.80]
+    certification: {status: draft}
+
+mappings:
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.vmware_esx_esxi_server_metric_details
+    name: "VMWARE ESX/ESXI SERVER METRIC DETAILS"
+    kind: read
+    concept: esx_server_metrics
+    endpoint: "GET /esx_server_details/{esx_server_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 5
+    access: api
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no scope for this endpoint; Site24x7.Reports.Read is assumed from the rest of the group."
+    lineage: [api.group.05]
+    certification: {status: draft}
+
+  - id: map.inventory_details
+    name: "Inventory Details"
+    kind: read
+    concept: azure_inventory
+    endpoint: "GET /reports/inventory/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 80
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.80]
+    certification: {status: draft}

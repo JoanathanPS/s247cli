@@ -143,10 +143,10 @@ func (o *Ontology) ExportOssie() ([]byte, error) {
 			Name:        datasetName(m),
 			Source:      m.Endpoint,
 			Description: o.Element(m.Concept).(*Concept).Definition,
-			AIContext:   map[string]any{"instructions": "s247cli command: " + m.Command},
+			AIContext:   map[string]any{"instructions": "s247cli: " + m.CLIText()},
 			Extensions: []ossieVendor{{VendorName: VendorName, Data: map[string]any{
 				"id": m.ID, "kind": m.Kind, "concept": m.Concept, "api_version": m.APIVersion, "scope": m.Scope,
-				"command": m.Command, "fixture": m.Fixture, "flags": m.Flags,
+				"command": m.Command, "access": m.CLIAccess(), "group": m.Group, "fixture": m.Fixture, "flags": m.Flags,
 				"lineage": m.Lineage, "certification": certMap(m.Certification),
 			}}},
 		}

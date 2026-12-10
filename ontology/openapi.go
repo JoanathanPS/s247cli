@@ -60,7 +60,9 @@ type oaOp struct {
 	Responses   map[string]oaResp     `yaml:"responses"`
 	Security    []map[string][]string `yaml:"security"`
 	Kind        string                `yaml:"x-s247cli-kind"`
-	Command     string                `yaml:"x-s247cli-command"`
+	Command     string                `yaml:"x-s247cli-command,omitempty"`
+	Access      string                `yaml:"x-s247cli-access"`
+	Group       int                   `yaml:"x-s247cli-api-group,omitempty"`
 	APIVersion  string                `yaml:"x-s247cli-api-version"`
 	Mappings    []string              `yaml:"x-s247cli-mappings"`
 	Flags       []string              `yaml:"x-s247cli-flags,omitempty"`
@@ -137,6 +139,18 @@ func oaOperationID(id string) string {
 	return strings.Trim(oaNonWord.ReplaceAllString(id, "_"), "_")
 }
 
+// opSummary names the operation: the concept and the command, or the docs
+// section when no command calls it.
+func opSummary(concept string, m *Mapping) string {
+	if m.Command != "" {
+		return concept + " (" + m.Command + ")"
+	}
+	if m.Name != "" {
+		return m.Name + " (" + m.CLIAccess() + ")"
+	}
+	return concept + " (" + m.CLIAccess() + ")"
+}
+
 func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 // ExportOpenAPI renders the ontology's mappings as an OpenAPI 3.0 YAML
@@ -206,8 +220,10 @@ func (o *Ontology) ExportOpenAPI() ([]byte, error) {
 			}
 			desc = append(desc, oneLine(c.Definition))
 		}
-		desc = append(desc, fmt.Sprintf("s247cli command: `%s`. Mapping: %s. Kind: %s.", m.Command, m.ID, m.Kind))
-		if m.Kind == MappingWrite && m.Write != nil {
+		desc = append(desc, fmt.Sprintf("s247cli: %s. Mapping: %s. Kind: %s.", m.CLIText(), m.ID, m.Kind))
+		if m.Kind == MappingWrite && m.Write != nil && m.Command == "" {
+			desc = append(desc, "WRITE. "+oneLine(m.Write.Effect)+" s247cli does not implement it; reversible: "+m.Write.Reversible+".")
+		} else if m.Kind == MappingWrite && m.Write != nil {
 			desc = append(desc, "WRITE. "+oneLine(m.Write.Effect)+" Needs explicit confirmation ("+m.Write.Confirm+"); reversible: "+m.Write.Reversible+".")
 		}
 		for _, n := range m.Notes {
@@ -231,7 +247,7 @@ func (o *Ontology) ExportOpenAPI() ([]byte, error) {
 		sort.Strings(flags)
 		op := &oaOp{
 			OperationID: oaOperationID(m.ID),
-			Summary:     name + " (" + m.Command + ")",
+			Summary:     opSummary(name, m),
 			Description: strings.Join(desc, "\n\n"),
 			Tags:        tags,
 			Parameters:  params,
@@ -244,6 +260,8 @@ func (o *Ontology) ExportOpenAPI() ([]byte, error) {
 			Security:   []map[string][]string{{"zohoOAuth": scopeList}},
 			Kind:       m.Kind,
 			Command:    m.Command,
+			Access:     m.CLIAccess(),
+			Group:      m.Group,
 			APIVersion: m.APIVersion,
 			Mappings:   []string{m.ID},
 			Flags:      flags,

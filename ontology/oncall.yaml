@@ -30,6 +30,7 @@ mappings:
     endpoint: GET /on_call_schedules
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 33
     command: oncall list
     fixture: docs/on_call_schedules.json
     flags: [not_recorded]
@@ -47,6 +48,7 @@ mappings:
     endpoint: GET /on_call_schedules/{id}
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 33
     command: oncall get
     fixture: docs/on_call_schedule.json
     flags: [not_recorded]
@@ -60,6 +62,63 @@ mappings:
       - {path: data.rotation, type: Object, cli: rotation}
       - {path: data.excluded_days, type: Object, cli: excluded_days}
     lineage: [api.on_call_get, fx.docs.on_call_schedule, code.t8]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_on_call_schedule
+    name: "Create On-Call Schedule"
+    kind: write
+    write:
+      effect: "Creates On-Call Schedule."
+      reversible: "yes"
+      undo: "DELETE /on_call_schedules/{on_call_schedule_id}"
+    concept: on_call_schedule
+    endpoint: "POST /on_call_schedules"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 33
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.33]
+    certification: {status: draft}
+
+  - id: write.delete_on_call_schedule
+    name: "Delete On-Call Schedule"
+    kind: write
+    write:
+      effect: "Deletes On-Call Schedule."
+      reversible: "no"
+    concept: on_call_schedule
+    endpoint: "DELETE /on_call_schedules/{on_call_schedule_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 33
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.33]
+    certification: {status: draft}
+
+  - id: write.update_on_call_schedule
+    name: "Update On-Call Schedule"
+    kind: write
+    write:
+      effect: "Updates On-Call Schedule."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: on_call_schedule
+    endpoint: "PUT /on_call_schedules/{on_call_schedule_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 33
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.33]
     certification: {status: draft}
 
 relationships:

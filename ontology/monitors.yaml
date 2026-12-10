@@ -130,6 +130,59 @@ concepts:
     lineage: [fx.rec.monitor]
     certification: {status: draft}
 
+  - id: monitor_parameters
+    name: "Monitor parameters"
+    definition: "The request-body fields for creating or updating a monitor, one table per monitor type (website, REST API, DNS, server and so on). Retrieve Monitor reads the same fields back."
+    synonyms: ["monitor parameters", "monitor form fields"]
+    lineage: [api.group.03]
+    certification: {status: draft}
+
+  - id: transaction_step
+    name: "Transaction step"
+    definition: "One step of a REST API transaction or web transaction (browser) monitor: a request or a page in the sequence the monitor replays. The steps of a monitor are read with GET /monitors/steps/{monitor_id}."
+    synonyms: ["steps", "monitor steps", "transaction steps"]
+    lineage: [api.group.03]
+    certification: {status: draft}
+
+  - id: alert_mute
+    name: "Muted alerts"
+    definition: "Alerts silenced for the whole account, or for chosen monitors and monitor groups, for a while. Monitoring goes on; only notifications stop. Mute Monitor Alerts reads, sets and clears it."
+    synonyms: ["mute alerts", "unmute", "muted monitors"]
+    not_to_confuse:
+      - {term: scheduled_maintenance, difference: "Maintenance pauses monitoring and keeps the time out of availability; muting only stops alerts."}
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: poll_now
+    name: "Poll now"
+    definition: "An on-demand check of a monitor outside its check frequency, and the status of that check. Starting one is a side effect, so s247cli api refuses GET /monitor/poll_now; GET /monitor/status_poll_now only reads its result."
+    synonyms: ["poll monitor", "polling status", "check now"]
+    not_to_confuse:
+      - {term: poll, difference: "A poll is any check; poll now is one started by hand."}
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: aws_external_id
+    name: "AWS external ID"
+    definition: "The external ID Site24x7 asks for when an AWS account is connected with a cross-account role. The GET that returns it generates a new one, so s247cli api refuses it."
+    synonyms: ["external id", "aws external id"]
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: aws_management_action
+    name: "AWS management action"
+    definition: "A start, stop, reboot or similar action that Site24x7 sends to an AWS resource (EC2, RDS, Lightsail and others) through its monitor."
+    synonyms: ["aws actions", "ec2 start stop"]
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: monitor_note
+    name: "Monitor note"
+    definition: "A free-text note kept on a monitor, read, set and cleared with the Note endpoints."
+    synonyms: ["note", "notes"]
+    lineage: [api.group.81]
+    certification: {status: draft}
+
 enums:
   - id: monitor_state_code
     name: Monitor state constants
@@ -186,6 +239,7 @@ mappings:
     endpoint: GET /monitors
     api_version: "2.0"
     scope: Site24x7.Admin.Read
+    group: 4
     command: monitors list
     fixture: recorded/monitors.json
     fields:
@@ -209,6 +263,7 @@ mappings:
     endpoint: GET /monitors/{id}
     api_version: "2.1"
     scope: Site24x7.Admin.Read
+    group: 4
     command: monitors get
     fixture: recorded/monitor.json
     fields:
@@ -231,6 +286,7 @@ mappings:
     endpoint: GET /location_template
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 34
     command: logs monitor
     fixture: recorded/location_template.json
     fields:
@@ -240,6 +296,573 @@ mappings:
       - {path: "data.locations[].country_name", type: String}
       - {path: "data.locations[].continent", type: String}
     lineage: [api.location_template, fx.rec.location_template, code.logs]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.rest_api_transaction_step
+    name: "REST API Transaction Step"
+    kind: read
+    concept: transaction_step
+    endpoint: "GET /monitors/steps/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 3
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: REST API Transaction Step - POST not allowed; Web Transaction Browser Steps - POST not allowed."
+      - "Documented in the Monitor Parameters group, in the transaction step sections."
+    lineage: [api.group.03]
+    certification: {status: draft}
+
+  - id: map.generate_aws_external_id
+    name: "Generate AWS External ID"
+    kind: read
+    concept: aws_external_id
+    endpoint: "GET /aws/external_id"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 4
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: map.mute_monitor_alerts_mute_alerts_list
+    name: "Mute Monitor Alerts (GET /mute_alerts)"
+    kind: read
+    concept: alert_mute
+    endpoint: "GET /mute_alerts"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    group: 4
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: map.poll_monitor
+    name: "Poll Monitor"
+    kind: read
+    concept: poll_now
+    endpoint: "GET /monitor/poll_now/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 4
+    access: refused
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: map.polling_status
+    name: "Polling Status"
+    kind: read
+    concept: poll_now
+    endpoint: "GET /monitor/status_poll_now/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 4
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: map.retrieve_monitor_by_name
+    name: "Retrieve Monitor By Name"
+    kind: read
+    concept: monitor
+    endpoint: "GET /monitors/name/{name}"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Read
+    group: 4
+    command: monitors get
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: map.retrieve_monitor_groups_using_monitor_id
+    name: "Retrieve Monitor Groups using Monitor Id"
+    kind: read
+    concept: monitor_group
+    endpoint: "GET /monitors/{monitor_id}/monitor_groups"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 4
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: map.retrieve_note
+    name: "Retrieve Note"
+    kind: read
+    concept: monitor_note
+    endpoint: "GET /monitors/notes/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 81
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.81]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.activate_monitor
+    name: "Activate Monitor"
+    kind: write
+    write:
+      effect: "Activates Monitor."
+      reversible: "yes"
+      undo: "PUT /monitors/suspend/{monitor_id}"
+    concept: monitor
+    endpoint: "PUT /monitors/activate/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.aws_management_actions_analytics_update
+    name: "AWS Management Actions (PUT /aws/management_actions/analytics/{monitor_id})"
+    kind: write
+    write:
+      effect: "Sends a management action (such as start, stop or reboot) to the AWS resource behind a monitor."
+      reversible: "partly"
+    concept: aws_management_action
+    endpoint: "PUT /aws/management_actions/analytics/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.aws_management_actions_ec2_update
+    name: "AWS Management Actions (PUT /aws/management_actions/ec2/{monitor_id})"
+    kind: write
+    write:
+      effect: "Sends a management action (such as start, stop or reboot) to the AWS resource behind a monitor."
+      reversible: "partly"
+    concept: aws_management_action
+    endpoint: "PUT /aws/management_actions/ec2/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.aws_management_actions_lightsail_database_update
+    name: "AWS Management Actions (PUT /aws/management_actions/lightsail_database/{monitor_id})"
+    kind: write
+    write:
+      effect: "Sends a management action (such as start, stop or reboot) to the AWS resource behind a monitor."
+      reversible: "partly"
+    concept: aws_management_action
+    endpoint: "PUT /aws/management_actions/lightsail_database/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.aws_management_actions_lightsail_instance_update
+    name: "AWS Management Actions (PUT /aws/management_actions/lightsail_instance/{monitor_id})"
+    kind: write
+    write:
+      effect: "Sends a management action (such as start, stop or reboot) to the AWS resource behind a monitor."
+      reversible: "partly"
+    concept: aws_management_action
+    endpoint: "PUT /aws/management_actions/lightsail_instance/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.aws_management_actions_name_update
+    name: "AWS Management Actions (PUT /aws/management_actions/ec2/name/{instance_id})"
+    kind: write
+    write:
+      effect: "Sends a management action (such as start, stop or reboot) to the AWS resource behind a monitor."
+      reversible: "partly"
+    concept: aws_management_action
+    endpoint: "PUT /aws/management_actions/ec2/name/{instance_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.aws_management_actions_name_update_g04
+    name: "AWS Management Actions (PUT /aws/management_actions/rds/name/{instance_id})"
+    kind: write
+    write:
+      effect: "Sends a management action (such as start, stop or reboot) to the AWS resource behind a monitor."
+      reversible: "partly"
+    concept: aws_management_action
+    endpoint: "PUT /aws/management_actions/rds/name/{instance_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.aws_management_actions_rds_update
+    name: "AWS Management Actions (PUT /aws/management_actions/rds/{monitor_id})"
+    kind: write
+    write:
+      effect: "Sends a management action (such as start, stop or reboot) to the AWS resource behind a monitor."
+      reversible: "partly"
+    concept: aws_management_action
+    endpoint: "PUT /aws/management_actions/rds/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.create_monitor
+    name: "Create Monitor"
+    kind: write
+    write:
+      effect: "Creates Monitor."
+      reversible: "yes"
+      undo: "DELETE /monitors/{monitor_id}"
+    concept: monitor
+    endpoint: "POST /monitors"
+    api_version: "2.1"
+    scope: Site24x7.Admin.Create
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.delete_monitor
+    name: "Delete Monitor"
+    kind: write
+    write:
+      effect: "Deletes Monitor."
+      reversible: "no"
+    concept: monitor
+    endpoint: "DELETE /monitors/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.delete_monitor_by_name
+    name: "Delete Monitor By Name"
+    kind: write
+    write:
+      effect: "Deletes Monitor By Name."
+      reversible: "no"
+    concept: monitor
+    endpoint: "DELETE /monitors/name/{display_name}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.delete_multiple_monitors
+    name: "Delete Multiple Monitors"
+    kind: write
+    write:
+      effect: "Deletes Multiple Monitors."
+      reversible: "no"
+    concept: monitor
+    endpoint: "DELETE /monitors"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.disable_client_certificate_authentication
+    name: "Disable Client Certificate Authentication"
+    kind: write
+    write:
+      effect: "Disables Client Certificate Authentication."
+      reversible: "yes"
+      undo: "PUT /monitors/uptime_check/enable/{monitor_id}"
+    concept: monitor
+    endpoint: "DELETE /monitors/client_certificate/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.disable_uptime_steroid
+    name: "Disable Uptime Steroid"
+    kind: write
+    write:
+      effect: "Disables Uptime Steroid."
+      reversible: "yes"
+      undo: "PUT /monitors/uptime_check/enable/{monitor_id}"
+    concept: monitor
+    endpoint: "PUT /monitors/uptime_check/disable/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.enable_client_certificate_authentication
+    name: "Enable Client Certificate Authentication"
+    kind: write
+    write:
+      effect: "Enables Client Certificate Authentication."
+      reversible: "yes"
+      undo: "PUT /monitors/uptime_check/disable/{monitor_id}"
+    concept: monitor
+    endpoint: "PUT /monitors/client_certificate/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.enable_uptime_steroid
+    name: "Enable Uptime Steroid"
+    kind: write
+    write:
+      effect: "Enables Uptime Steroid."
+      reversible: "yes"
+      undo: "PUT /monitors/uptime_check/disable/{monitor_id}"
+    concept: monitor
+    endpoint: "PUT /monitors/uptime_check/enable/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.mute_monitor_alerts_mute_alerts_update
+    name: "Mute Monitor Alerts (PUT /mute_alerts)"
+    kind: write
+    write:
+      effect: "Mutes alerts for the account, or for chosen monitors and monitor groups, for a while."
+      reversible: "yes"
+      undo: "DELETE /unmute_alerts"
+    concept: alert_mute
+    endpoint: "PUT /mute_alerts"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.mute_monitor_alerts_unmute_alerts_delete
+    name: "Mute Monitor Alerts (DELETE /unmute_alerts)"
+    kind: write
+    write:
+      effect: "Unmutes alerts that were muted."
+      reversible: "yes"
+      undo: "PUT /mute_alerts"
+    concept: alert_mute
+    endpoint: "DELETE /unmute_alerts"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Delete
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.suspend_monitor
+    name: "Suspend Monitor"
+    kind: write
+    write:
+      effect: "Suspends Monitor."
+      reversible: "yes"
+      undo: "PUT /monitors/activate/{monitor_id}"
+    concept: monitor
+    endpoint: "PUT /monitors/suspend/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.unmute_specific_monitors_and_monitor_groups_alerts
+    name: "Unmute Specific Monitors and Monitor Groups Alerts"
+    kind: write
+    write:
+      effect: "Unmutes Specific Monitors and Monitor Groups Alerts."
+      reversible: "partly"
+    concept: alert_mute
+    endpoint: "PUT /unmute_specific_alerts"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.update_monitor_groups_of_a_monitor
+    name: "Update Monitor Groups of a Monitor"
+    kind: write
+    write:
+      effect: "Updates Monitor Groups of a Monitor."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: monitor_group
+    endpoint: "PUT /monitors/{monitor_id}/monitor_groups"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 4
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.04]
+    certification: {status: draft}
+
+  - id: write.add_or_update_note
+    name: "Add or Update Note"
+    kind: write
+    write:
+      effect: "Adds or Update Note."
+      reversible: "partly"
+    concept: monitor_note
+    endpoint: "PUT /monitors/notes/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 81
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.81]
+    certification: {status: draft}
+
+  - id: write.delete_note
+    name: "Delete Note"
+    kind: write
+    write:
+      effect: "Deletes Note."
+      reversible: "no"
+    concept: monitor_note
+    endpoint: "DELETE /monitors/notes/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 81
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.81]
     certification: {status: draft}
 
 relationships:

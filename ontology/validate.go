@@ -88,9 +88,10 @@ func (o *Ontology) Validate() []error {
 				bad("%s: concept %q unknown", where, e.Concept)
 			}
 			o.checkMappingKind(e, bad)
-			if e.APIVersion == "" || e.Scope == "" || e.Command == "" {
-				bad("%s: needs api_version, scope and command", where)
+			if e.APIVersion == "" || e.Scope == "" {
+				bad("%s: needs api_version and scope", where)
 			}
+			o.checkMappingAccess(e, bad)
 			switch {
 			case strings.HasPrefix(e.Fixture, "recorded/"):
 			case strings.HasPrefix(e.Fixture, "docs/") || e.Fixture == "none":
@@ -159,6 +160,9 @@ func (o *Ontology) Validate() []error {
 			}
 		}
 	})
+	if o.Coverage != nil {
+		o.validateCoverage(bad)
+	}
 	return errs
 }
 
@@ -169,6 +173,103 @@ func (o *Ontology) hasSourceKind(ids []string, kind string) bool {
 		}
 	}
 	return false
+}
+
+// checkMappingAccess checks the command or access of a mapping and its API
+// reference group. A mapping has a command, or an access saying how else it
+// is reached: a read is "api" or "refused", a write without a command is
+// "none". Group 0 is only for an endpoint flagged undocumented.
+func (o *Ontology) checkMappingAccess(e *Mapping, bad func(string, ...any)) {
+	where := "mapping " + e.ID
+	switch {
+	case e.Command != "" && e.Access != "":
+		bad("%s: has a command, so no access (got %q)", where, e.Access)
+	case e.Command == "" && !contains(Accesses, e.Access):
+		bad("%s: needs a command, or access api, refused or none", where)
+	case e.Command == "" && e.Kind == MappingRead && e.Access == AccessNone:
+		bad("%s: a read without a command is access api or refused", where)
+	case e.Command == "" && e.Kind == MappingWrite && e.Access != AccessNone:
+		bad("%s: a write without a command is access none (s247cli api only reads)", where)
+	}
+	if e.Group == 0 {
+		if !contains(e.Flags, FlagUndocumented) {
+			bad("%s: needs group (its API reference group), or flag undocumented", where)
+		}
+	} else if len(o.Coverage) > 0 && o.Group(e.Group) == nil {
+		bad("%s: group %d is not in coverage.yaml", where, e.Group)
+	}
+}
+
+// validateCoverage checks coverage.yaml: every API reference group once, in
+// order, with a known status, its concepts and lineage, and at least one
+// mapping unless it is skipped and has no endpoints.
+func (o *Ontology) validateCoverage(bad func(string, ...any)) {
+	if len(o.Coverage) != CoverageGroups {
+		bad("coverage: %d groups, want %d", len(o.Coverage), CoverageGroups)
+	}
+	reads, writes, cmds, refusedReads := map[int]int{}, map[int]int{}, map[int]int{}, map[int]int{}
+	for _, m := range o.Mappings() {
+		if m.Kind == MappingRead {
+			reads[m.Group]++
+		} else {
+			writes[m.Group]++
+		}
+		switch m.CLIAccess() {
+		case AccessCommand:
+			cmds[m.Group]++
+		case AccessRefused:
+			refusedReads[m.Group]++
+		}
+	}
+	for i, g := range o.Coverage {
+		where := fmt.Sprintf("coverage group %d", g.Number)
+		if g.Number != i+1 {
+			bad("%s: out of order, want number %d", where, i+1)
+		}
+		if g.Name == "" || g.Detail == "" {
+			bad("%s: needs name and detail", where)
+		}
+		if !contains(CoverageStatuses, g.Status) {
+			bad("%s: status %q, want one of %v", where, g.Status, CoverageStatuses)
+		}
+		if (g.Status == CoverageCommand) != (len(g.Commands) > 0) {
+			bad("%s: commands are listed exactly when the status is command", where)
+		}
+		if len(g.Concepts) == 0 {
+			bad("%s: no concepts", where)
+		}
+		for _, c := range g.Concepts {
+			if o.Kind(c) != KindConcept {
+				bad("%s: concept %q unknown", where, c)
+			}
+		}
+		if len(g.Lineage) == 0 {
+			bad("%s: no lineage", where)
+		}
+		for _, l := range g.Lineage {
+			if o.Source(l) == nil {
+				bad("%s: unknown lineage source %q", where, l)
+			}
+		}
+		switch g.Status {
+		case CoverageCommand:
+			if cmds[g.Number] == 0 && g.Number != 2 { // Getting Started: auth commands call Zoho, not Site24x7
+				bad("%s: status command but no mapping with a command", where)
+			}
+		case CoverageAPIOnly:
+			if reads[g.Number] == 0 {
+				bad("%s: status api_only but no read mapping", where)
+			}
+		case CoverageRefused:
+			if refusedReads[g.Number] == 0 {
+				bad("%s: status refused but no refused read mapping", where)
+			}
+		case CoverageSkipped:
+			if reads[g.Number] > 0 {
+				bad("%s: status skipped but it has read mappings", where)
+			}
+		}
+	}
 }
 
 // writeMethods are the HTTP methods a write mapping may use.
@@ -211,14 +312,24 @@ func (o *Ontology) checkMappingKind(e *Mapping, bad func(string, ...any)) {
 			bad("%s: a write needs a write block (effect, dry_run, confirm, reversible)", where)
 			return
 		}
+		if !contains(Reversibilities, w.Reversible) {
+			bad("%s: write reversible must be yes, no or partly, got %q", where, w.Reversible)
+		}
+		if e.Command == "" {
+			// Not implemented: there is no command to dry-run or confirm.
+			if w.Effect == "" {
+				bad("%s: write needs effect", where)
+			}
+			if w.DryRun != "" || w.Confirm != "" {
+				bad("%s: a write with no command has no dry_run or confirm", where)
+			}
+			return
+		}
 		if w.Effect == "" || w.DryRun == "" {
 			bad("%s: write needs effect and dry_run", where)
 		}
 		if w.Confirm != ConfirmFlag {
 			bad("%s: write confirm must be %q, got %q", where, ConfirmFlag, w.Confirm)
-		}
-		if !contains(Reversibilities, w.Reversible) {
-			bad("%s: write reversible must be yes, no or partly, got %q", where, w.Reversible)
 		}
 	default:
 		bad("%s: kind must be read or write, got %q", where, e.Kind)

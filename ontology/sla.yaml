@@ -41,6 +41,7 @@ mappings:
     endpoint: GET /reports/sla_reports/availability
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 23
     command: reports sla availability
     fixture: docs/sla_availability.json
     flags: [not_recorded]
@@ -64,6 +65,7 @@ mappings:
     endpoint: GET /reports/sla_reports/response
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 23
     command: reports sla response
     fixture: docs/sla_response.json
     flags: [not_recorded]
@@ -85,6 +87,7 @@ mappings:
     endpoint: GET /reports/sla_reports/composite
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 23
     command: reports sla composite
     fixture: docs/sla_composite.json
     flags: [not_recorded]
@@ -107,6 +110,7 @@ mappings:
     endpoint: GET /reports/sla_reports/executive_summary/{group_id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 23
     command: reports sla summary
     fixture: docs/sla_executive_summary.json
     flags: [not_recorded]

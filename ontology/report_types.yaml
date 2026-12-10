@@ -1,0 +1,760 @@
+domain: report_types
+description: "The report types of the API reference that s247cli has no command for: basic availability, summary, step, busy hours, trend, forecast, top and bottom N, custom, FQDN, security and scheduled reports."
+
+concepts:
+
+  - id: basic_availability
+    name: "Basic availability"
+    definition: "Availability and downtime percentages and durations by monitor, group, type, tag or for all monitors, from /availability. s247cli reads the availability summary report instead, because this endpoint was seen to report an open outage as up time when the window ends before now."
+    synonyms: ["basic availability report"]
+    not_to_confuse:
+      - {term: availability_report, difference: "The availability summary report is what reports availability reads; it counts an open outage correctly."}
+    lineage: [api.group.07]
+    certification: {status: draft}
+
+  - id: summary_report
+    name: "Summary report"
+    definition: "A per-monitor (or group, type or all monitors) summary of availability and performance attributes for a report period."
+    synonyms: ["summary reports"]
+    lineage: [api.group.10]
+    certification: {status: draft}
+
+  - id: step_summary_report
+    name: "Step summary report"
+    definition: "Availability or response time of each step of a transaction monitor, by monitor (and location) or by group, for a report period."
+    synonyms: ["step summary"]
+    lineage: [api.group.12]
+    certification: {status: draft}
+
+  - id: busy_hours_report
+    name: "Busy hours report"
+    definition: "Response time or other attributes of a monitor grouped by hour of day or day of week (segment_type), to show when it is busiest."
+    synonyms: ["busy hours"]
+    lineage: [api.group.13]
+    certification: {status: draft}
+
+  - id: health_trend_report
+    name: "Health trend report"
+    definition: "Counts of downs, alarms and similar events per monitor, group, type or for all monitors, to show how health changes over time."
+    synonyms: ["trend report", "health trend"]
+    lineage: [api.group.14]
+    certification: {status: draft}
+
+  - id: forecast_report
+    name: "Forecast report"
+    definition: "A projection of a resource attribute (such as disk or memory use) of a monitor or monitor type, by day or by percentage."
+    synonyms: ["forecast"]
+    not_to_confuse:
+      - {term: capacity_planning, difference: "Capacity planning is a console view; the forecast report projects single attributes through the API."}
+    lineage: [api.group.15]
+    certification: {status: draft}
+
+  - id: top_n_report
+    name: "Top N report"
+    definition: "The N monitors of a type with the highest value of an attribute (response time by default) for a period, optionally within a group."
+    synonyms: ["top n"]
+    lineage: [api.group.16]
+    certification: {status: draft}
+
+  - id: top_n_availability_report
+    name: "Top N availability report"
+    definition: "The N monitors with the best availability for a period, for all monitors, a type or a group."
+    synonyms: ["top n availability"]
+    lineage: [api.group.17]
+    certification: {status: draft}
+
+  - id: bottom_n_report
+    name: "Bottom N report"
+    definition: "The N monitors of a type with the lowest value of an attribute for a period, optionally within a group."
+    synonyms: ["bottom n"]
+    lineage: [api.group.18]
+    certification: {status: draft}
+
+  - id: custom_report
+    name: "Custom report"
+    definition: "A report defined by the user (monitors, attributes, period), including the global benchmark report. The API only creates, changes and deletes them; it has no documented read."
+    synonyms: ["custom reports", "global benchmark report"]
+    lineage: [api.group.20]
+    certification: {status: draft}
+
+  - id: fqdn_report
+    name: "SSL and domain expiry report"
+    definition: "The FQDN report: SSL certificate and domain expiry dates of the monitored domains."
+    synonyms: ["fqdn report", "ssl and domain expiry", "domain expiry"]
+    lineage: [api.group.21]
+    certification: {status: draft}
+
+  - id: security_report
+    name: "Security report"
+    definition: "Brand reputation, SSL/TLS grade, RBL (blocklist) and website defacement reports of website monitors."
+    synonyms: ["brand reputation", "rbl report", "defacement report", "ssl grade"]
+    lineage: [api.group.24]
+    certification: {status: draft}
+
+  - id: scheduled_report
+    name: "Scheduled report"
+    definition: "A report Site24x7 generates and emails on a schedule (daily, weekly, monthly) to chosen users."
+    synonyms: ["scheduled reports", "report schedule"]
+    not_to_confuse:
+      - {term: public_report, difference: "A public report is shared by link; a scheduled report is emailed."}
+    lineage: [api.group.55]
+    certification: {status: draft}
+
+mappings:
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.basic_availability_by_monitor
+    name: "Basic Availability by monitor"
+    kind: read
+    concept: basic_availability
+    endpoint: "GET /availability/monitor/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 7
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.07]
+    certification: {status: draft}
+
+  - id: map.basic_availability_by_monitor_group
+    name: "Basic Availability by monitor group"
+    kind: read
+    concept: basic_availability
+    endpoint: "GET /availability/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 7
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.07]
+    certification: {status: draft}
+
+  - id: map.basic_availability_by_monitor_type
+    name: "Basic Availability by monitor type"
+    kind: read
+    concept: basic_availability
+    endpoint: "GET /availability/monitor_type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 7
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.07]
+    certification: {status: draft}
+
+  - id: map.basic_availability_by_tag_and_monitor_type
+    name: "Basic Availability by tag and monitor type"
+    kind: read
+    concept: basic_availability
+    endpoint: "GET /availability/tag/{tag_id}/monitor_type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 7
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.07]
+    certification: {status: draft}
+
+  - id: map.basic_availability_for_all_monitors
+    name: "Basic Availability for all monitors"
+    kind: read
+    concept: basic_availability
+    endpoint: "GET /availability"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 7
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.07]
+    certification: {status: draft}
+
+  - id: map.summary_by_monitor
+    name: "Summary by monitor"
+    kind: read
+    concept: summary_report
+    endpoint: "GET /reports/summary/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 10
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.10]
+    certification: {status: draft}
+
+  - id: map.summary_by_monitor_group
+    name: "Summary by monitor group"
+    kind: read
+    concept: summary_report
+    endpoint: "GET /reports/summary/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 10
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.10]
+    certification: {status: draft}
+
+  - id: map.summary_by_monitor_type
+    name: "Summary by monitor type"
+    kind: read
+    concept: summary_report
+    endpoint: "GET /reports/summary/type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 10
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.10]
+    certification: {status: draft}
+
+  - id: map.summary_for_all_monitors
+    name: "Summary for all monitors"
+    kind: read
+    concept: summary_report
+    endpoint: "GET /reports/summary"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 10
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.10]
+    certification: {status: draft}
+
+  - id: map.step_summary_by_monitor_group_web_transaction
+    name: "Step Summary by Monitor group (Web Transaction Browser)(Overall availability)"
+    kind: read
+    concept: step_summary_report
+    endpoint: "GET /reports/step_summary/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 12
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Step Summary by Monitor group (Web Transaction Browser)(Overall availability); Step Summary by Monitor group (Web Transaction Browser)(Availability by day)."
+    lineage: [api.group.12]
+    certification: {status: draft}
+
+  - id: map.step_summary_by_monitor_web_transaction_browser
+    name: "Step Summary by Monitor (Web Transaction Browser)(Overall Availability)"
+    kind: read
+    concept: step_summary_report
+    endpoint: "GET /reports/step_summary/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 12
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Step Summary by Monitor (Web Transaction Browser)(Overall Availability); Step Summary by Monitor (Web Transaction Browser)(Availability by day)."
+    lineage: [api.group.12]
+    certification: {status: draft}
+
+  - id: map.busy_hours_report
+    name: "Busy Hours Report"
+    kind: read
+    concept: busy_hours_report
+    endpoint: "GET /reports/busy_hours/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 13
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.13]
+    certification: {status: draft}
+
+  - id: map.health_trend_report_by_monitor
+    name: "Health Trend Report by Monitor"
+    kind: read
+    concept: health_trend_report
+    endpoint: "GET /reports/trend/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 14
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.14]
+    certification: {status: draft}
+
+  - id: map.health_trend_report_by_monitor_group
+    name: "Health Trend Report by Monitor group"
+    kind: read
+    concept: health_trend_report
+    endpoint: "GET /reports/trend/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 14
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.14]
+    certification: {status: draft}
+
+  - id: map.health_trend_report_by_monitor_type
+    name: "Health Trend Report by monitor type"
+    kind: read
+    concept: health_trend_report
+    endpoint: "GET /reports/trend/type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 14
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.14]
+    certification: {status: draft}
+
+  - id: map.health_trend_report_for_all_monitors
+    name: "Health trend Report for all monitors"
+    kind: read
+    concept: health_trend_report
+    endpoint: "GET /reports/trend"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 14
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.14]
+    certification: {status: draft}
+
+  - id: map.forecast_report_by_monitor
+    name: "Forecast Report by Monitor"
+    kind: read
+    concept: forecast_report
+    endpoint: "GET /reports/forecast/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 15
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.15]
+    certification: {status: draft}
+
+  - id: map.forecast_report_by_monitor_type
+    name: "Forecast Report by monitor type"
+    kind: read
+    concept: forecast_report
+    endpoint: "GET /reports/forecast/type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 15
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.15]
+    certification: {status: draft}
+
+  - id: map.top_n_report_by_monitor_type
+    name: "Top N Report by Monitor Type"
+    kind: read
+    concept: top_n_report
+    endpoint: "GET /reports/top_n/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 16
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Top N Report by Monitor Type; Top N Report by Monitor Type in a particular Monitor Group."
+    lineage: [api.group.16]
+    certification: {status: draft}
+
+  - id: map.top_n_report_by_monitor_type_and
+    name: "Top N Report by Monitor Type and Attribute Type"
+    kind: read
+    concept: top_n_report
+    endpoint: "GET /reports/top_n/{monitor_type}/{attribute_name}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 16
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Top N Report by Monitor Type and Attribute Type; Top N Report by Monitor Type and Attribute Type in a particular Monitor group."
+    lineage: [api.group.16]
+    certification: {status: draft}
+
+  - id: map.top_n_availability_report_by_monitor_group
+    name: "Top N Availability Report by Monitor Group"
+    kind: read
+    concept: top_n_availability_report
+    endpoint: "GET /reports/availability/top_n/group/{group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 17
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.17]
+    certification: {status: draft}
+
+  - id: map.top_n_availability_report_by_monitor_type
+    name: "Top N Availability Report by Monitor Type"
+    kind: read
+    concept: top_n_availability_report
+    endpoint: "GET /reports/availability/top_n/type/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 17
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.17]
+    certification: {status: draft}
+
+  - id: map.top_n_availability_report_for_all_monitors
+    name: "Top N Availability Report for all monitors"
+    kind: read
+    concept: top_n_availability_report
+    endpoint: "GET /reports/availability/top_n"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 17
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.17]
+    certification: {status: draft}
+
+  - id: map.bottom_n_report_by_monitor_type
+    name: "Bottom N Report by Monitor Type"
+    kind: read
+    concept: bottom_n_report
+    endpoint: "GET /reports/bottom_n/{monitor_type}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 18
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Bottom N Report by Monitor Type; Bottom N Report by Monitor Type in a particular Monitor Group."
+    lineage: [api.group.18]
+    certification: {status: draft}
+
+  - id: map.bottom_n_report_by_monitor_type_and
+    name: "Bottom N Report by Monitor Type and Attribute Type"
+    kind: read
+    concept: bottom_n_report
+    endpoint: "GET /reports/bottom_n/{monitor_type}/{attribute_name}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 18
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Bottom N Report by Monitor Type and Attribute Type; Bottom N Report by Monitor Type and Attribute Type in a particular Monitor group."
+    lineage: [api.group.18]
+    certification: {status: draft}
+
+  - id: map.ssl_and_domain_expiry_report
+    name: "SSL And Domain Expiry Report"
+    kind: read
+    concept: fqdn_report
+    endpoint: "GET /reports/fqdn/ssl_domain_reports"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 21
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.21]
+    certification: {status: draft}
+
+  - id: map.brand_reputation_report
+    name: "Brand Reputation Report"
+    kind: read
+    concept: security_report
+    endpoint: "GET /reports/brand_reputation/all"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 24
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.24]
+    certification: {status: draft}
+
+  - id: map.rbl_report
+    name: "RBL Report"
+    kind: read
+    concept: security_report
+    endpoint: "GET /reports/rbl/all"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 24
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.24]
+    certification: {status: draft}
+
+  - id: map.ssl_tls_grade_report
+    name: "SSL/TLS Grade Report"
+    kind: read
+    concept: security_report
+    endpoint: "GET /reports/ssl_cert/all"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 24
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.24]
+    certification: {status: draft}
+
+  - id: map.website_defacement_report_by_monitor_id
+    name: "Website Defacement Report by Monitor ID"
+    kind: read
+    concept: security_report
+    endpoint: "GET /reports/website_defacement/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 24
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.24]
+    certification: {status: draft}
+
+  - id: map.website_defacement_report_for_all_monitors
+    name: "Website Defacement Report for all monitors"
+    kind: read
+    concept: security_report
+    endpoint: "GET /reports/website_defacement/all"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 24
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.24]
+    certification: {status: draft}
+
+  - id: map.get_scheduled_report
+    name: "Get Scheduled Report"
+    kind: read
+    concept: scheduled_report
+    endpoint: "GET /scheduled_reports/{report_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 55
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.55]
+    certification: {status: draft}
+
+  - id: map.list_scheduled_reports
+    name: "List Scheduled Reports"
+    kind: read
+    concept: scheduled_report
+    endpoint: "GET /scheduled_reports"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 55
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.55]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_a_new_custom_report
+    name: "Create a new Custom Report"
+    kind: write
+    write:
+      effect: "Creates a new Custom Report."
+      reversible: "yes"
+      undo: "DELETE /reports/custom/{report_id}"
+    concept: custom_report
+    endpoint: "POST /reports/custom"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Create
+    group: 20
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.20]
+    certification: {status: draft}
+
+  - id: write.create_a_new_global_benchmark_report
+    name: "Create a new Global Benchmark Report"
+    kind: write
+    write:
+      effect: "Creates a new Global Benchmark Report."
+      reversible: "partly"
+    concept: custom_report
+    endpoint: "POST /reports/custom/global_benchmark_report"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Create
+    group: 20
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.20]
+    certification: {status: draft}
+
+  - id: write.delete_custom_report
+    name: "Delete Custom Report"
+    kind: write
+    write:
+      effect: "Deletes Custom Report."
+      reversible: "no"
+    concept: custom_report
+    endpoint: "DELETE /reports/custom/{report_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Delete
+    group: 20
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.20]
+    certification: {status: draft}
+
+  - id: write.modify_custom_report
+    name: "Modify Custom Report"
+    kind: write
+    write:
+      effect: "Modifies Custom Report."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: custom_report
+    endpoint: "PUT /reports/custom/{report_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 20
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.20]
+    certification: {status: draft}
+
+  - id: write.modify_global_benchmark_report
+    name: "Modify Global Benchmark Report"
+    kind: write
+    write:
+      effect: "Modifies Global Benchmark Report."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: custom_report
+    endpoint: "PUT /reports/custom/global_benchmark_report/{report_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 20
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.20]
+    certification: {status: draft}
+
+  - id: write.delete_scheduled_report
+    name: "Delete Scheduled Report"
+    kind: write
+    write:
+      effect: "Deletes Scheduled Report."
+      reversible: "no"
+    concept: scheduled_report
+    endpoint: "DELETE /scheduled_reports/{report_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Delete
+    group: 55
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.55]
+    certification: {status: draft}
+
+  - id: write.schedule_a_report
+    name: "Schedule a Report"
+    kind: write
+    write:
+      effect: "Schedules a Report."
+      reversible: "yes"
+      undo: "DELETE /scheduled_reports/{report_id}"
+    concept: scheduled_report
+    endpoint: "POST /scheduled_reports"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Create
+    group: 55
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.55]
+    certification: {status: draft}
+
+  - id: write.update_scheduled_report
+    name: "Update Scheduled Report"
+    kind: write
+    write:
+      effect: "Updates Scheduled Report."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: scheduled_report
+    endpoint: "PUT /scheduled_reports/{report_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 55
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.55]
+    certification: {status: draft}

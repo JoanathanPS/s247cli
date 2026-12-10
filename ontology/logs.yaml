@@ -105,6 +105,13 @@ concepts:
     lineage: [live.m3, doc.status, code.reports]
     certification: {status: draft}
 
+  - id: log_profile
+    name: "Log profile"
+    definition: "An AppLogs profile: which files of which log type the agents collect, and from which monitors."
+    synonyms: ["log profiles", "applog profile"]
+    lineage: [api.group.83]
+    certification: {status: draft}
+
 mappings:
   - id: map.log_report
     kind: read
@@ -112,6 +119,7 @@ mappings:
     endpoint: GET /reports/log_reports/{id}
     api_version: "2.0"
     scope: Site24x7.Reports.Read
+    group: 25
     command: logs monitor
     fixture: recorded/log_report.json
     fields:
@@ -151,6 +159,180 @@ mappings:
     notes:
       - "No recorded fixture: responses carry real log text. Shape comes from live notes in testdata/docs/m3_endpoints.md."
     lineage: [help.applog.export, live.m3, doc.m3]
+    certification: {status: draft}
+
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.get_custom_log_type
+    name: "Get Custom Log Type"
+    kind: read
+    concept: log_type
+    endpoint: "GET /applog/logtype/{logtype_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    group: 82
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.82]
+    certification: {status: draft}
+
+  - id: map.list_log_types
+    name: "List Log types"
+    kind: read
+    concept: log_type
+    endpoint: "GET /applog/logtypes"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    group: 82
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.82]
+    certification: {status: draft}
+
+  - id: map.get_log_profile
+    name: "Get Log Profile"
+    kind: read
+    concept: log_profile
+    endpoint: "GET /applog/log_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    group: 83
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.83]
+    certification: {status: draft}
+
+  - id: map.list_log_profiles
+    name: "List Log Profiles"
+    kind: read
+    concept: log_profile
+    endpoint: "GET /applog/log_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Read
+    group: 83
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.83]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_a_custom_log_type
+    name: "Create a Custom Log Type"
+    kind: write
+    write:
+      effect: "Creates a Custom Log Type."
+      reversible: "yes"
+      undo: "DELETE /applog/logtype/{logtype_id}"
+    concept: log_type
+    endpoint: "POST /applog/logtype"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Create
+    group: 82
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.82]
+    certification: {status: draft}
+
+  - id: write.delete_log_type
+    name: "Delete Log Type"
+    kind: write
+    write:
+      effect: "Deletes Log Type."
+      reversible: "no"
+    concept: log_type
+    endpoint: "DELETE /applog/logtype/{logtype_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Delete
+    group: 82
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.82]
+    certification: {status: draft}
+
+  - id: write.update_custom_log_type
+    name: "Update Custom Log Type"
+    kind: write
+    write:
+      effect: "Updates Custom Log Type."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: log_type
+    endpoint: "PUT /applog/logtype/{logtype_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 82
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.82]
+    certification: {status: draft}
+
+  - id: write.create_a_log_profile
+    name: "Create a Log Profile"
+    kind: write
+    write:
+      effect: "Creates a Log Profile."
+      reversible: "yes"
+      undo: "DELETE /applog/log_profiles/{profile_id}"
+    concept: log_profile
+    endpoint: "POST /applog/log_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Create
+    group: 83
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.83]
+    certification: {status: draft}
+
+  - id: write.delete_log_profile
+    name: "Delete Log Profile"
+    kind: write
+    write:
+      effect: "Deletes Log Profile."
+      reversible: "no"
+    concept: log_profile
+    endpoint: "DELETE /applog/log_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Delete
+    group: 83
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.83]
+    certification: {status: draft}
+
+  - id: write.update_log_profile
+    name: "Update Log Profile"
+    kind: write
+    write:
+      effect: "Updates Log Profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: log_profile
+    endpoint: "PUT /applog/log_profiles/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Operations.Update
+    group: 83
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.83]
     certification: {status: draft}
 
 relationships:

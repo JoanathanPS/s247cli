@@ -1,0 +1,849 @@
+domain: admin
+description: "Account configuration: email templates, global parameters, configuration rules, bulk actions, business hours, milestone markers, SLA settings, uptime buttons, subscriptions, credential profiles and on-premise pollers."
+
+concepts:
+
+  - id: email_template
+    name: "Email template"
+    definition: "A custom email layout for alert emails, created and read through the Email Templates endpoints."
+    synonyms: ["email templates"]
+    not_to_confuse:
+      - {term: notification_template, difference: "Notification templates are a console feature with no API; email templates have one."}
+    lineage: [api.group.43]
+    certification: {status: draft}
+
+  - id: global_parameter
+    name: "Global parameter"
+    definition: "A named value (static or computed by a function) that monitors can reference, for example in REST API requests."
+    synonyms: ["global parameters"]
+    lineage: [api.group.44]
+    certification: {status: draft}
+
+  - id: configuration_rule
+    name: "Configuration rule"
+    definition: "A rule that applies settings (profiles, groups, tags) to monitors that match its criteria, when they are added or when the rule is run."
+    synonyms: ["configuration rules", "rules"]
+    lineage: [api.group.51]
+    certification: {status: draft}
+
+  - id: bulk_action
+    name: "Bulk action"
+    definition: "One change applied to many monitors at once (profiles, poll interval, alerting and so on), with a status of how many succeeded or failed."
+    synonyms: ["bulk actions", "bulk update"]
+    lineage: [api.group.52]
+    certification: {status: draft}
+
+  - id: business_hours
+    name: "Business hours"
+    definition: "Days and times that count as business hours. Reports, SLAs and notification profiles can be limited to them through business_hours_id."
+    synonyms: ["business hour", "business_hours_id"]
+    lineage: [api.group.54]
+    certification: {status: draft}
+
+  - id: milestone_marker
+    name: "Milestone marker"
+    definition: "A marker at a point in time on a monitor (a release, a change) shown on its graphs."
+    synonyms: ["milestone", "markers"]
+    lineage: [api.group.56]
+    certification: {status: draft}
+
+  - id: sla_setting
+    name: "SLA setting"
+    definition: "An SLA definition: the availability and response time objectives for a set of monitors, which the SLA reports measure."
+    synonyms: ["sla settings", "sla definition"]
+    not_to_confuse:
+      - {term: slo, difference: "An SLO is a console feature with no API; SLA settings have one."}
+      - {term: sla_report, difference: "The SLA report measures against an SLA setting."}
+    lineage: [api.group.57]
+    certification: {status: draft}
+
+  - id: uptime_button
+    name: "Uptime button"
+    definition: "An embeddable badge that shows the uptime of a monitor on a website. Its embed code is a share link; s247cli does not print share links."
+    synonyms: ["uptime buttons", "uptime badge"]
+    lineage: [api.group.60]
+    certification: {status: draft}
+
+  - id: subscription
+    name: "Subscription"
+    definition: "The plan of the account: monitor, add-on and alert credit limits and how much of each is used."
+    synonyms: ["subscriptions", "license", "plan usage"]
+    lineage: [api.group.61]
+    certification: {status: draft}
+
+  - id: credential_profile
+    name: "Credential profile"
+    definition: "Stored credentials that monitors use to log in to a target. The list endpoint returns names and types, not passwords."
+    synonyms: ["credential profiles", "credentials"]
+    lineage: [api.group.84]
+    certification: {status: draft}
+
+  - id: on_premise_poller
+    name: "On-premise poller"
+    definition: "A Site24x7 poller installed in a private network to monitor resources the cloud locations cannot reach. The API only configures a standby (failover) poller."
+    synonyms: ["poller", "on-prem poller", "standby poller"]
+    lineage: [api.group.85]
+    certification: {status: draft}
+
+  - id: on_premise_poller_group
+    name: "On-premise poller group"
+    definition: "A set of on-premise pollers that share monitors, with primary and standby pollers. The API creates groups, changes members and redistributes monitors; it has no read."
+    synonyms: ["poller group"]
+    lineage: [api.group.86]
+    certification: {status: draft}
+
+mappings:
+  # --- API reference reads (generated from the crawl; no fields) ---
+  - id: map.list_email_templates
+    name: "List Email Templates"
+    kind: read
+    concept: email_template
+    endpoint: "GET /email_templates"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 43
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.43]
+    certification: {status: draft}
+
+  - id: map.retrieve_email_template
+    name: "Retrieve Email Template"
+    kind: read
+    concept: email_template
+    endpoint: "GET /email_templates/{template_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 43
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.43]
+    certification: {status: draft}
+
+  - id: map.list_global_parameters
+    name: "List Global Parameters"
+    kind: read
+    concept: global_parameter
+    endpoint: "GET /global_parameters"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 44
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.44]
+    certification: {status: draft}
+
+  - id: map.list_configuration_rules
+    name: "List Configuration Rules"
+    kind: read
+    concept: configuration_rule
+    endpoint: "GET /rules"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 51
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.51]
+    certification: {status: draft}
+
+  - id: map.retrieve_configuration_rule
+    name: "Retrieve Configuration Rule"
+    kind: read
+    concept: configuration_rule
+    endpoint: "GET /rules/{rule_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 51
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.51]
+    certification: {status: draft}
+
+  - id: map.bulk_action_status
+    name: "Bulk Action Status"
+    kind: read
+    concept: bulk_action
+    endpoint: "GET /monitors/bulk_action/status"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 52
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.52]
+    certification: {status: draft}
+
+  - id: map.list_business_hours
+    name: "List Business Hours"
+    kind: read
+    concept: business_hours
+    endpoint: "GET /business_hours"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 54
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.54]
+    certification: {status: draft}
+
+  - id: map.retrieve_business_hour
+    name: "Retrieve Business Hour"
+    kind: read
+    concept: business_hours
+    endpoint: "GET /business_hours/{business_hours_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 54
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.54]
+    certification: {status: draft}
+
+  - id: map.list_all_milestone_markers
+    name: "List all Milestone Markers"
+    kind: read
+    concept: milestone_marker
+    endpoint: "GET /milestone"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 56
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.56]
+    certification: {status: draft}
+
+  - id: map.get_sla_report
+    name: "Get SLA Report"
+    kind: read
+    concept: sla_setting
+    endpoint: "GET /sla_settings/{sla_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 57
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.57]
+    certification: {status: draft}
+
+  - id: map.list_sla_reports
+    name: "List SLA Reports"
+    kind: read
+    concept: sla_setting
+    endpoint: "GET /sla_settings"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 57
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.57]
+    certification: {status: draft}
+
+  - id: map.list_uptime_buttons
+    name: "List Uptime Buttons"
+    kind: read
+    concept: uptime_button
+    endpoint: "GET /uptime_buttons"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 60
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.60]
+    certification: {status: draft}
+
+  - id: map.retrieve_uptime_button
+    name: "Retrieve Uptime Button"
+    kind: read
+    concept: uptime_button
+    endpoint: "GET /uptime_buttons/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Read
+    group: 60
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.60]
+    certification: {status: draft}
+
+  - id: map.subscriptions
+    name: "Subscriptions"
+    kind: read
+    concept: subscription
+    endpoint: "GET /subscriptions"
+    api_version: "2.0"
+    scope: Site24x7.Account.Read
+    group: 61
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.61]
+    certification: {status: draft}
+
+  - id: map.list_of_all_credential_profiles
+    name: "List of all Credential Profiles"
+    kind: read
+    concept: credential_profile
+    endpoint: "GET /credential_profiles"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Read
+    group: 84
+    access: api
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.84]
+    certification: {status: draft}
+
+  # --- API reference writes (no s247cli command) ---
+  - id: write.create_email_template
+    name: "Create Email Template"
+    kind: write
+    write:
+      effect: "Creates Email Template."
+      reversible: "yes"
+      undo: "DELETE /email_templates/{template_id}"
+    concept: email_template
+    endpoint: "POST /email_templates"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 43
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.43]
+    certification: {status: draft}
+
+  - id: write.delete_email_template
+    name: "Delete Email Template"
+    kind: write
+    write:
+      effect: "Deletes Email Template."
+      reversible: "no"
+    concept: email_template
+    endpoint: "DELETE /email_templates/{template_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 43
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.43]
+    certification: {status: draft}
+
+  - id: write.update_email_template
+    name: "Update Email Template"
+    kind: write
+    write:
+      effect: "Updates Email Template."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: email_template
+    endpoint: "PUT /email_templates/{template_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 43
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.43]
+    certification: {status: draft}
+
+  - id: write.create_global_parameters
+    name: "Create Global Parameters"
+    kind: write
+    write:
+      effect: "Creates Global Parameters."
+      reversible: "yes"
+      undo: "DELETE /global_parameters/{parameter_id}"
+    concept: global_parameter
+    endpoint: "POST /global_parameters"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 44
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.44]
+    certification: {status: draft}
+
+  - id: write.delete_global_parameters
+    name: "Delete Global Parameters"
+    kind: write
+    write:
+      effect: "Deletes Global Parameters."
+      reversible: "no"
+    concept: global_parameter
+    endpoint: "DELETE /global_parameters/{parameter_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 44
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.44]
+    certification: {status: draft}
+
+  - id: write.update_global_parameters
+    name: "Update Global Parameters"
+    kind: write
+    write:
+      effect: "Updates Global Parameters."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: global_parameter
+    endpoint: "PUT /global_parameters/{parameter_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 44
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.44]
+    certification: {status: draft}
+
+  - id: write.delete_configuration_rule
+    name: "Delete Configuration Rule"
+    kind: write
+    write:
+      effect: "Deletes Configuration Rule."
+      reversible: "no"
+    concept: configuration_rule
+    endpoint: "DELETE /rules/{rule_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 51
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.51]
+    certification: {status: draft}
+
+  - id: write.run_configuration_rule
+    name: "Run Configuration Rule"
+    kind: write
+    write:
+      effect: "Runs Configuration Rule."
+      reversible: "partly"
+    concept: configuration_rule
+    endpoint: "PUT /rules/run_rule/{rule_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 51
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.51]
+    certification: {status: draft}
+
+  - id: write.configure_bulk_action
+    name: "Configure Bulk Action"
+    kind: write
+    write:
+      effect: "Configures Bulk Action."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: bulk_action
+    endpoint: "PUT /monitors/bulk_action"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 52
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.52]
+    certification: {status: draft}
+
+  - id: write.create_business_hour
+    name: "Create Business Hour"
+    kind: write
+    write:
+      effect: "Creates Business Hour."
+      reversible: "yes"
+      undo: "DELETE /business_hours/{business_hours_id}"
+    concept: business_hours
+    endpoint: "POST /business_hours"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 54
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.54]
+    certification: {status: draft}
+
+  - id: write.delete_business_hour
+    name: "Delete Business Hour"
+    kind: write
+    write:
+      effect: "Deletes Business Hour."
+      reversible: "no"
+    concept: business_hours
+    endpoint: "DELETE /business_hours/{business_hours_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 54
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.54]
+    certification: {status: draft}
+
+  - id: write.update_business_hour
+    name: "Update Business Hour"
+    kind: write
+    write:
+      effect: "Updates Business Hour."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: business_hours
+    endpoint: "PUT /business_hours/{business_hours_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 54
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.54]
+    certification: {status: draft}
+
+  - id: write.add_a_milestone_marker
+    name: "Add a Milestone Marker"
+    kind: write
+    write:
+      effect: "Adds a Milestone Marker."
+      reversible: "partly"
+    concept: milestone_marker
+    endpoint: "POST /milestone"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 56
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.56]
+    certification: {status: draft}
+
+  - id: write.delete_a_milestone_marker
+    name: "Delete a Milestone Marker"
+    kind: write
+    write:
+      effect: "Deletes a Milestone Marker."
+      reversible: "no"
+    concept: milestone_marker
+    endpoint: "DELETE /milestone"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 56
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.56]
+    certification: {status: draft}
+
+  - id: write.update_milestone_marker
+    name: "Update Milestone Marker"
+    kind: write
+    write:
+      effect: "Updates Milestone Marker."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: milestone_marker
+    endpoint: "PUT /milestone"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 56
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.56]
+    certification: {status: draft}
+
+  - id: write.create_sla
+    name: "Create SLA"
+    kind: write
+    write:
+      effect: "Creates SLA."
+      reversible: "yes"
+      undo: "DELETE /sla_settings/{sla_id}"
+    concept: sla_setting
+    endpoint: "POST /sla_settings"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 57
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.57]
+    certification: {status: draft}
+
+  - id: write.delete_sla_report
+    name: "Delete SLA Report"
+    kind: write
+    write:
+      effect: "Deletes SLA Report."
+      reversible: "no"
+    concept: sla_setting
+    endpoint: "DELETE /sla_settings/{sla_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 57
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.57]
+    certification: {status: draft}
+
+  - id: write.update_sla_report
+    name: "Update SLA Report"
+    kind: write
+    write:
+      effect: "Updates SLA Report."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: sla_setting
+    endpoint: "PUT /sla_settings/{sla_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 57
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.57]
+    certification: {status: draft}
+
+  - id: write.create_uptime_button
+    name: "Create Uptime Button"
+    kind: write
+    write:
+      effect: "Creates Uptime Button."
+      reversible: "yes"
+      undo: "DELETE /uptime_buttons/{monitor_id}"
+    concept: uptime_button
+    endpoint: "POST /uptime_buttons"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Create
+    group: 60
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.60]
+    certification: {status: draft}
+
+  - id: write.delete_uptime_button
+    name: "Delete Uptime Button"
+    kind: write
+    write:
+      effect: "Deletes Uptime Button."
+      reversible: "no"
+    concept: uptime_button
+    endpoint: "DELETE /uptime_buttons/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Delete
+    group: 60
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.60]
+    certification: {status: draft}
+
+  - id: write.update_uptime_button
+    name: "Update Uptime Button"
+    kind: write
+    write:
+      effect: "Updates Uptime Button."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: uptime_button
+    endpoint: "PUT /uptime_buttons/{monitor_id}"
+    api_version: "2.0"
+    scope: Site24x7.Reports.Update
+    group: 60
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.60]
+    certification: {status: draft}
+
+  - id: write.create_credential_profile
+    name: "Create Credential Profile"
+    kind: write
+    write:
+      effect: "Creates Credential Profile."
+      reversible: "yes"
+      undo: "DELETE /credential_profile/{profile_id}"
+    concept: credential_profile
+    endpoint: "POST /credential_profile"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 84
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.84]
+    certification: {status: draft}
+
+  - id: write.delete_an_existing_credential_profile
+    name: "Delete an existing Credential profile"
+    kind: write
+    write:
+      effect: "Deletes an existing Credential profile."
+      reversible: "no"
+    concept: credential_profile
+    endpoint: "DELETE /credential_profile/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Delete
+    group: 84
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.84]
+    certification: {status: draft}
+
+  - id: write.update_a_credential_profile
+    name: "Update a Credential Profile"
+    kind: write
+    write:
+      effect: "Updates a Credential Profile."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: credential_profile
+    endpoint: "PUT /credential_profile/{profile_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 84
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.84]
+    certification: {status: draft}
+
+  - id: write.configure_a_standby_on_premise_poller
+    name: "Configure a Standby On-Premise Poller"
+    kind: write
+    write:
+      effect: "Configures a Standby On-Premise Poller."
+      reversible: "partly"
+      undo: "Send the previous values with the same PUT."
+    concept: on_premise_poller
+    endpoint: "PUT /poller/{primary_poller_id}/configure_ha_poller/{failover_poller_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 85
+    access: none
+    fixture: none
+    flags: [not_recorded]
+    fields: []
+    lineage: [api.group.85]
+    certification: {status: draft}
+
+  - id: write.add_an_on_premise_poller_to_an
+    name: "Add an On-Premise Poller to an existing On-Premise Poller Group"
+    kind: write
+    write:
+      effect: "Adds an On-Premise Poller to an existing On-Premise Poller Group."
+      reversible: "partly"
+    concept: on_premise_poller_group
+    endpoint: "PUT /pollergroup/updatesettings"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 86
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Documented as: Add an On-Premise Poller to an existing On-Premise Poller Group; Remove the primary On-Premise Poller along with its monitors by initiating a take over; Remove primary On-Premise Poller with monitors by redistribution; Remove primary or stand-by On-Premise Poller with no associated monitors."
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.86]
+    certification: {status: draft}
+
+  - id: write.create_on_premise_poller_group
+    name: "Create On-Premise Poller Group"
+    kind: write
+    write:
+      effect: "Creates On-Premise Poller Group."
+      reversible: "partly"
+    concept: on_premise_poller_group
+    endpoint: "POST /monitors"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Create
+    group: 86
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "The API reference gives no scope for this endpoint; Site24x7.Admin.Create is assumed from the rest of the group."
+    lineage: [api.group.86]
+    certification: {status: draft}
+
+  - id: write.redistribute_monitors_within_an_on_premise_poller
+    name: "Redistribute monitors within an On-Premise Poller Group"
+    kind: write
+    write:
+      effect: "Redistributes monitors within an On-Premise Poller Group."
+      reversible: "partly"
+    concept: on_premise_poller_group
+    endpoint: "PUT /monitors/pollergroup/redistribute/{poller_group_id}"
+    api_version: "2.0"
+    scope: Site24x7.Admin.Update
+    group: 86
+    access: none
+    fixture: none
+    flags: [inferred, not_recorded]
+    fields: []
+    notes:
+      - "Whether this can be undone is not stated in the docs."
+    lineage: [api.group.86]
+    certification: {status: draft}
